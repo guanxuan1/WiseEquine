@@ -15,6 +15,7 @@ export const media = {
   dailyCare: '/media/daily-care.webp',
   pastureMeasure: '/media/pasture-measure.webp',
   pastureHandover: '/media/pasture-handover.webp',
+  raceTack: '/media/race-tack.webp',
   fieldRace: '/media/field-race.webp',
   running: '/media/hero.webp',
   hoof: '/media/hoof-in-grass.webp',

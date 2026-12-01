@@ -1,0 +1,139 @@
+.equine-uses {
+  position: relative; color: var(--ivory); background: #181d19;
+}
+.equine-uses__pin { position: relative; isolation: isolate; }
+.equine-uses h2 {
+  position: absolute; z-index: 3; inset: clamp(1.15rem, 4svh, 3rem) var(--margin) auto;
+  padding-bottom: .65rem; border-bottom: 1px solid currentColor;
+  font: 600 clamp(1.1rem, 1.6vw, 1.65rem)/1.2 var(--display);
+}
+.equine-uses__scene { position: relative; overflow: clip; }
+.equine-uses__copy { position: relative; z-index: 1; padding: clamp(1.45rem, 5svh, 4.5rem) var(--margin); }
+.equine-uses__copy h3 { margin: 0; font: 700 clamp(3.6rem, 8.3vw, 9rem)/1.02 var(--display); letter-spacing: -.06em; }
+.equine-uses__copy p { max-width: 30em; margin: .7rem 0 0; font: 400 clamp(.95rem, 1.17vw, 1.25rem)/1.72 var(--body); text-wrap: pretty; }
+.equine-uses__copy .equine-uses__lead { font: 600 clamp(1.15rem, 1.85vw, 2rem)/1.35 var(--display); }
+.equine-uses__copy .equine-uses__case {
+  max-width: 31em; padding-left: .85em; border-left: 2px solid currentColor; font-size: clamp(.85rem, 1vw, 1.1rem);
+}
+.equine-uses__racing { min-height: clamp(34rem, 83svh, 60rem); display: flex; align-items: end; }
+.equine-uses__track-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 86% center; }
+.equine-uses__racing::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, #111b19e8, #111b19af 37%, transparent 78%), linear-gradient(0deg, #101c18a3, transparent 74%);
+}
+.equine-uses__gait { isolation: isolate; background: #292b21; color: #f4eee0; }
+.equine-uses__gait-field {
+  position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover;
+  object-position: 48% 62%; filter: saturate(.63) sepia(.15);
+}
+.equine-uses__gait::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(90deg, #131e1be6 0%, #20271fbb 37%, #26271c29 76%),
+    linear-gradient(0deg, #19221bba, transparent 37%, transparent 75%, #2026208f);
+}
+.equine-uses__study { position: relative; max-width: 58rem; padding: clamp(2rem, 5vw, 5rem) var(--margin) 0; }
+.equine-uses__projection { width: min(100%, 56svh); aspect-ratio: 492/384; margin-inline: auto; }
+.equine-uses__exposure { position: relative; overflow: hidden; aspect-ratio: 492/384; background: #bbb1a0; }
+.equine-uses__exposure img {
+  position: absolute; inset: 0 auto auto 0; width: 500%; height: 400%; max-width: none;
+  transform: translate(var(--plate-x), var(--plate-y));
+}
+.equine-uses__projection img { transform: translate(-20%, -25%); }
+.equine-uses__contact { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin-top: .6rem; padding-top: .45rem; border-top: 1px solid #e7e0c880; }
+.equine-uses__study figcaption { display: flex; justify-content: space-between; gap: 1em; margin-top: .4rem; font-size: clamp(.73rem,.95vw,.9rem); color: #f4eee0; text-shadow: 0 1px 5px #162018; }
+.equine-uses__study figcaption span { white-space: nowrap; }
+.equine-uses__show { background: #161a15; }
+.equine-uses__standing { position: relative; }
+.equine-uses__standing > img { width: 100%; height: auto; display: block; }
+.equine-uses__standing figcaption { display: flex; align-items: center; gap: .7rem; margin-top: .55rem; color: #d9ccb5; font-size: .8rem; }
+.equine-uses__standing figcaption img { width: clamp(4rem, 13%, 9rem); aspect-ratio: 1.82; height: auto; object-fit: cover; object-position: 54% 62%; }
+
+@media screen and (prefers-reduced-motion: no-preference) and (min-height: 38rem) and (min-width: 20rem) {
+  .field-cinema:has(+ .equine-uses) .field-cinema__dusk .field-cinema__type {
+    opacity: calc(clamp(0, (var(--p) - .725) * 11, 1) * clamp(0, 1 - var(--end) * 3.5, 1));
+  }
+  .equine-uses {
+    height: calc(325svh + 61dvh); margin-top: -125dvh; scroll-margin-top: -25dvh;
+    background: transparent; pointer-events: none;
+    --entry: var(--arrival, 0); --cut-gait: clamp(0, (var(--progress, 0) - .29) / .075, 1);
+    --cut-show: clamp(0, (var(--progress, 0) - .625) / .08, 1);
+    --arrival-copy: clamp(0, (var(--entry) - .73) * 4.4, 1);
+    --departure-copy: clamp(0, 1 - var(--departure, 0) * 3.2, 1);
+  }
+  .equine-uses__pin {
+    position: sticky; top: 0; height: 100dvh; overflow: clip; background: #171c17;
+    clip-path: inset(calc((1 - var(--entry)) * 64%) 0 calc((1 - var(--entry)) * 36%));
+  }
+  .equine-uses[data-entered="true"] .equine-uses__pin { clip-path: none; }
+  .equine-uses[data-entered="true"]:not([data-departing="true"]) .equine-uses__pin { pointer-events: auto; }
+  .equine-uses h2 {
+    color: #fcfae8; mix-blend-mode: difference; opacity: calc(var(--arrival-copy) * var(--departure-copy));
+  }
+  .equine-uses__scene { position: absolute; inset: 0; min-height: 0; }
+  .equine-uses__copy {
+    position: absolute; left: var(--margin); width: 36%; top: 50%; padding: 0; transform: translateY(-44%);
+  }
+  .equine-uses__racing .equine-uses__copy { opacity: calc(var(--arrival-copy) * clamp(0, 1 - var(--cut-gait) * 2.4, 1)); }
+  .equine-uses__track-photo {
+    transform: scale(calc(1.12 - min(var(--progress, 0), .36) * .25)) translateX(calc(min(var(--progress, 0), .36) * 4%));
+  }
+  .equine-uses__gait {
+    clip-path: polygon(0 0, calc(var(--cut-gait) * 117%) 0, calc(var(--cut-gait) * 117% - 17%) 100%, 0 100%);
+  }
+  .equine-uses__gait-field { transform: scale(calc(1.06 - clamp(0, var(--progress, 0) - .3, .34) * .14)); }
+  .equine-uses__gait .equine-uses__copy {
+    opacity: calc(clamp(0, (var(--cut-gait) - .61) * 3, 1) * clamp(0, 1 - var(--cut-show) * 2.4, 1));
+  }
+  .equine-uses__study { position: absolute; width: 47%; top: 54%; right: var(--margin); padding: 0; transform: translateY(-50%); }
+  .equine-uses__projection { width: min(100%, 59svh); }
+  .equine-uses__projection img { transform: translate(var(--plate-x), var(--plate-y)); }
+  .equine-uses__show {
+    clip-path: inset(calc(52% * (1 - var(--cut-show))) 0 calc(48% * (1 - var(--cut-show))));
+  }
+  .equine-uses__standing {
+    position: absolute; inset: 14% 0 7% 38%; width: min(62%, 113svh); margin-inline: auto; display: grid; align-content: center;
+    transform: scale(calc(1.1 - .1 * var(--cut-show)));
+  }
+  .equine-uses__standing figcaption { opacity: clamp(0, (var(--progress, 0) - .75) * 12, 1); }
+  .equine-uses__show .equine-uses__copy {
+    width: 32%; opacity: calc(clamp(0, (var(--cut-show) - .61) * 3, 1) * var(--departure-copy));
+  }
+}
+
+@media (max-width: 42rem) {
+  .equine-uses__gait::before {
+    background: linear-gradient(0deg, #111c18f5 0%, #19231eeb 28%, #23292166 67%, #162018cc);
+  }
+  .equine-uses__study figcaption { display: block; }
+  .equine-uses__study figcaption span { margin-left: .65em; }
+  .equine-uses__racing::after { background: linear-gradient(0deg, #111914 3%, #111914e8 37%, transparent 78%); }
+  .equine-uses__track-photo { object-position: 68% center; }
+  .equine-uses__copy p { line-height: 1.54; }
+}
+@media screen and (prefers-reduced-motion: no-preference) and (min-height: 38rem) and (min-width: 20rem) and (max-width: 42rem) {
+  .equine-uses h2 { inset-block-start: clamp(.9rem, 2.75svh, 1.75rem); }
+  .equine-uses__scene .equine-uses__copy {
+    inset: auto var(--margin) clamp(1rem, 4.6svh, 2.8rem); width: auto; transform: none;
+  }
+  .equine-uses__copy h3 { font-size: clamp(2.8rem, 11vw, 4.5rem); }
+  .equine-uses__copy p { margin-top: .47rem; }
+  .equine-uses__track-photo { height: 71%; }
+  .equine-uses__gait, .equine-uses__show {
+    display: flex; flex-direction: column; justify-content: center; gap: clamp(.85rem, 3.5svh, 2.1rem);
+    padding: clamp(3.25rem, 9svh, 5.5rem) var(--margin) clamp(1.1rem, 4svh, 3rem);
+  }
+  .equine-uses__gait .equine-uses__copy, .equine-uses__show .equine-uses__copy { position: relative; inset: auto; }
+  .equine-uses__study {
+    position: relative; inset: auto; width: 100%; height: auto; padding: 0; transform: none;
+    display: grid; grid-template-columns: minmax(0, 1fr) 20%; gap: .45rem;
+  }
+  .equine-uses__projection { width: 100%; align-self: center; }
+  .equine-uses__contact { display: flex; flex-direction: column; justify-content: center; gap: 2px; margin: 0; padding: 0; border: 0; }
+  .equine-uses__contact .equine-uses__exposure { min-height: 0; }
+  .equine-uses__study figcaption { grid-column: 1/-1; margin: 0; font-size: .69rem; }
+  .equine-uses__standing { position: relative; inset: auto; width: auto; margin-inline: calc(-1 * var(--margin)); }
+  .equine-uses__standing figcaption { margin-inline: var(--margin); }
+}
+@media screen and (prefers-reduced-motion: no-preference) and (min-height: 38rem) and (max-height: 46rem) and (min-width: 27rem) and (max-width: 42rem) {
+  .equine-uses__study, .equine-uses__standing { width: min(100%, 49svh); margin-inline: auto; }
+}

@@ -1,3 +1,4 @@
+import { EquineUses } from '../../features/portal/components/equine-uses/EquineUses'
 import { FieldCinema } from '../../features/portal/components/field-cinema/FieldCinema'
 import { PastureJournal } from '../../features/portal/components/pasture-journal/PastureJournal'
 import { PedigreeExplorer } from '../../features/portal/components/pedigree-explorer/PedigreeExplorer'
@@ -20,6 +21,7 @@ export default function PortalHomePage() {
       <PastureJournal />
       <RaceResults />
       <FieldCinema />
+      <EquineUses />
     </main>
     <PortalFooter />
   </>
