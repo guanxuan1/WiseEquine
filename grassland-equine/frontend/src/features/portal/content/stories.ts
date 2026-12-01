@@ -1,4 +1,4 @@
-export type StoryId = 'bloodlines' | 'sunflower'
+export type StoryId = 'bloodlines' | 'sunflower' | 'pasture'
 
 export interface StorySource {
   id: string
@@ -102,6 +102,107 @@ export const stories: PortalStory[] = [
       { id: 'white-horses', label: '西乌珠穆沁旗人民政府 · 乌珠穆沁白马数字化建档', url: 'https://www.xwq.gov.cn/xwzmqq/zwgkytj/xwyw/2026040709151965696/index.html' },
       { id: 'chip', label: '西乌珠穆沁旗人民政府 · 芯片植入2500余匹蒙古马', url: 'https://www.xwq.gov.cn/xwzmqq/ywdt/xwyw/2024061110212123326/index.html' },
       { id: 'herds', label: '锡林郭勒盟农牧局 · 2025年地方品种保护记录', url: 'https://nmt.nmg.gov.cn/xw/msdt/xlgl/202510/t20251031_2810851.html' },
+    ],
+  },
+  {
+    id: 'pasture',
+    title: '牧场的一天',
+    subtitle: '跟着水草，读过牧场的四季',
+    english: 'Life on the Range',
+    intro: '在东乌珠穆沁旗的一项田野调查里，牧户被请来画出自家的草场，指认哪些地方适合哪个季节。地图上的河流、缓坡与背风处连起来，也就能读出马群为什么在这里停驻，又为什么离开。',
+    excerpt: '春季的向阳地、夏天的河岸和冬日的背风处，写在牧户亲手画下的草场图里。',
+    sections: [
+      {
+        id: 'spring-summer',
+        title: '从化雪处，走到夏天的水边',
+        body: ['东乌珠穆沁旗受访的长者回忆，1984年以前，春营地常选在暖和、避风的地段。雪先融化，草也早些返青，牲畜经过漫长冬季后能尽早找到新草。到了夏天，平坦、开阔又靠近水源的草地更合宜。研究中一幅夏营地图，画的正是马和牛在河边吃草。', '另一处草原有另一种细节。苏尼特右旗对本地营盘的介绍里，夏季选址还会考虑蚊虫，丘陵是可选的去处。'],
+        sourceIds: ['seasons', 'camps'],
+      },
+      {
+        id: 'autumn-winter',
+        title: '入秋看草，过冬看风',
+        body: ['东乌珠穆沁旗受访牧人回忆，秋天会寻找生长野葱、冷蒿等植物的草场。冬季要留意哪里积雪较浅、草还丰厚，遇到大雪时，山地又能为牲畜提供遮护。在这些判断里，地势和草种与季节同样重要。', '苏尼特右旗的冬营盘里还保留着手上的活计。牧人在背风的凹地安顿，用桦木制奶桶、做马鞍；秋营地里以驼毛和马鬃编成的绳子，可以用来固定蒙古包。'],
+        sourceIds: ['seasons', 'camps'],
+      },
+      {
+        id: 'hay-reserve',
+        title: '为什么夏天有一块草地空着',
+        body: [
+          '在东乌珠穆沁旗受访牧户画的地图里，有一户向另一户租下草场，整个夏天都把牲畜留在地块外。那里的草要长到能割时再收起来，成为冬天可以取用的干草。隔着围栏看到的空地，已经排进了马群的冬季日程。',
+          '另一户缺的是夏营地，便租下河边的草场给牲畜度夏。有些草场面积较小的家庭则在自己的地块里短距离轮换放牧，冬季还需购买饲草。看两张牧场图时，把留作打草的地与当季正在放牧的地分别标出，更容易看懂各家的选择。',
+        ],
+        sourceIds: ['seasons'],
+      },
+      {
+        id: 'shared-herds',
+        title: '谁的马，谁来照料',
+        body: ['同一项东乌珠穆沁旗调查还收录了一份牧户提供的2024年代养马群合同。两户人家以书面约定安排照料，并按合同分享幼马带来的收益。马匹的所有者与日常照看它的人，可以是不同家庭。', '研究也记录了今天草场面积各异的情形。有的牧户在有限土地内做较短距离的移动，给前一片草留下恢复的时间。长者记忆中的四季路线，到不同人家会有不同走法。'],
+        sourceIds: ['seasons'],
+      },
+      {
+        id: 'mare-dairy',
+        title: '六月，牧场开始收马奶',
+        body: [
+          '白音锡勒牧场黄花树特分场的牧民恩和巴图会酿策格。2024 年接受采访时，他家养着八十多匹马，其中三十匹母马用于挤奶。六月到十月是他家主要的挤奶季，一季的鲜奶约两万到三万斤。',
+          '鲜奶也有另一条出路。宝力根苏木的赛很其木格除了自家养马，还经营奶坊。2025 年，她家收了周边四户人家的鲜奶。六月到九月，附近牧民也来帮工，挤奶、加工、销售集中在这个时段。',
+        ],
+        sourceIds: ['milking-season', 'dairy-workshop'],
+      },
+      {
+        id: 'milk-workshop',
+        title: '一碗策格，怎样从奶坊出来',
+        body: [
+          '“策格”在蒙古语中指酸马奶。把鲜马奶滤净，加入菌种发酵，随后捣搅、冷却，才能得到带酸甜味的成品。2022 年“锡林策格”进入全国名特优新农产品名录，次年当地生产者签约取得品牌授权。',
+          '一户人家的手艺也会改变一间屋子的格局。赛很其木格在 2021 年注册了自己的商标，将清洗、发酵、冷冻、灌装分到不同房间。后来她把一百零六平方米的厂房扩到二百零四平方米，新生产线于 2025 年六月启用。',
+          '另一位制作者图雅和家人在 2013 年起建设暖棚，兼做养马与马奶加工销售，2019 年注册品牌。当地 2025 年的走访中，她家的酸马奶已有来自北京、浙江的顾客。',
+        ],
+        sourceIds: ['cege', 'dairy-workshop', 'milk-orders'],
+      },
+      {
+        id: 'milk-products',
+        title: '走出奶坊的两种产品',
+        body: [
+          '锡林郭勒奶酪文化产业园的初王车间里，液体酸马奶与冻干乳粉分线生产。冻干线先把乳液中的水冻结，再在真空条件下让冰晶升华。从液体到粉末，这一步改变的是水分和产品形态。',
+          '在马苏乳业，企业和牧户、合作社签订单收奶。2025 年走访中，负责人介绍，收来的鲜奶先检验、冷藏，经过杀菌、低温发酵和灌装，成品还要再检验。包装后的酸马奶从锡林浩特发往外地。',
+          '2026 年十月，盟畜牧工作站分别走访这两家企业，在初王查看了液体和冻干生产线，在马苏查看了冷链仓储与研发检测中心。一批产品进入市场之前，收奶、储藏、加工和检验各有自己的环节。',
+        ],
+        sourceIds: ['freeze-drying', 'milk-orders', 'dairy-lines'],
+      },
+      {
+        id: 'dairy-delivery',
+        title: '跟一车酸马奶进城',
+        body: [
+          '2026年春节，记者又一次走进白音锡勒的恩和巴图家。天刚亮，他和妻子格根达来正在搅拌已经发酵一夜的酸马奶。两人把做好的奶分袋、装车，这一车的目的地是锡林浩特市。',
+          '把这次走访和2024年的挤奶季放在一起，就能看见同一家人的两份工作。夏秋在牧场取得鲜奶，产品离开奶坊时还需有人分装、点货和运送。记者分别记录了生产季与新春送货这两个时点。',
+        ],
+        sourceIds: ['milking-season', 'dairy-delivery'],
+      },
+      {
+        id: 'market',
+        title: '当一匹马走向市场',
+        body: ['财政部网站在2020年刊载的东乌珠穆沁旗马产业介绍中，写到当地把养马专业户、合作社、企业和牲畜交易市场连接起来。马主卖出一匹马，这条路上还有组织交易和承接买卖的其他人。', '随马交接的资料同样值得看。中国马术协会介绍的品种登记覆盖幼驹、繁殖以及马主变更。把马的个体记录与新主人的登记接起来，下一位饲养者还能认出这匹马出生和成长的线索。'],
+        sourceIds: ['market', 'registration'],
+      },
+      {
+        id: 'auction-ring',
+        title: '上拍名单与成交记录之间',
+        body: ['白音锡勒牧场2023年的秋拍，先分清是哪一匹马，再逐匹举牌。142匹上拍马来自三个组别，包含一周岁公马、两周岁公马和成年母马。读这份名单时，先看年龄和性别，再对照前一天的运动性能测试。', '锡林浩特市发布消息时，已记录50匹成交。这个数字对应的是报道发出的时刻。要复盘整个场次，还需把最终交割清单逐匹接到马号上，分别保留确认成交和尚待核对的记录。'],
+        sourceIds: ['autumn-sale'],
+      },
+    ],
+    sources: [
+      { id: 'seasons', label: 'Ecology and Society · 东乌珠穆沁旗牧户田野调查，见图2与图7', url: 'https://ecologyandsociety.org/vol30/iss4/art39/' },
+      { id: 'cege', label: '锡林浩特市人民政府 · 锡林策格与当地生产', url: 'https://www.xilinhaote.gov.cn/xilinhaote/slsy/xwdt/xsyw/2023102710114350139/index.html' },
+      { id: 'milking-season', label: '锡林浩特市人民政府 · 白音锡勒牧户的挤奶季', url: 'https://www.xilinhaote.gov.cn/xilinhaote/xwzx/xsyw/2024060610231965204/index.html' },
+      { id: 'dairy-delivery', label: '新华社新春走访 · 恩和巴图夫妇送奶进城（中国农业大学收录）', url: 'https://news.cau.edu.cn/mtndnew/10dde3ab758a42dda6a9b1bb22d38e9a.htm' },
+      { id: 'dairy-workshop', label: '锡林浩特市人民政府 · 宝力根苏木奶坊走访', url: 'https://www.xilinhaote.gov.cn/xilinhaote/xwzx/xsyw/2025101308415216232/index.html' },
+      { id: 'dairy-lines', label: '内蒙古自治区农牧厅 · 锡林郭勒马产品加工走访记录', url: 'https://nmt.nmg.gov.cn/xw/msdt/xlgl/202610/t20261012_2963710.html' },
+      { id: 'milk-orders', label: '锡林浩特市人民政府 · 家庭品牌与订单收奶的走访', url: 'https://www.xilinhaote.gov.cn/xilinhaote/slsy/xwdt/xsyw/2025031110101539385/index.html' },
+      { id: 'freeze-drying', label: '锡林浩特市人民政府 · 文化产业园里的冻干乳粉与液体生产线', url: 'https://www.xilinhaote.gov.cn/eportal/ui?articleKey=d108540194da442ab0d6ba5c0b99d75c&columnId=b5c41993a99742278106f6046bec54d7&pageId=d0852b6bbaaa4031b97493c643f1e6a0' },
+      { id: 'autumn-sale', label: '锡林浩特市人民政府 · 2023 年太阳花马秋拍现场记录', url: 'https://www.xilinhaote.gov.cn/xilinhaote/slsy/xwdt/xsyw/2023101210204242043/index.html' },
+      { id: 'camps', label: '苏尼特右旗人民政府 · 探牧场', url: 'https://www.sntyq.gov.cn/sntyq/qq/cyxs/xswh/2025030516221069314/index.html' },
+      { id: 'market', label: '财政部 · 内蒙古锡林郭勒盟东乌旗积极推动马产业发展', url: 'https://www.mof.gov.cn/zhengwuxinxi/xinwenlianbo/neimenggucaizhengxinxilianbo/202006/t20200612_3530884.htm' },
+      registration,
     ],
   },
   {

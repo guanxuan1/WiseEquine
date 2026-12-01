@@ -11,6 +11,7 @@ export interface PortalTopic {
 export const publishedTopics: PortalTopic[] = [
   { slug: 'bloodlines', title: '种源与血统' },
   { slug: 'sunflower', title: '太阳花马档案' },
+  { slug: 'pasture', title: '草原牧养与流通' },
 ]
 
 function publicSiteUrl(value: string | undefined): string | null {
