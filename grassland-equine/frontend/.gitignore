@@ -1,0 +1,35 @@
+# Installed packages, builds and local Vite / Node caches
+node_modules/
+dist/
+.npm/
+.vite/
+.vite-temp/
+.cache/
+*.tsbuildinfo
+
+# Local test cases, fixtures and runner output
+test/
+tests/
+__tests__/
+__fixtures__/
+__snapshots__/
+e2e/
+*.test.[jt]s
+*.test.[jt]sx
+*.test.[cm][jt]s
+*.spec.[jt]s
+*.spec.[jt]sx
+*.spec.[cm][jt]s
+.vitest/
+coverage/
+playwright-report/
+test-results/
+
+# Machine-local files
+.env*.local
+*.log
+*.log.*
+log/
+logs/
+.DS_Store
+Thumbs.db
