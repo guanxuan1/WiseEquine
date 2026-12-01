@@ -1,0 +1,20 @@
+:root {
+  color-scheme: dark;
+  --night: #11160f;
+  --forest: #222c1f;
+  --ivory: #f6f5e9;
+  --parchment: #e9e7d9;
+  --citron: #dcf09d;
+  --ink: #24291d;
+  --olive: #576343;
+  --smoke: #c5caba;
+  --body: 'DengXian', '等线', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif;
+  --display: var(--body);
+  --condensed: var(--body);
+  --margin: clamp(1.35rem, 5.4vw, 6.8rem);
+  --rail: clamp(1rem, 3.4vh, 2.4rem);
+  --blend-span: 68svh;
+  --travel: 118svh;
+  --headline: clamp(3.1rem, 7.9vw, 9.7rem);
+  --chapter-title: clamp(2.75rem, 5.8vw, 7rem);
+}

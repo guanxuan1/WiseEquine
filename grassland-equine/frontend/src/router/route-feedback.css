@@ -1,0 +1,16 @@
+.route-feedback {
+  display: grid;
+  min-height: 100svh;
+  align-content: center;
+  justify-items: start;
+  gap: 1.25rem;
+  padding: 2rem var(--margin);
+  color: var(--ivory);
+  background: var(--night);
+  font-family: var(--body);
+}
+.route-feedback h1 { font: 700 clamp(2.5rem, 6vw, 5rem)/1.15 var(--display); }
+.route-feedback h1, .route-feedback p { margin: 0; }
+.route-feedback nav { display: flex; flex-wrap: wrap; gap: 1.25rem; }
+.route-feedback :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; color: var(--citron); text-decoration: underline; }
+.route-feedback button { border: 0; padding: 0; background: none; font: inherit; cursor: pointer; }

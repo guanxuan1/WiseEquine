@@ -1,0 +1,99 @@
+@reference "../../../../styles/global.css";
+
+.portal-footer {
+  @apply relative text-portal-ivory;
+  background: var(--night);
+  padding: clamp(3.5rem, 7vw, 8rem) var(--margin) 1.6rem;
+}
+
+.portal-footer__main {
+  @apply grid m-auto;
+  grid-template-columns: minmax(12rem, 1.4fr) repeat(2, minmax(9rem, 1fr));
+  column-gap: clamp(1.2rem, 4vw, 6rem);
+  max-width: 94rem;
+}
+
+.portal-footer__about p {
+  max-width: 19rem;
+  margin-top: 1.4rem;
+  color: var(--smoke);
+  font-size: 1rem;
+  line-height: 1.9;
+}
+
+.portal-footer__group h2 {
+  font: 600 1.02rem/1.6 var(--body);
+  letter-spacing: .06em;
+  margin-bottom: .8rem;
+}
+
+.portal-footer__group ul {
+  @apply m-0 p-0;
+  list-style: none;
+}
+
+.portal-footer__group li > a,
+.portal-footer__reserved {
+  @apply inline-flex items-center gap-4;
+  min-height: 44px;
+  color: var(--smoke);
+}
+
+.portal-footer__reserved small {
+  font-size: .76rem;
+  color: #a8b0a1;
+}
+
+.portal-footer a:is(:hover, [aria-current]) {
+  color: var(--citron);
+}
+
+.portal-footer__base {
+  @apply flex flex-wrap items-center justify-between;
+  gap: .5rem 2rem;
+  max-width: 94rem;
+  margin: clamp(2rem, 5vw, 6rem) auto 0;
+  border-top: 1px solid #3c4438;
+  padding-top: 1.35rem;
+  /* Keep the bottom row's links clear of the floating return control. */
+  padding-inline-end: 3.5rem;
+  color: var(--smoke);
+  font-size: .8rem;
+  line-height: 1.95;
+}
+
+.portal-footer__filings {
+  @apply flex flex-wrap;
+  gap: .3rem 1.4rem;
+}
+
+.portal-footer__info {
+  @apply flex flex-wrap;
+  gap: .3rem 1.4rem;
+}
+
+.portal-footer__info a {
+  @apply inline-flex items-center;
+  min-height: 44px;
+  font-size: .875rem;
+}
+
+@media (max-width: 760px) {
+  .portal-footer__main {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 1rem;
+  }
+
+  .portal-footer__about {
+    @apply col-span-full;
+  }
+
+  .portal-footer__about p {
+    max-width: 25rem;
+    margin-top: .7rem;
+  }
+
+  .portal-footer__reserved {
+    @apply gap-2;
+  }
+}

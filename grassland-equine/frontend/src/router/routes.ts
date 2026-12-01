@@ -1,0 +1,18 @@
+import { createBrowserRouter } from 'react-router-dom'
+import { PortalShell } from '../components/layout/PortalShell'
+import { NotFound, PageLoading, RouteError } from './RouteFeedback'
+
+export const router = createBrowserRouter([{
+  Component: PortalShell,
+  HydrateFallback: PageLoading,
+  children: [{
+    ErrorBoundary: RouteError,
+    children: [
+      {
+        index: true,
+        lazy: async () => ({ Component: (await import('../views/home/PortalHomePage')).default }),
+      },
+      { path: '*', Component: NotFound },
+    ],
+  }],
+}])

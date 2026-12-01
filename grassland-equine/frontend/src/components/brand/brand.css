@@ -1,0 +1,30 @@
+@reference "../../styles/global.css";
+
+.brand {
+  @apply inline-flex w-fit items-center text-portal-ivory;
+  gap: .6rem;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+.brand img {
+  @apply h-auto;
+  width: clamp(2.5rem, 3.4vw, 3.65rem);
+}
+
+.brand strong, .brand small {
+  @apply block;
+}
+
+.brand strong {
+  font-size: clamp(1.09rem, 1.42vw, 1.56rem);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: .11em;
+}
+
+.brand small {
+  margin-top: .16rem;
+  font: 600 .62rem/1 var(--condensed);
+  letter-spacing: .16em;
+}

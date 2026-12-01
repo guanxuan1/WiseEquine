@@ -1,0 +1,77 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source("../");
+
+/* Existing portal resets and cinematic component styles own the cascade. */
+@theme inline {
+  --color-portal-ink: var(--ink);
+  --color-portal-ivory: var(--ivory);
+}
+
+* {
+  @apply box-border;
+}
+
+html {
+  background: var(--night);
+  scrollbar-color: #737863 var(--night);
+}
+
+body {
+  @apply m-0 text-portal-ivory;
+  background: var(--night);
+  font: 1rem/1.65 var(--body);
+}
+
+img, video, svg {
+  @apply block;
+}
+
+a, button, summary {
+  @apply text-inherit;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+input, select, textarea {
+  font: inherit;
+}
+
+a {
+  text-decoration: none;
+}
+
+button {
+  @apply cursor-pointer p-0;
+  border: 0;
+  background: transparent;
+}
+
+:where(a, button, summary, input):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+
+::selection {
+  @apply text-portal-ink;
+  background: var(--citron);
+}
+
+h1, h2, h3, p, figure {
+  @apply m-0;
+}
+
+h1, h2 {
+  @apply text-balance;
+}
+
+.skip {
+  @apply fixed top-3 left-3 z-20 text-portal-ink;
+  background: var(--ivory);
+  padding: .6rem 1rem;
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  transform: none;
+}
