@@ -4,6 +4,11 @@ export const media = {
   heroLoop: '/media/hero-field.mp4' as string | null,
   bloodline: '/media/bloodline.webp',
   winterHerd: '/media/winter-herd.webp',
+  racing: '/media/racing.webp',
+  fieldStudy: '/media/field-study.webp',
+  studYard: '/media/stud-yard.webp',
+  fieldRace: '/media/field-race.webp',
+  running: '/media/hero.webp',
 }
 
 export const opening = {

@@ -1,0 +1,116 @@
+.sunflower-archive { position: relative; color: var(--ivory); }
+.sunflower-archive__anchor { position: absolute; inset-inline-start: 0; width: 1px; height: 1px; pointer-events: none; }
+.sunflower-archive__pin { position: relative; isolation: isolate; }
+.sunflower-archive__pin:focus-visible { outline: 3px solid var(--citron); outline-offset: -4px; }
+.sunflower-archive__header { position: relative; z-index: 4; margin-inline: var(--margin); padding-block: 1.2rem; }
+.sunflower-archive__header h2 {
+  width: fit-content; margin: 0; font: 700 clamp(1.65rem, 3.1vw, 3.5rem)/1.15 var(--display);
+  letter-spacing: -.035em;
+}
+.sunflower-archive__frame {
+  position: relative; display: grid; align-items: end; min-height: clamp(24rem, 64svh, 38rem); margin: 0;
+}
+.sunflower-archive__exposure { position: absolute; inset: 0; overflow: clip; background: var(--forest); }
+.sunflower-archive__exposure img { width: 100%; height: 100%; object-fit: cover; object-position: var(--focus); }
+.sunflower-archive__exposure::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, #151a166e, transparent 24%, transparent 42%, #10150fb0 77%, #10150fec);
+}
+.sunflower-archive__frame[data-scene="auction"] { --focus: 51% 56%; }
+.sunflower-archive__frame[data-scene="origins"] { --focus: 76% 47%; }
+.sunflower-archive__frame[data-scene="origins"] h3 { max-width: 7em; font-size: clamp(2.5rem, 5.8vw, 6rem); line-height: 1.06; }
+.sunflower-archive__frame[data-scene="origins"] p { max-width: 34em; }
+.sunflower-archive__frame[data-scene="course"] { --focus: 69% 37%; }
+.sunflower-archive__frame[data-scene="study"] { --focus: 55% 48%; }
+.sunflower-archive__frame[data-scene="stud"] { --focus: 54% 45%; }
+.sunflower-archive__caption { position: relative; z-index: 3; padding: 9rem var(--margin) 2rem; }
+.sunflower-archive__caption time { display: flex; align-items: baseline; column-gap: .68rem; }
+.sunflower-archive__year {
+  display: block; margin-left: -.045em; font: 600 clamp(4.8rem, 12vw, 10rem)/.82 var(--display);
+  letter-spacing: -.058em; font-variant-numeric: tabular-nums;
+}
+.sunflower-archive__day {
+  white-space: nowrap; font: 600 clamp(.94rem, 1.55vw, 1.5rem)/1 var(--body);
+  color: var(--ivory); font-variant-numeric: tabular-nums;
+}
+.sunflower-archive__caption h3 {
+  margin: .48em 0 .24em; font: 700 clamp(1.55rem, 2.9vw, 3.5rem)/1.22 var(--display); letter-spacing: -.025em;
+}
+.sunflower-archive__caption p {
+  max-width: 37em; margin: 0; font-size: clamp(.94rem, 1.14vw, 1.22rem); line-height: 1.7; text-wrap: pretty;
+}
+.sunflower-archive__place { margin-right: .65em; color: var(--citron); white-space: nowrap; }
+
+@media screen and (prefers-reduced-motion: no-preference) and (min-height: 38rem) and (min-width: 20rem) {
+  .sunflower-archive { height: 460svh; }
+  .sunflower-archive__pin { position: sticky; top: 0; height: 100dvh; overflow: clip; }
+  .sunflower-archive__header {
+    position: absolute; inset: 0 var(--margin) auto; margin: 0;
+    padding-block: clamp(1.55rem, 4.1dvh, 3.6rem) .9rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--ivory) 50%, transparent);
+  }
+  .sunflower-archive__filmstrip, .sunflower-archive__frame { position: absolute; inset: 0; }
+  .sunflower-archive__frame {
+    display: block; min-height: 0;
+    --reveal: clamp(0, calc((var(--progress, 0) - var(--cut) + .05) / .10), 1);
+    --travel: clamp(0, calc((var(--progress, 0) - var(--cut) + .04) / .28), 1);
+    --read-in: clamp(0, calc((var(--progress, 0) - var(--cut) - .012) / .033), 1);
+    --read-out: clamp(0, calc((var(--cut) + .20 - .012 - var(--progress, 0)) / .033), 1);
+  }
+  .sunflower-archive__frame:first-child { --read-in: 1; }
+  .sunflower-archive__frame:last-child { --read-out: 1; }
+  .sunflower-archive__caption {
+    position: absolute; inset: auto var(--margin) clamp(2rem, 5.8dvh, 4.8rem); padding: 0;
+    opacity: calc(var(--read-in) * var(--read-out)); pointer-events: none;
+  }
+  .sunflower-archive__year { font-size: clamp(7.1rem, min(16.5vw, 23dvh), 16.5rem); }
+
+  .sunflower-archive__frame[data-scene="origins"] img {
+    transform: scale(calc(1.17 - var(--travel) * .18)); transform-origin: 76% 45%;
+  }
+  .sunflower-archive__frame[data-scene="auction"] .sunflower-archive__exposure {
+    clip-path: polygon(0 calc(109% - var(--reveal) * 118%), 100% calc(100% - var(--reveal) * 114%), 100% 100%, 0 100%);
+  }
+  /* The panorama follows the line of riders, then a diagonal cut finds two in close-up. */
+  .sunflower-archive__frame[data-scene="auction"] img {
+    transform: scale(calc(1.02 + var(--travel) * .10)) translateX(calc(var(--travel) * -2%));
+    transform-origin: 55% 55%;
+  }
+  .sunflower-archive__frame[data-scene="course"] .sunflower-archive__exposure {
+    clip-path: polygon(0 0, calc(-12% + var(--reveal) * 124%) 0, calc(-24% + var(--reveal) * 124%) 100%, 0 100%);
+  }
+  .sunflower-archive__frame[data-scene="course"] img {
+    transform: scale(1.13) translateX(calc(3% - var(--travel) * 5%));
+    transform-origin: 64% 39%;
+  }
+
+  /* Open an iris over the measuring point, then pull back to include the people. */
+  .sunflower-archive__frame[data-scene="study"] .sunflower-archive__exposure {
+    clip-path: circle(calc(var(--reveal) * 112%) at 54% 46%);
+  }
+  .sunflower-archive__frame[data-scene="study"] img {
+    transform: scale(calc(1.27 - var(--travel) * .26)); transform-origin: 54% 46%;
+  }
+
+  /* Two shutter edges open along the yard rail. The stallion remains the fixed point. */
+  .sunflower-archive__frame[data-scene="stud"] .sunflower-archive__exposure {
+    clip-path: inset(calc(67% * (1 - var(--reveal))) 0 calc(33% * (1 - var(--reveal))) 0);
+  }
+  .sunflower-archive__frame[data-scene="stud"] img {
+    transform: scale(calc(1.02 + var(--travel) * .065)); transform-origin: 52% 48%;
+  }
+}
+
+@media screen and (max-width: 42rem) {
+  .sunflower-archive__frame[data-scene="origins"] { --focus: 97% center; }
+  .sunflower-archive__frame[data-scene="auction"] { --focus: 59% 56%; }
+  .sunflower-archive__frame[data-scene="study"] { --focus: 57% 48%; }
+  .sunflower-archive__caption p { max-width: 24em; }
+  .sunflower-archive__caption time { column-gap: .52rem; }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) and (min-height: 38rem) and (min-width: 20rem) and (max-aspect-ratio: 4/5) {
+  .sunflower-archive__frame[data-scene="course"] {
+    --focus: calc(64% + var(--travel) * 24%) 37%;
+  }
+}

@@ -1,6 +1,7 @@
 import { PedigreeExplorer } from '../../features/portal/components/pedigree-explorer/PedigreeExplorer'
 import { PortalFooter } from '../../features/portal/components/portal-footer/PortalFooter'
 import { PortalHeader } from '../../features/portal/components/portal-header/PortalHeader'
+import { SunflowerArchive } from '../../features/portal/components/sunflower-archive/SunflowerArchive'
 import { OpeningReel } from '../../features/portal/components/opening-reel/OpeningReel'
 import './home.css'
 import './chapter-transitions.css'
@@ -12,6 +13,7 @@ export default function PortalHomePage() {
     <main className="portal-home">
       <OpeningReel />
       <PedigreeExplorer />
+      <SunflowerArchive />
     </main>
     <PortalFooter />
   </>
