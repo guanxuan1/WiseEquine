@@ -23,6 +23,7 @@
 
     <properties>
         <java.version>21</java.version>
+        <mybatis-plus.version>3.5.18</mybatis-plus.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <equine.build.dir>target</equine.build.dir>
     </properties>
@@ -38,6 +39,16 @@
                 <groupId>cn.grassland.equine</groupId>
                 <artifactId>equine-portal</artifactId>
                 <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-core</artifactId>
+                <version>${mybatis-plus.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
+                <version>${mybatis-plus.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
