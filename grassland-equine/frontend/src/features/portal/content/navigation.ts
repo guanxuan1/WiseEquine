@@ -1,12 +1,15 @@
+import type { StoryId } from './stories'
+
 export const informationPages: { label: string; href: string }[] = [
 ]
 
 export interface PortalTopic {
-  slug: string
+  slug: StoryId
   title: string
 }
 
 export const publishedTopics: PortalTopic[] = [
+  { slug: 'bloodlines', title: '种源与血统' },
 ]
 
 function publicSiteUrl(value: string | undefined): string | null {

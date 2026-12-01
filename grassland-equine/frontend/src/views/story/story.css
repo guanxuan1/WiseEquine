@@ -1,0 +1,209 @@
+.story-feature {
+  --story-paper: var(--parchment);
+  --story-text: var(--ink);
+  --story-muted: var(--olive);
+  --story-line: color-mix(in srgb, var(--story-text) 28%, var(--story-paper));
+  color-scheme: light;
+  background: var(--story-paper);
+  color: var(--story-text);
+}
+
+.story-feature--pasture { --story-paper: var(--ivory); }
+.story-feature--racing { --story-paper: var(--night); --story-text: var(--ivory); --story-muted: var(--smoke); color-scheme: dark; }
+.story-feature :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.story-feature [tabindex="-1"]:focus { outline: none; }
+.story-feature__skip { position: fixed; inset: .65rem auto auto .65rem; z-index: 10; transform: translateY(-180%); background: var(--ivory); color: var(--ink); padding: .6rem 1rem; }
+.story-feature__skip:focus { transform: none; }
+.story-cover__return { display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; margin-bottom: .5rem; color: inherit; font-size: .85rem; pointer-events: auto; }
+.story-cover__return:hover { text-decoration: underline; text-underline-offset: .25em; }
+
+.story-cover { position: relative; }
+.story-cover h1 { margin: 0; font: 700 clamp(3.15rem, 6.6vw, 7.6rem)/1.13 var(--display); letter-spacing: -.035em; }
+.story-cover__english { margin: .3rem 0 0; font: 400 clamp(1.7rem, 3.4vw, 3.9rem)/1.05 var(--body); color: var(--story-muted); }
+.story-cover__subtitle { margin: clamp(1.2rem, 3vw, 3rem) 0 0; font: 500 clamp(1rem, 1.45vw, 1.45rem)/1.6 var(--body); text-wrap: balance; }
+.story-cover__photo, .story-reader__plate { margin: 0; }
+.story-cover__photo img, .story-reader__plate img { width: 100%; display: block; object-fit: cover; }
+.story-feature :is(.story-cover__photo, .story-reader__plate) figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 1rem;
+  padding-top: .6rem;
+  color: var(--story-muted);
+  font: 400 .79rem/1.55 var(--body);
+}
+
+/* A facing-page portrait leaves the family photograph intact. */
+.story-feature--bloodlines .story-cover {
+  display: grid;
+  grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr);
+  align-items: center;
+  gap: clamp(2rem, 6vw, 6rem);
+  max-width: 100rem;
+  margin-inline: auto;
+  padding: clamp(2rem, 5.3vw, 6rem) var(--margin);
+}
+.story-feature--bloodlines .story-cover__type { border-top: 1px solid var(--story-text); padding: clamp(1.2rem, 3.8vw, 4.2rem) 0; }
+.story-feature--bloodlines .story-cover__photo img { height: auto; aspect-ratio: 3 / 2; }
+.story-feature--bloodlines .story-reader { border-top: 1px solid var(--story-line); }
+.story-feature--bloodlines .story-reader__plate { padding: .75rem .75rem 0; background: var(--ivory); }
+.story-feature--bloodlines .story-reader__plate img { height: auto; }
+.story-feature--bloodlines .story-reader__plate figcaption { padding: .55rem 0 .8rem; }
+
+/* The field essay opens from a narrow title into an uninterrupted horizon. */
+.story-feature--pasture .story-cover__type { padding: clamp(2.5rem, 5vw, 6rem) var(--margin) clamp(1.65rem, 3.6vw, 4rem); text-align: center; }
+.story-feature--pasture .story-cover__english { margin-top: .2rem; }
+.story-feature--pasture .story-cover__subtitle { margin-top: 1rem; }
+.story-feature--pasture .story-cover__photo img { height: clamp(18rem, 35vw, 38rem); object-position: center 57%; }
+.story-feature--pasture .story-cover__photo figcaption { padding-inline: var(--margin); }
+.story-feature--pasture .story-reader__plate { margin-inline-start: 8%; }
+.story-feature--pasture .story-reader__plate img { height: auto; }
+
+/* The race report's wide course sits between a dark masthead and the reading column. */
+.story-feature--racing .story-cover { display: grid; grid-template-columns: 1fr; isolation: isolate; }
+.story-feature--racing .story-cover__type, .story-feature--racing .story-cover__photo { grid-area: 1 / 1; }
+.story-feature--racing .story-cover__type { position: relative; z-index: 1; align-self: end; padding: 3rem var(--margin) clamp(2rem, 4.4vw, 5.5rem); pointer-events: none; }
+.story-feature--racing .story-cover__english { display: inline; color: var(--citron); }
+.story-feature--racing .story-cover__subtitle { display: inline; margin-left: clamp(1rem, 3vw, 3rem); color: var(--ivory); }
+.story-feature--racing .story-cover__photo { position: relative; background: var(--night); }
+.story-feature--racing .story-cover__photo::after { content: ""; position: absolute; inset: 25% 0 0; background: linear-gradient(0deg, var(--night) 0%, rgba(17, 22, 15, .84) 23%, transparent 82%); }
+.story-feature--racing .story-cover__photo img { height: clamp(32rem, 52vw, 50rem); object-position: center 54%; }
+.story-feature--racing .story-cover__photo figcaption { position: absolute; z-index: 1; right: var(--margin); top: 1rem; padding: .3rem .55rem; background: var(--night); color: var(--ivory); }
+.story-feature--racing .story-reader__plate img { height: auto; }
+
+/* The ranch chronicle pairs its dated entries with a wide opening field photograph. */
+.story-feature--sunflower { --story-paper: var(--ivory); }
+.story-feature--sunflower .story-cover {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 4.8vw, 5rem);
+  padding: clamp(1.6rem, 3.8vw, 4rem) var(--margin) clamp(1.8rem, 4.2vw, 5rem) 0;
+  border-bottom: 1px solid var(--story-line);
+}
+.story-feature--sunflower .story-cover__photo { grid-area: 1 / 1; }
+.story-feature--sunflower .story-cover__photo img { height: auto; aspect-ratio: 1.55; object-position: 96% center; }
+.story-feature--sunflower .story-cover__photo figcaption { justify-content: flex-start; padding-inline-start: var(--margin); }
+.story-feature--sunflower .story-cover__type { grid-area: 1 / 2; }
+.story-feature--sunflower .story-cover h1 { max-inline-size: 5.2em; font-size: clamp(3rem, 5.5vw, 6rem); }
+.story-feature--sunflower .story-cover h1 span { display: block; }
+.story-feature--sunflower .story-cover__english { margin-top: .7rem; }
+.story-feature--sunflower .story-cover__subtitle { margin-top: 1.25rem; }
+
+.story-reader {
+  display: grid;
+  grid-template-columns: minmax(11rem, .5fr) minmax(0, 1fr);
+  gap: clamp(2.5rem, 7.5vw, 8rem);
+  align-items: start;
+  max-width: 83rem;
+  margin-inline: auto;
+  padding: clamp(3.3rem, 7vw, 7.8rem) var(--margin);
+  scroll-margin-top: 1rem;
+}
+.story-reader__text { min-width: 0; }
+.story-reader__intro { margin: 0; font: 700 clamp(1.16rem, 1.7vw, 1.65rem)/1.85 var(--display); }
+.story-reader__section { margin-top: clamp(2rem, 4.6vw, 4.5rem); scroll-margin-top: 2.5rem; }
+.story-reader__section h2 { margin: 0 0 1rem; font: 700 clamp(1.5rem, 2.7vw, 2.6rem)/1.35 var(--display); letter-spacing: -.025em; text-wrap: balance; }
+.story-reader__section > p { margin: .8rem 0 0; font: 400 clamp(1rem, 1.12vw, 1.15rem)/1.98 var(--body); }
+.story-reader__records { margin: 1.45rem 0; border-top: 1px solid var(--story-text); }
+.story-reader__records > div {
+  display: grid;
+  grid-template-columns: minmax(7rem, .65fr) minmax(0, 1.4fr);
+  gap: .25rem 1.4rem;
+  padding: .85rem 0;
+  border-bottom: 1px solid var(--story-line);
+}
+.story-reader__records dt { color: var(--story-muted); font-size: .9rem; }
+.story-reader__records dd { margin: 0; line-height: 1.65; overflow-wrap: anywhere; }
+.story-reader__sources { display: flex; align-items: baseline; gap: .8rem; margin-top: 1.15rem; color: var(--story-muted); font: 400 .84rem/1.65 var(--body); }
+.story-reader__sources > span { flex: 0 0 auto; font-weight: 700; }
+.story-reader__sources ul { margin: 0; padding: 0; list-style: none; }
+.story-reader__sources li + li { margin-top: .4rem; }
+.story-reader__sources a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; overflow-wrap: anywhere; }
+.story-reader__sources a:hover { color: var(--story-text); }
+.story-reader__plate { margin-top: clamp(1.6rem, 3vw, 3rem); }
+.story-feature--racing .story-reader__section { border-top: 1px solid var(--story-line); padding-top: 1.55rem; }
+.story-feature--racing .story-reader__section h2 { color: var(--citron); }
+.story-feature--sunflower .story-reader__intro { margin-bottom: clamp(2rem, 4vw, 4rem); }
+.story-feature--sunflower .story-reader__section {
+  position: relative;
+  margin: 0 0 0 .35rem;
+  padding: 0 0 clamp(2.5rem, 5vw, 5rem) clamp(1.25rem, 3vw, 3rem);
+  border-inline-start: 1px solid var(--story-line);
+}
+.story-feature--sunflower .story-reader__section:last-child { padding-bottom: 0; }
+.story-feature--sunflower .story-reader__section::before {
+  content: "";
+  position: absolute;
+  top: .52rem;
+  left: -.285rem;
+  width: .5rem;
+  height: .5rem;
+  border-radius: 50%;
+  background: var(--story-muted);
+}
+.story-feature--sunflower .story-reader__period {
+  margin: 0 0 .65rem;
+  color: var(--story-muted);
+  font: 600 1.1rem/1.4 var(--condensed);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .04em;
+}
+
+.story-toc { position: sticky; top: 2rem; min-width: 0; background: var(--story-paper); }
+.story-toc__title { border-top: 1px solid var(--story-muted); padding-top: 1rem; font: 700 1.02rem/1.5 var(--display); }
+.story-toc__toggle { display: none; }
+.story-toc ol { max-height: calc(100svh - 9rem); overflow-y: auto; margin: .65rem 0 0; padding: 0; list-style: none; }
+.story-toc li { border-bottom: 1px solid var(--story-line); }
+.story-toc li a { display: flex; gap: .6rem; align-items: baseline; min-height: 44px; padding-block: .65rem; color: var(--story-muted); font: 400 .9rem/1.6 var(--body); }
+.story-toc li a span { font-family: var(--condensed); font-variant-numeric: tabular-nums; }
+.story-toc li a[aria-current="location"] { color: var(--story-text); font-weight: 700; text-underline-offset: .3em; text-decoration: underline; }
+.story-feature--racing .story-toc li a[aria-current="location"] { color: var(--citron); }
+.story-toc li a:hover { color: var(--story-text); }
+.story-feature__next { background: var(--forest); color: var(--ivory); }
+.story-feature__next a { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .5rem 1.5rem; max-width: 83rem; margin-inline: auto; padding: clamp(2rem, 4.7vw, 5.5rem) var(--margin); }
+.story-feature__next a span { grid-column: 1 / -1; font-size: .88rem; color: var(--smoke); }
+.story-feature__next a strong { font: 700 clamp(1.9rem, 4vw, 4rem)/1.28 var(--display); }
+.story-feature__next a svg { color: var(--citron); }
+.story-feature__next a:focus-visible { outline-offset: -5px; }
+.story-feature__next a:hover strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .16em; }
+
+@media (max-width: 760px) {
+  .story-feature--bloodlines .story-cover { grid-template-columns: minmax(0, 1fr); gap: 1.55rem; }
+  .story-feature--bloodlines .story-cover__type { padding-bottom: 0; }
+  .story-feature--pasture .story-cover__photo img { height: auto; aspect-ratio: 4 / 3; }
+  .story-feature--racing .story-cover__type { grid-area: 1 / 1; align-self: auto; padding: 2.5rem var(--margin) 1.4rem; }
+  .story-feature--racing .story-cover__english { display: block; }
+  .story-feature--racing .story-cover__subtitle { display: block; margin: 1.2rem 0 0; }
+  .story-feature--racing .story-cover__photo { grid-area: 2 / 1; }
+  .story-feature--racing .story-cover__photo::after { display: none; }
+  .story-feature--racing .story-cover__photo img { height: auto; aspect-ratio: 3 / 2; }
+  .story-feature--racing .story-cover__photo figcaption { position: static; padding: .55rem var(--margin) 0; color: var(--smoke); }
+  .story-feature--sunflower .story-cover { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding: 1.9rem 0 1.6rem; }
+  .story-feature--sunflower .story-cover__type { grid-area: 1 / 1; padding-inline: var(--margin); }
+  .story-feature--sunflower .story-cover__photo { grid-area: 2 / 1; }
+  .story-feature--sunflower .story-cover__photo img { aspect-ratio: 1.92; }
+  .story-feature--sunflower .story-cover__photo figcaption { padding-inline: var(--margin); }
+  .story-reader { display: block; padding: 1.6rem var(--margin) 3.2rem; }
+  .story-reader__intro { margin: 1.35rem 0 0; }
+  .story-reader__records > div { grid-template-columns: 1fr; }
+  .story-reader__section { scroll-margin-top: 4.8rem; }
+  .story-toc { top: 0; z-index: 3; margin-inline: calc(0px - var(--margin)); padding-inline: var(--margin); border-block: 1px solid var(--story-line); }
+  .story-toc__title { display: none; }
+  .story-toc__toggle { display: flex; width: 100%; align-items: center; gap: .65rem; min-height: 52px; color: var(--story-text); text-align: left; }
+  .story-toc__toggle span { flex-shrink: 0; font: 400 .82rem/1.5 var(--body); color: var(--story-muted); }
+  .story-toc__toggle strong { flex: 1; min-width: 0; font: 700 .92rem/1.5 var(--body); }
+  .story-toc__toggle svg { flex: 0 0 14px; }
+  .story-toc__toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .story-toc ol { display: none; margin: 0 0 .65rem; }
+  .story-toc ol[data-state="open"] { display: block; }
+  .story-feature--pasture .story-reader__plate { margin-inline-start: 0; }
+}
+
+@media (max-height: 440px), print {
+  .story-toc { position: static; }
+}
+
+@media print {
+  .story-toc ol { max-height: none; overflow: visible; }
+}

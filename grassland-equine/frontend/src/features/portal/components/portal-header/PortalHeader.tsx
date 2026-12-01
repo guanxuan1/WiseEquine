@@ -1,7 +1,7 @@
 import * as Collapsible from '@radix-ui/react-collapsible'
 import { NavLink, useLocation } from 'react-router-dom'
 import { Brand } from '../../../../components/brand/Brand'
-import { internalSites } from '../../content/navigation'
+import { internalSites, publishedTopics } from '../../content/navigation'
 import { useHeaderNavigation } from './useHeaderNavigation'
 import './portal-header.css'
 
@@ -25,9 +25,10 @@ function NavigationEntry({ label, href, external, onSelect }: EntryProps) {
 }
 
 export function PortalHeader({ overHero = false }: { overHero?: boolean }) {
-  const { key } = useLocation()
+  const { pathname, key } = useLocation()
   const menu = useHeaderNavigation(key)
   const groups = [
+    { id: 'topics', label: '专题导览', items: publishedTopics.map(topic => ({ label: topic.title, href: `/stories/${topic.slug}` })) },
     { id: 'services', label: '产业服务', items: internalSites },
   ] as const
 
@@ -43,7 +44,7 @@ export function PortalHeader({ overHero = false }: { overHero?: boolean }) {
               onBlur={event => {
                 if (menu.open === group.id && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) menu.close()
               }}>
-              <Collapsible.Trigger className="portal-nav__trigger"
+              <Collapsible.Trigger className="portal-nav__trigger" data-current={group.id === 'topics' && pathname.startsWith('/stories/') || undefined}
                 onPointerOver={event => menu.preview(group.id, event)}
                 onPointerLeave={menu.cancelSwitch}>
                 {group.label}<span className="portal-nav__chevron" aria-hidden="true" />
