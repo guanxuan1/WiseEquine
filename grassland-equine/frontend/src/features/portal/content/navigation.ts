@@ -2,6 +2,7 @@ import type { StoryId } from './stories'
 
 export const informationPages = [
   { label: '系统公告', href: '/notices' },
+  { label: '联系我们', href: '/contact' },
 ]
 
 export interface PortalTopic {

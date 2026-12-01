@@ -20,6 +20,10 @@ export const router = createBrowserRouter([{
         path: 'notices',
         lazy: async () => ({ Component: (await import('../views/notices/PortalNoticesPage')).default }),
       },
+      {
+        path: 'contact',
+        lazy: async () => ({ Component: (await import('../views/contact/PortalContactPage')).default }),
+      },
       { path: '*', Component: NotFound },
     ],
   }],

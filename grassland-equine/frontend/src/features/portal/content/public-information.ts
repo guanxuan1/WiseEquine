@@ -19,3 +19,9 @@ export const sampleNotices = [
     body: '本期从白音锡勒牧场展开，沿着一匹马从选育、性能测试到秋季拍卖的记录，读懂太阳花马。',
   },
 ]
+
+// Populate only institutional contact details cleared for publication.
+export const publicContact: { email: string | null; phone: string | null } = {
+  email: null,
+  phone: null,
+}

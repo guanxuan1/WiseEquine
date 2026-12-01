@@ -1,0 +1,80 @@
+@reference "../../styles/global.css";
+
+.portal-contact {
+  --contact-line: color-mix(in srgb, var(--olive) 36%, transparent);
+  color-scheme: light;
+  background: var(--parchment);
+  color: var(--ink);
+  padding: clamp(2.2rem, 5.5vw, 7rem) var(--margin);
+}
+
+.portal-contact__spread, .portal-contact__subjects {
+  @apply mx-auto grid;
+  max-width: 85rem;
+  column-gap: clamp(2rem, 9vw, 10rem);
+}
+
+.portal-contact__spread {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, .8fr);
+  grid-template-areas: "intro photo" "channels photo";
+  align-content: start;
+  row-gap: clamp(1.8rem, 4vw, 4.6rem);
+}
+
+.portal-contact__intro { grid-area: intro; align-self: end; }
+.portal-contact__intro h1 {
+  font: 700 var(--headline)/1.12 var(--display);
+  letter-spacing: -.045em;
+}
+
+.portal-contact__intro p {
+  max-width: 30em;
+  text-wrap: pretty;
+  margin-top: clamp(1rem, 2.7vw, 2.5rem);
+  font-size: clamp(1.07rem, 1.7vw, 1.65rem);
+  line-height: 1.8;
+}
+
+.portal-contact__photo {
+  @apply h-full w-full object-cover;
+  grid-area: photo;
+  aspect-ratio: 5 / 6;
+  max-height: 35rem;
+  object-position: 50% 41%;
+}
+
+.portal-contact__channels { grid-area: channels; }
+
+.portal-contact h2 {
+  font-size: clamp(1.25rem, 2vw, 1.85rem);
+  line-height: 1.4;
+}
+
+.portal-contact__channels dl { margin: .9rem 0 0; }
+.portal-contact__channels dl div {
+  display: grid;
+  grid-template-columns: minmax(6rem, .6fr) minmax(0, 1fr);
+  border-top: 1px solid var(--contact-line);
+  padding: .85rem 0;
+}
+
+.portal-contact__channels dd { margin: 0; color: var(--olive); overflow-wrap: anywhere; }
+.portal-contact__channels a { text-decoration: underline; text-underline-offset: .22em; }
+
+.portal-contact__subjects {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: clamp(2.25rem, 5vw, 5rem);
+  border-top: 1px solid var(--contact-line);
+  padding-top: clamp(1.65rem, 3vw, 3.2rem);
+}
+
+.portal-contact__subjects p { margin-top: .7rem; max-width: 31em; line-height: 1.9; }
+
+@media (max-width: 43rem) {
+  .portal-contact__spread {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "intro" "channels" "photo";
+  }
+  .portal-contact__photo { height: clamp(13rem, 53vw, 20rem); aspect-ratio: auto; object-position: 50% 46%; }
+  .portal-contact__subjects { grid-template-columns: minmax(0, 1fr); row-gap: 1.7rem; }
+}
