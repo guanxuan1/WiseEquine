@@ -27,9 +27,9 @@ Invoke-RestMethod http://127.0.0.1:8080/api/v1/portal/topics | ConvertTo-Json -D
 | --- | --- |
 | `equine-contracts/` | HTTP 公开响应的 `Result<T>` 契约。 |
 | `equine-portal/` | `topics` 子域，包含领域模型与仓储、应用查询、发布目录实现、HTTP 控制器和响应映射。 |
-| `equine-bootstrap/` | 服务入口、安全过滤链、可选 JDBC 装配及 HTTP 集成测试。 |
+| `equine-bootstrap/` | 服务入口、安全过滤链、可选 JDBC 和 DashScope 装配及 HTTP 集成测试。 |
 
-默认模式只需 JVM。选用数据库目录时先应用 [MySQL 目录基线](equine-portal/src/main/resources/db/portal/catalog-v1.sql)，再配置 jdbc profile 与只读账号。详细参数见[后端框架操作规范](../../docs/backend/frameworks.md)。
+默认模式只需 JVM。选用数据库目录时先应用 [MySQL 目录基线](equine-portal/src/main/resources/db/portal/catalog-v1.sql)，再配置 jdbc profile 与只读账号。Spring AI Alibaba 模型客户端通过独立的启用开关、模型 ID 和服务端密钥装配。详细参数见[后端框架操作规范](../../docs/backend/frameworks.md)。
 
 集成测试使用随机端口，结果位于 `equine-bootstrap/target/surefire-reports/`。详细分层、命名、专题字段与发布约定见[后端开发规范](../../docs/backend/README.md)。
 
@@ -38,5 +38,6 @@ Invoke-RestMethod http://127.0.0.1:8080/api/v1/portal/topics | ConvertTo-Json -D
 从后端根目录运行 `mvnw.cmd clean verify`，构建通过。测试源码由本地工作区提供。
 
 - 专题目录通过 3 项。HTTP 测试检查中文标题、响应字段、目录顺序与拒绝行为，JDBC 测试在 H2 的 MySQL 兼容模式下检查发布过滤和排序。另启动构建产出的 JAR，验证目录 GET 返回 200、目录 POST 返回 405、未公开路径返回 403。本次未连接 MySQL 实例。
+- DashScope 装配通过 2 项，覆盖默认关闭、启用时缺少密钥及本地创建客户端。实际推理未执行。
 
-本地回归共 3 项通过、0 项失败、0 项跳过。
+本地回归共 5 项通过、0 项失败、0 项跳过。

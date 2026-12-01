@@ -4,6 +4,11 @@ spring:
   sql:
     init:
       mode: never
+equine:
+  ai:
+    enabled: ${EQUINE_AI_ENABLED:false}
+    api-key: ${EQUINE_AI_API_KEY:}
+    model: ${EQUINE_AI_MODEL:}
 ---
 spring:
   config:
