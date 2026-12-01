@@ -2,6 +2,7 @@ import { PastureJournal } from '../../features/portal/components/pasture-journal
 import { PedigreeExplorer } from '../../features/portal/components/pedigree-explorer/PedigreeExplorer'
 import { PortalFooter } from '../../features/portal/components/portal-footer/PortalFooter'
 import { PortalHeader } from '../../features/portal/components/portal-header/PortalHeader'
+import { RaceResults } from '../../features/portal/components/race-results/RaceResults'
 import { SunflowerArchive } from '../../features/portal/components/sunflower-archive/SunflowerArchive'
 import { OpeningReel } from '../../features/portal/components/opening-reel/OpeningReel'
 import './home.css'
@@ -16,6 +17,7 @@ export default function PortalHomePage() {
       <PedigreeExplorer />
       <SunflowerArchive />
       <PastureJournal />
+      <RaceResults />
     </main>
     <PortalFooter />
   </>

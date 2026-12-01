@@ -1,0 +1,139 @@
+.race-results { position: relative; color: var(--ivory); background: var(--night); }
+.race-results__anchor { position: absolute; top: 0; left: 0; width: 1px; height: 1px; pointer-events: none; }
+.race-results__pin { position: relative; isolation: isolate; }
+.race-results__optics, .race-results__freeze-copy { display: none; }
+.race-results__moment:not(.race-results__freeze-copy) { position: relative; isolation: isolate; display: grid; align-items: end; min-height: clamp(20rem, 80svh, 49rem); }
+.race-results__still { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.race-results__turn-copy .race-results__still { object-position: 72% 46%; }
+.race-results__sprint-copy .race-results__still { object-position: 60% 55%; }
+.race-results__moment:not(.race-results__freeze-copy)::before {
+  content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none;
+  background: linear-gradient(0deg, #10130fc9, #10130f36 48%, transparent 72%);
+}
+.race-results__words { position: relative; padding: clamp(2rem, 7vw, 8rem) var(--margin); }
+.race-results__stage { margin: 0 0 .6rem; color: var(--citron); font: 600 clamp(.86rem, 1.08vw, 1.1rem)/1.55 var(--body); letter-spacing: .13em; }
+.race-results__words h2, .race-results__words h3, .race-results__names strong {
+  margin: 0; font: 700 clamp(3.35rem, 8.8vw, 10rem)/1.03 var(--display); letter-spacing: -.06em;
+}
+.race-results__caption { max-width: 24em; margin: .95rem 0 0; font-size: clamp(1.02rem, 1.24vw, 1.36rem); line-height: 1.75; text-wrap: pretty; }
+
+@media screen and (prefers-reduced-motion: no-preference) and (min-height: 38rem) and (min-width: 20rem) {
+  .race-results {
+    /* Both stages are at the top while the line of riders replaces the papers at hand height. */
+    height: 375svh;
+    margin-top: calc(-100dvh - 58svh);
+    background: transparent;
+    pointer-events: none;
+    --handoff: clamp(0, calc(var(--progress, 0) * 5), 1);
+    --p: clamp(0, calc((var(--progress, 0) - .2) * 1.25), 1);
+    --lineup: clamp(0, calc(var(--p) * 4.4), 1);
+    --corner: clamp(0, calc((var(--p) - .16) * 3.1), 1);
+    --slash: clamp(0, calc((var(--p) - .427) * 7.3), 1);
+    --sprint: clamp(0, calc((var(--p) - .45) * 3.4), 1);
+    --iris: clamp(0, calc((var(--p) - .683) * 7.15), 1);
+  }
+  .race-results, .race-results__anchor { scroll-margin-top: -58svh; }
+  .race-results__pin {
+    position: sticky; top: 0; height: 100dvh; overflow: clip; background: var(--night);
+    opacity: clamp(0, calc(var(--handoff) * 1.25), 1);
+    /* A soft change of focus on the riders' horizontal line, followed by the sky and turf. */
+    mask-image: linear-gradient(174deg,
+      transparent calc(40% - var(--handoff) * 78%), black calc(58% - var(--handoff) * 78%),
+      black calc(58% + var(--handoff) * 64%), transparent calc(76% + var(--handoff) * 64%));
+  }
+  .race-results[data-handoff="false"] .race-results__pin { mask-image: none; }
+  .race-results__optics, .race-results__optics > div, .race-results__blade,
+  .race-results .race-results__moment { display: block; position: absolute; inset: 0; min-height: 0; }
+  .race-results .race-results__moment { isolation: auto; pointer-events: none; }
+  .race-results__optics { overflow: clip; }
+  .race-results__optics img { width: 100%; height: 100%; object-fit: cover; }
+  .race-results__optics::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(0deg, #0d150de0, #0d150d46 32%, transparent 60%),
+      linear-gradient(100deg, #12180e48, transparent 63%);
+  }
+  .race-results__moment:not(.race-results__freeze-copy)::before, .race-results__still { display: none; }
+
+  /* The three starting-gate leaves carry one continuous panoramic exposure. */
+  .race-results__blade {
+    clip-path: inset(0 var(--right) 0 var(--left));
+    transform: translateY(calc(-108% * clamp(0, calc((var(--p) - var(--release)) * 7.5), 1)));
+  }
+  .race-results__blade:nth-child(1) { --left: 0%; --right: 66.6%; --release: .125; }
+  .race-results__blade:nth-child(2) { --left: 33.25%; --right: 33.25%; --release: .16; }
+  .race-results__blade:nth-child(3) { --left: 66.6%; --right: 0%; --release: .195; }
+  .race-results__blade img {
+    object-position: 58% 60%;
+    transform: scale(calc(1.015 + var(--lineup) * .19)) translateX(calc(var(--lineup) * -2.6%));
+    transform-origin: 56% 62%;
+  }
+  .race-results__bend { overflow: hidden; }
+  .race-results__bend img {
+    object-position: 61% 43%;
+    transform: scale(calc(1.50 - var(--corner) * .30)) translateX(calc(6% - var(--corner) * 11%)) rotate(calc(-3.2deg + var(--corner) * 4deg));
+    transform-origin: 60% 52%;
+  }
+
+  /* The low camera cuts across the line of travel, from the right-hand turf. */
+  .race-results__stride {
+    overflow: hidden;
+    clip-path: polygon(0 calc(151% - var(--slash) * 154%), 100% calc(101% - var(--slash) * 154%), 100% 100%, 0 100%);
+  }
+  .race-results__stride img {
+    object-position: 52% 56%;
+    transform: scale(calc(1.37 - var(--sprint) * .22)) translateY(calc(7% - var(--sprint) * 12%)) rotate(calc(2.5deg - var(--sprint) * 4deg));
+    transform-origin: 60% 58%;
+  }
+
+  /* The finish expands from the rider's face, then holds as a monochrome print. */
+  .race-results__freeze {
+    overflow: hidden;
+    clip-path: circle(calc(var(--iris) * 118%) at 69% 39%);
+  }
+  .race-results__freeze img {
+    filter: grayscale(1) sepia(.13) contrast(1.16);
+    object-position: 72% 41%;
+    transform: scale(calc(1.39 - var(--iris) * .23)) translateX(calc(3% - var(--iris) * 3%));
+    transform-origin: 68% 39%;
+  }
+  .race-results__official { opacity: 0; }
+  .race-results__official:has(.viewport-film.is-ready) { opacity: 1; }
+
+  .race-results__opening { --enter: clamp(0, calc((var(--handoff) - .82) * 6), 1); --leave: clamp(0, calc((var(--p) - .125) * 10), 1); }
+  .race-results__turn-copy { --enter: clamp(0, calc((var(--p) - .219) * 14), 1); --leave: clamp(0, calc((var(--p) - .423) * 13), 1); }
+  .race-results__sprint-copy { --enter: clamp(0, calc((var(--p) - .480) * 14), 1); --leave: clamp(0, calc((var(--p) - .690) * 13), 1); }
+  .race-results__freeze-copy { --enter: clamp(0, calc((var(--p) - .743) * 12), 1); --leave: clamp(0, calc((var(--p) - .894) * 20), 1); }
+  .race-results__words {
+    position: absolute; bottom: clamp(2.8rem, 8svh, 7rem); left: var(--margin); right: var(--margin); padding: 0;
+    opacity: calc(var(--enter) * (1 - var(--leave)));
+    transform: translateY(calc((1 - var(--enter)) * 6svh - var(--leave) * 8svh));
+  }
+  .race-results__words h2, .race-results__words h3 {
+    transform: skewX(calc((1 - var(--enter) + var(--leave)) * -6deg));
+    transform-origin: left bottom;
+  }
+  .race-results__sprint-copy .race-results__words { text-align: right; }
+  .race-results__sprint-copy .race-results__caption { margin-left: auto; }
+  .race-results__names { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem clamp(1.7rem, 5vw, 7rem); }
+  .race-results__names span { display: block; margin: .15rem 0 .4rem; color: var(--ivory); font-size: clamp(.86rem, 1.05vw, 1.12rem); }
+  .race-results__names strong { display: block; font-size: clamp(2.75rem, 7.4vw, 8rem); }
+}
+
+@media (max-width: 43rem) {
+  .race-results__words h2, .race-results__words h3 { font-size: clamp(3.2rem, 13vw, 5rem); }
+  .race-results__caption { max-width: 18em; }
+  .race-results__blade img { object-position: 65% 61%; }
+  .race-results__bend img { object-position: calc(79% + var(--corner, 0) * 18%) 43%; }
+  .race-results__stride img { object-position: 57% 47%; }
+  .race-results__freeze img { object-position: 97% 45%; transform-origin: 74% 42%; }
+  .race-results__names { gap: .8rem 1.5rem; }
+  .race-results__names strong { font-size: clamp(2.5rem, 10.1vw, 3.8rem); }
+}
+@media print {
+  .race-results { height: auto; }
+  .race-results__pin { position: static; height: auto; overflow: visible; }
+  .race-results__optics, .race-results .race-results__freeze-copy { display: none; }
+  .race-results .race-results__moment:not(.race-results__freeze-copy) { display: grid; position: relative; align-items: end; min-height: 12cm; break-inside: avoid; }
+  .race-results__moment:not(.race-results__freeze-copy)::before, .race-results__still { display: block; }
+  .race-results__words { position: static; padding: 1cm; opacity: 1; transform: none; }
+}

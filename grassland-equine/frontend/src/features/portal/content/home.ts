@@ -6,6 +6,7 @@ export const media = {
   winterHerd: '/media/winter-herd.webp',
   pasture: '/media/pasture.webp',
   racing: '/media/racing.webp',
+  championFilm: null as string | null,
   mareFoal: '/media/mare-foal.webp',
   fieldStudy: '/media/field-study.webp',
   studYard: '/media/stud-yard.webp',
@@ -14,6 +15,7 @@ export const media = {
   pastureHandover: '/media/pasture-handover.webp',
   fieldRace: '/media/field-race.webp',
   running: '/media/hero.webp',
+  hoof: '/media/hoof-in-grass.webp',
 }
 
 export const opening = {
