@@ -8,10 +8,14 @@
 | 选用 Security、MyBatis、MyBatis-Plus、Spring AI Alibaba 或运行代码生成器 | [框架、代码生成与配置](frameworks.md) |
 | 建立阶段 PRD、划分提交和发布变更 | [PRD 创作规范](../product/prd-authoring.md) · [Git 核心提交](../workflow/git.md) · [开发与交付](../workflow/delivery.md) |
 | 新增查询、命令、DTO、错误码或分页契约 | [HTTP 接口、校验与错误](api-contracts.md) |
-| 设计登记记录、存储迁移、事务、乐观锁、幂等或事件 | [持久化、并发与一致性](data-consistency.md) |
+| 设计 MySQL 表、迁移与事务，或接入 Redis 缓存 | [持久化、并发与一致性](data-consistency.md) |
 | 开放业务数据或文件、增加日志、测试和联调发布 | [访问控制与交付验证](security-and-delivery.md) |
 
-门户默认随版本发布专题目录，运行仅需 JVM。按部署配置可切换为 MyBatis-Plus 数据库仓储。Spring Security 请求授权已经生效。Spring AI Alibaba 模型客户端独立装配，真实推理和业务端点待后续用例确定。育种、训练和交易分别在所属 PRD 记录数据所有权和操作边界。
+## 数据库与缓存
+
+后端使用 **MySQL** 持久化业务数据。需要缓存的用例使用 **Redis** 存储可从权威数据重新生成的结果，并在用例 PRD 中定义过期、失效及故障处理。具体规则见[持久化、并发与一致性](data-consistency.md)。
+
+门户默认随版本发布专题目录，运行仅需 JVM。启用 `jdbc` profile 后可切换到 MySQL，目录通过 MyBatis-Plus 仓储读取。Redis 待有缓存需求的用例接入。Spring Security 请求授权已经生效。Spring AI Alibaba 模型客户端独立装配，真实推理和业务端点待后续用例确定。育种、训练和交易分别在所属 PRD 记录数据所有权和操作边界。
 
 ## 模块与依赖方向
 
