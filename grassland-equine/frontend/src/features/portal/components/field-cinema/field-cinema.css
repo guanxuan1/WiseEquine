@@ -1,0 +1,136 @@
+.field-cinema { position: relative; color: var(--ivory); }
+.field-cinema__pin { position: relative; isolation: isolate; }
+.field-cinema :is(header, figure) {
+  position: relative; isolation: isolate; display: grid; align-items: end;
+  min-height: clamp(23rem, 80svh, 55rem); margin: 0; overflow: clip; background: #18201a;
+}
+.field-cinema__film, .field-cinema__still { position: absolute; inset: 0; width: 100%; height: 100%; }
+.field-cinema__film { --focus: 56% 60%; }
+.field-cinema__still { object-fit: cover; }
+.field-cinema :is(header, figure)::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(0deg, #0d1513c9, transparent 55%);
+}
+.field-cinema__type {
+  position: relative; z-index: 1; padding: clamp(2rem, 7vw, 8rem) var(--margin); pointer-events: none;
+}
+.field-cinema__type :is(h2, h3) {
+  margin: 0; font: 700 clamp(3.5rem, 9.2vw, 10.5rem)/1.05 var(--display); letter-spacing: -.062em;
+}
+.field-cinema__type p {
+  margin: 1.05rem 0 0; max-width: 23em; font-size: clamp(1rem, 1.27vw, 1.38rem);
+  line-height: 1.75; text-wrap: pretty;
+}
+.field-cinema__hoof .field-cinema__still { object-position: 66% 55%; }
+.field-cinema__dusk .field-cinema__still { object-position: 48% 63%; }
+.field-cinema__contact, .field-cinema__glass, .field-cinema__rim, .field-cinema__inspect { display: none; }
+
+@media screen and (prefers-reduced-motion: no-preference) and (min-height: 38rem) and (min-width: 20rem) {
+  .field-cinema {
+    /* The race remains pinned for 32svh after this track begins. Open the shutter within that overlap. */
+    height: 425svh; margin-top: calc(-100dvh - 32svh); scroll-margin-top: -32svh;
+    pointer-events: none;
+    --p: var(--progress, 0);
+    --open: clamp(0, calc(var(--p) * 11.3), 1);
+    --approach: clamp(0, calc((var(--p) - .18) * 3.65), 1);
+    --fill: clamp(0, calc((var(--p) - .24) * 5.4), 1);
+    --macro-title: clamp(0, calc((var(--p) - .38) * 12.5), 1);
+    --loupe: clamp(0, calc((var(--p) - .43) * 17), 1);
+    --tilt: clamp(0, calc((var(--p) - .45) * 4), 1);
+    --horizon: clamp(0, calc((var(--p) - .65) * 6.67), 1);
+    --twilight: clamp(0, calc((var(--p) - .68) * 3.9), 1);
+    --end: clamp(0, calc((var(--p) - .92) * 12.5), 1);
+  }
+  .field-cinema__pin {
+    position: sticky; top: 0; height: 100dvh; overflow: clip; background: var(--night);
+    clip-path: inset(calc(50% * (1 - var(--open))) 0);
+    --preview-top: 42%; --preview-right: 6%; --preview-bottom: 22%; --preview-left: 64%;
+  }
+  .field-cinema :is(header, figure) { position: absolute; inset: 0; display: block; min-height: 0; }
+  .field-cinema__type {
+    position: absolute; bottom: clamp(3.1rem, 10svh, 8rem); left: var(--margin); right: var(--margin); padding: 0;
+  }
+  .field-cinema__valley .field-cinema__film {
+    transform: scale(calc(1.03 + var(--approach) * .14)) translateX(calc(var(--approach) * -2%));
+  }
+  .field-cinema header.field-cinema__valley::after {
+    background: linear-gradient(90deg, #101b1945, transparent 60%), linear-gradient(0deg, #081815d9, transparent 56%);
+  }
+  .field-cinema__contact {
+    display: block; position: absolute; z-index: 1; top: 26%; right: 11%; width: 23%; height: 22%;
+    object-fit: cover; object-position: center 64%;
+    transform: translate3d(calc(var(--approach) * 12%), calc((1 - var(--open)) * 25% - var(--approach) * 24%), 0);
+    opacity: calc(1 - var(--fill)); box-shadow: 0 1px 0 #fff4;
+  }
+  .field-cinema__valley .field-cinema__type {
+    opacity: calc(clamp(0, (var(--open) - .91) * 11.2, 1) * clamp(0, 1 - var(--approach) * 2, 1));
+    transform: translateY(calc(var(--approach) * -11svh));
+  }
+  .field-cinema__hoof {
+    --lens-x: 64%; --lens-y: 54%; --radius: clamp(4rem, 10vw, 10rem); --zoom: 1.5;
+    clip-path: inset(calc(var(--preview-top) * (1 - var(--fill))) calc(var(--preview-right) * (1 - var(--fill)))
+      calc(var(--preview-bottom) * (1 - var(--fill))) calc(var(--preview-left) * (1 - var(--fill))));
+  }
+  .field-cinema__hoof[data-enlarged="true"] { --radius: clamp(5rem, 13vw, 13rem); --zoom: 2.15; }
+  .field-cinema__hoof > .field-cinema__still, .field-cinema__glass > .field-cinema__still {
+    transform: scale(calc(1.16 - var(--fill) * .16 + var(--tilt) * .045));
+    transform-origin: 71% 54%;
+  }
+  .field-cinema__hoof .field-cinema__type {
+    opacity: calc(var(--macro-title) * (1 - var(--horizon)));
+    transform: translateX(calc((1 - var(--macro-title)) * 5vw));
+  }
+  .field-cinema__glass, .field-cinema__rim {
+    display: block; position: absolute; pointer-events: none;
+    opacity: calc(var(--loupe) * (1 - var(--horizon)));
+  }
+  .field-cinema__glass {
+    inset: 0; z-index: 1; clip-path: circle(calc(var(--radius) * var(--loupe)) at var(--lens-x) var(--lens-y));
+  }
+  .field-cinema__glass > .field-cinema__still { scale: var(--zoom); transform-origin: var(--lens-x) var(--lens-y); }
+  .field-cinema__rim {
+    z-index: 2; left: var(--lens-x); top: var(--lens-y); width: calc(var(--radius) * 2); aspect-ratio: 1;
+    border: 1px solid #f4e0b6cf; border-radius: 50%; box-shadow: 0 0 0 4px #432d191f;
+    transform: translate(-50%, -50%) scale(var(--loupe));
+  }
+  .field-cinema__inspect {
+    display: block; position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3;
+    border: 0; padding: 0; background: transparent; cursor: zoom-in; touch-action: pan-y pinch-zoom;
+  }
+  .field-cinema__inspect:enabled { pointer-events: auto; }
+  .field-cinema__inspect:disabled { visibility: hidden; }
+  .field-cinema__hoof[data-enlarged="true"] .field-cinema__inspect { cursor: zoom-out; }
+  .field-cinema__inspect:focus-visible { outline: 2px solid var(--citron); outline-offset: -5px; }
+
+  /* Reveal both sides of the actual ridgeline at once, then pull the framing back toward the footer. */
+  .field-cinema figure.field-cinema__dusk {
+    background: #28354d;
+    clip-path: inset(calc(63% * (1 - var(--horizon)) + var(--end) * 6%) 0
+      calc(37% * (1 - var(--horizon)) + var(--end) * 17%));
+  }
+  .field-cinema__dusk .field-cinema__still {
+    transform: scale(calc(1.27 - var(--twilight) * .27)) translateX(calc((1 - var(--twilight)) * -3%));
+    transform-origin: 47% 63%;
+  }
+  .field-cinema figure.field-cinema__dusk::after { background: linear-gradient(180deg, #14213a93, transparent 54%); }
+  .field-cinema__dusk .field-cinema__type {
+    top: clamp(4.5rem, 15svh, 12rem); bottom: auto;
+    opacity: clamp(0, calc((var(--p) - .725) * 11), 1);
+    transform: translateY(calc((1 - var(--twilight)) * 7svh));
+  }
+  /* Shutter onto the masthead colour beneath the closing landscape. */
+  .field-cinema__pin::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    border-block: solid var(--night); border-block-width: calc(var(--end) * 6dvh) calc(var(--end) * 17dvh);
+  }
+}
+
+@media screen and (max-width: 43rem) {
+  .field-cinema__pin { --preview-top: 35%; --preview-right: 5%; --preview-bottom: 38%; --preview-left: 47%; }
+  .field-cinema__contact { top: 21%; right: 10%; width: 43%; height: 18%; }
+  .field-cinema__type h2 { font-size: clamp(3.5rem, 14.5vw, 5.4rem); }
+  .field-cinema__type p { max-width: 17em; }
+  .field-cinema__hoof { --lens-x: 55%; --lens-y: 49%; }
+  .field-cinema__hoof .field-cinema__still { object-position: 65% 50%; }
+  .field-cinema__dusk .field-cinema__still { object-position: calc(47% + var(--twilight, 1) * 33%) 61%; }
+}

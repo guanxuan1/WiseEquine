@@ -7,6 +7,8 @@ export const media = {
   pasture: '/media/pasture.webp',
   racing: '/media/racing.webp',
   championFilm: null as string | null,
+  film: '/media/grassland-film.mp4' as string | null,
+  filmPoster: '/media/film-poster.webp',
   mareFoal: '/media/mare-foal.webp',
   fieldStudy: '/media/field-study.webp',
   studYard: '/media/stud-yard.webp',
@@ -16,6 +18,7 @@ export const media = {
   fieldRace: '/media/field-race.webp',
   running: '/media/hero.webp',
   hoof: '/media/hoof-in-grass.webp',
+  dusk: '/media/return-at-dusk.webp',
 }
 
 export const opening = {
@@ -23,4 +26,9 @@ export const opening = {
   english: 'On the Steppe.',
   intro: '从草原上的第一步，到赛场与牧场留下的每一份记录。',
   alt: '辽阔的草原上，一匹栗色马向右奔跑',
+}
+
+export const film = {
+  alt: '一群马越过草坡，沿着山谷奔跑',
+  captions: null as string | null,
 }

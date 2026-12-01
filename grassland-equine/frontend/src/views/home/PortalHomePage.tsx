@@ -1,3 +1,4 @@
+import { FieldCinema } from '../../features/portal/components/field-cinema/FieldCinema'
 import { PastureJournal } from '../../features/portal/components/pasture-journal/PastureJournal'
 import { PedigreeExplorer } from '../../features/portal/components/pedigree-explorer/PedigreeExplorer'
 import { PortalFooter } from '../../features/portal/components/portal-footer/PortalFooter'
@@ -18,6 +19,7 @@ export default function PortalHomePage() {
       <SunflowerArchive />
       <PastureJournal />
       <RaceResults />
+      <FieldCinema />
     </main>
     <PortalFooter />
   </>
