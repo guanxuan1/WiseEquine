@@ -1,0 +1,103 @@
+@reference "../../styles/global.css";
+
+.portal-notices {
+  color-scheme: light;
+  color: var(--ink);
+  background: var(--ivory);
+}
+
+.portal-notices__cover {
+  @apply relative isolate grid items-end overflow-hidden;
+  min-height: clamp(15rem, 34vw, 28rem);
+  color: var(--ivory);
+  background: var(--forest);
+}
+
+.portal-notices__cover img {
+  @apply absolute inset-0 h-full w-full object-cover;
+  object-position: 50% 53%;
+}
+
+.portal-notices__cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(13 25 19 / .86), rgba(13,25,19,.5) 41%, transparent 80%);
+}
+
+.portal-notices__heading {
+  @apply relative z-1;
+  padding: clamp(2rem, 4.2vw, 4.75rem) var(--margin);
+}
+
+.portal-notices h1 {
+  font: 700 var(--headline)/1.12 var(--display);
+  letter-spacing: -.045em;
+}
+
+.portal-notices__heading p {
+  margin-top: .65rem;
+  font-size: clamp(1rem, 1.6vw, 1.45rem);
+  letter-spacing: .06em;
+}
+
+.portal-notices__journal {
+  display: grid;
+  grid-template-columns: minmax(12rem, .75fr) minmax(0, 2fr);
+  gap: clamp(2rem, 6vw, 7rem);
+  max-width: 100rem;
+  margin: auto;
+  padding: clamp(2.8rem, 6vw, 7rem) var(--margin);
+}
+
+.portal-notices__issue h2 {
+  font-size: clamp(1.5rem, 2.3vw, 2.45rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.portal-notices__issue p, .portal-notices__category {
+  color: var(--olive);
+  font-size: .87rem;
+}
+
+.portal-notices__issue p { margin-top: .6rem; }
+
+.portal-notices__items {
+  @apply m-0 list-none p-0;
+  border-top: 2px solid var(--ink);
+}
+
+.portal-notices__items li {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: clamp(1.5rem, 3.4vw, 4rem);
+  border-bottom: 1px solid color-mix(in srgb, var(--olive) 34%, transparent);
+  padding-block: clamp(1.35rem, 2.4vw, 2.4rem);
+}
+
+.portal-notices time {
+  @apply whitespace-nowrap;
+  color: var(--olive);
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.portal-notices time strong {
+  color: var(--ink);
+  font-size: clamp(1.5rem, 3vw, 2.7rem);
+  line-height: 1.1;
+}
+
+.portal-notices__items h3 {
+  margin: .2rem 0 .4rem;
+  font-size: clamp(1.2rem, 1.9vw, 1.85rem);
+  line-height: 1.4;
+}
+
+.portal-notices__body { max-width: 42rem; line-height: 1.8; }
+
+@media (max-width: 47rem) {
+  .portal-notices__journal { grid-template-columns: minmax(0, 1fr); gap: 1.15rem; }
+  .portal-notices__cover img { object-position: 60% 50%; }
+  .portal-notices__items li { gap: 1rem; }
+}

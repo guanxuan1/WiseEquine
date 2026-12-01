@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom'
 import { Brand } from '../../../../components/brand/Brand'
 import { filings } from '../../content/footer'
-import { internalSites, publishedTopics } from '../../content/navigation'
+import { informationPages, internalSites, publishedTopics } from '../../content/navigation'
 import './portal-footer.css'
 
 export function PortalFooter() {
@@ -21,6 +21,9 @@ export function PortalFooter() {
       <div className="portal-footer__filings">{filings.map(filing =>
         <span key={filing.label}>{filing.label}　{filing.number && filing.href
           ? <a href={filing.href}>{filing.number}</a> : filing.number ?? '待补充'}</span>)}</div>
+      <nav aria-label="门户信息" className="portal-footer__info">
+        {informationPages.map(page => <NavLink end key={page.href} to={page.href}>{page.label}</NavLink>)}
+      </nav>
     </div>
   </footer>
 }

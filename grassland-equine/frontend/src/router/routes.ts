@@ -16,6 +16,10 @@ export const router = createBrowserRouter([{
         path: 'stories/:slug',
         lazy: async () => ({ Component: (await import('../views/story/PortalStoryPage')).default }),
       },
+      {
+        path: 'notices',
+        lazy: async () => ({ Component: (await import('../views/notices/PortalNoticesPage')).default }),
+      },
       { path: '*', Component: NotFound },
     ],
   }],

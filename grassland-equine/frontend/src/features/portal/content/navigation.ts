@@ -1,6 +1,7 @@
 import type { StoryId } from './stories'
 
-export const informationPages: { label: string; href: string }[] = [
+export const informationPages = [
+  { label: '系统公告', href: '/notices' },
 ]
 
 export interface PortalTopic {

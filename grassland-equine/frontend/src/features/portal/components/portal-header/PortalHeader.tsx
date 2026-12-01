@@ -1,7 +1,7 @@
 import * as Collapsible from '@radix-ui/react-collapsible'
 import { NavLink, useLocation } from 'react-router-dom'
 import { Brand } from '../../../../components/brand/Brand'
-import { internalSites, publishedTopics } from '../../content/navigation'
+import { informationPages, internalSites, publishedTopics } from '../../content/navigation'
 import { useHeaderNavigation } from './useHeaderNavigation'
 import './portal-header.css'
 
@@ -58,6 +58,12 @@ export function PortalHeader({ overHero = false }: { overHero?: boolean }) {
               </Collapsible.Content>
             </li>
           </Collapsible.Root>)}
+          {informationPages.map(page => <li className="portal-nav__group" key={page.href}>
+            <NavLink end className="portal-nav__link" to={page.href} onFocus={menu.close}
+              onPointerEnter={event => { if (event.pointerType === 'mouse') menu.close() }}>
+              {page.label}
+            </NavLink>
+          </li>)}
         </ul>
       </nav>
     </div>
