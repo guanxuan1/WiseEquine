@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { BreedingFrame } from '../../features/breeding/components/BreedingFrame'
 import { Drawer } from '../../features/breeding/components/Drawer'
@@ -99,19 +99,35 @@ export default function HorseDetailPage() {
     setEditing(false)
   }
 
+  const rows: { label: string, value: ReactNode }[] = [
+    { label: '性别', value: sexLabel[horse.sex] },
+    { label: '年龄', value: years === null ? '待补充' : years === 0 ? '未满 1 岁' : <>{years}<small>岁</small></> },
+    { label: '毛色', value: horse.coat_color ?? '待补充' },
+    { label: '出生日期', value: horse.birth_date ?? '待补充' },
+    { label: '父马', value: sire ? <><Link to={`/breeding/horses/${sire.horse_id}`}>{sire.name}</Link><small>{verificationLabel[horse.sire_verification]}</small></> : '资料待补充' },
+    { label: '母马', value: dam ? <><Link to={`/breeding/horses/${dam.horse_id}`}>{dam.name}</Link><small>{verificationLabel[horse.dam_verification]}</small></> : '资料待补充' },
+    { label: '所在地点', value: base?.name ?? '基地待补充' },
+    { label: '档案状态', value: <>{statusLabel[horse.status]}<small>{dossierLabel[dossierOf(horse)]}</small></> },
+    ...counts.map(([label, value, unit]) => ({ label, value: <CountFigure value={value} unit={unit} /> })),
+    { label: latestGrowth ? `最近${metricLabel[latestGrowth.metric_code].label}` : '最近体尺', value: latestGrowth ? <>{latestGrowth.value}<small>{latestGrowth.unit} · {latestGrowth.record_date}</small></> : '暂无' },
+    { label: '档案更新', value: horse.updated_at },
+  ]
+
   return <BreedingFrame title={horse.name} description={`${horse.horse_id} 的演示档案。`} crumbs={[{ label: '数字育种', to: '/breeding' }, { label: '一马一档', to: `/breeding/horses${list}` }, { label: `${horse.name} ${horse.horse_id}` }]}>
-    <article className="breed-dossier">
-      <header className="breed-dossier__who">
-        <img src={horse.photo} alt="" />
-        <div>
-          <p className="breed-dossier__note">示意图片，不是 {horse.horse_id} 的实拍档案</p>
+    <article className="breed-run">
+      <figure className="breed-run__scene">
+        <img src="/media/hero.webp" alt="" />
+        <figcaption>示意图，不是 {horse.horse_id} 的实拍。画面是门户里向右奔跑的马。</figcaption>
+      </figure>
+      <div className="breed-run__data">
+        <header>
           <h1>{horse.name}</h1>
-          <p className="breed-dossier__meta">
+          <p>
             <button type="button" className="breed-button--text" onClick={() => navigator.clipboard.writeText(horse.horse_id).then(() => setCopied('已复制编号'), () => setCopied('复制失败，请手动选择编号'))}>{horse.horse_id}</button>
             {copied ? <span role="status">{copied}</span> : null}
             <span>{breedName}</span>
           </p>
-          <p className="breed-dossier__meta">
+          <p>
             <button type="button" className="breed-button--text" onClick={() => setBaseOpen(true)}>{base?.name ?? '基地待补充'}</button>
             <button type="button" className="breed-button--text" onClick={() => setStatusOpen(true)}>{dossierLabel[dossierOf(horse)]} · {statusLabel[horse.status]}</button>
           </p>
@@ -122,30 +138,13 @@ export default function HorseDetailPage() {
           </div>
           <p className="breed-note">当前为演示中的育种员身份，修改只留在本次会话。</p>
           {notice ? <p role="status">{notice}</p> : null}
-        </div>
-      </header>
-      <div className="breed-board">
-        <dl className="breed-board__grid">
-          <div><dt>性别</dt><dd>{sexLabel[horse.sex]}</dd></div>
-          <div><dt>年龄</dt><dd>{years === null ? '待补充' : years === 0 ? '未满 1 岁' : years}{years !== null && years > 0 ? <small className="is-unit">岁</small> : null}</dd></div>
-          <div><dt>毛色</dt><dd>{horse.coat_color ?? '待补充'}</dd></div>
-          <div><dt>出生日期</dt><dd>{horse.birth_date ?? '待补充'}</dd></div>
-          <div><dt>父马</dt><dd>{sire ? <><Link to={`/breeding/horses/${sire.horse_id}`}>{sire.name}</Link><small>{verificationLabel[horse.sire_verification]}</small></> : '资料待补充'}</dd></div>
-          <div><dt>母马</dt><dd>{dam ? <><Link to={`/breeding/horses/${dam.horse_id}`}>{dam.name}</Link><small>{verificationLabel[horse.dam_verification]}</small></> : '资料待补充'}</dd></div>
-          <div><dt>所在地点</dt><dd>{base?.name ?? '基地待补充'}</dd></div>
-          <div><dt>档案状态</dt><dd>{statusLabel[horse.status]}<small>{dossierLabel[dossierOf(horse)]}</small></dd></div>
+        </header>
+        <dl>
+          {rows.map((row, index) => <div key={row.label} style={{ '--i': index } as CSSProperties}>
+            <dt>{row.label}</dt>
+            <dd>{row.value}</dd>
+          </div>)}
         </dl>
-        <aside className="breed-board__side">
-          <h2>档案记录</h2>
-          <dl>
-            {counts.map(([label, value, unit]) => <div key={label}><dt>{label}</dt><dd>{value}<small>{unit}</small></dd></div>)}
-            <div>
-              <dt>{latestGrowth ? `最近${metricLabel[latestGrowth.metric_code].label}` : '最近体尺'}</dt>
-              <dd>{latestGrowth ? <>{latestGrowth.value}<small>{latestGrowth.unit} · {latestGrowth.record_date}</small></> : '暂无'}</dd>
-            </div>
-            <div><dt>档案更新</dt><dd>{horse.updated_at}</dd></div>
-          </dl>
-        </aside>
       </div>
     </article>
     <div className="breed-tabs" role="tablist" aria-label="档案分类">
@@ -198,4 +197,31 @@ export default function HorseDetailPage() {
       <p>父母关系未核验、被退回或尚无出生日期时，不会显示为完整档案。</p>
     </Drawer>
   </BreedingFrame>
+}
+
+function CountFigure({ value, unit }: { value: number, unit: string }) {
+  const shown = useCounted(value)
+  return <>{shown}<small>{unit}</small></>
+}
+
+function useCounted(target: number) {
+  const [value, setValue] = useState(target)
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)')
+    if (media.matches) {
+      setValue(target)
+      return
+    }
+    const start = performance.now()
+    let frame = 0
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - start) / 720)
+      setValue(Math.round(target * (1 - (1 - progress) ** 3)))
+      if (progress < 1) frame = requestAnimationFrame(tick)
+    }
+    setValue(0)
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [target])
+  return value
 }
