@@ -1,3 +1,4 @@
+import { DataStudio } from '../../features/portal/components/data-studio/DataStudio'
 import { EquineUses } from '../../features/portal/components/equine-uses/EquineUses'
 import { FieldCinema } from '../../features/portal/components/field-cinema/FieldCinema'
 import { IndustryLedger } from '../../features/portal/components/industry-ledger/IndustryLedger'
@@ -24,6 +25,7 @@ export default function PortalHomePage() {
       <FieldCinema />
       <EquineUses />
       <IndustryLedger />
+      <DataStudio />
     </main>
     <PortalFooter />
   </>
