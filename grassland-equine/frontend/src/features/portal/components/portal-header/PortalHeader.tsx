@@ -1,7 +1,8 @@
 import * as Collapsible from '@radix-ui/react-collapsible'
 import { NavLink, useLocation } from 'react-router-dom'
 import { Brand } from '../../../../components/brand/Brand'
-import { informationPages, internalSites, publishedTopics } from '../../content/navigation'
+import { informationPages, internalSites } from '../../content/navigation'
+import { usePortalTopics } from '../../hooks/usePortalTopics'
 import { useHeaderNavigation } from './useHeaderNavigation'
 import './portal-header.css'
 
@@ -27,8 +28,9 @@ function NavigationEntry({ label, href, external, onSelect }: EntryProps) {
 export function PortalHeader({ overHero = false }: { overHero?: boolean }) {
   const { pathname, key } = useLocation()
   const menu = useHeaderNavigation(key)
+  const topics = usePortalTopics()
   const groups = [
-    { id: 'topics', label: '专题导览', items: publishedTopics.map(topic => ({ label: topic.title, href: `/stories/${topic.slug}` })) },
+    { id: 'topics', label: '专题导览', items: topics.map(topic => ({ label: topic.title, href: `/stories/${topic.slug}` })) },
     { id: 'services', label: '产业服务', items: internalSites },
   ] as const
 
