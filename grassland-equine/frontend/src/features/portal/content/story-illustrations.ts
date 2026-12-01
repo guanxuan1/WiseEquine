@@ -38,6 +38,16 @@ export const illustrations = {
       'auction-ring': { src: media.marketCatalogue, alt: '买家一面看图册，一面观察围栏中的马', caption: '马匹展示与图册核对', width: 1600, height: 900 },
     },
   },
+  racing: {
+    homeId: 'racing',
+    homeLabel: '草原赛场',
+    cover: { src: media.fieldRace, alt: '骑手在辽阔的草原上列成一线，策马向右奔跑', caption: '草地上的竞速队伍', width: 1200, height: 800 },
+    plates: {
+      disciplines: { src: media.raceTack, alt: '木架上放着有使用痕迹的棕色皮鞍与金属马镫', caption: '骑乘鞍具的皮革与马镫', width: 1200, height: 800 },
+      'pacing-plate': { src: '/media/pacing-study-1887.webp', alt: '四排连续侧影，一匹带鞍的马从迈步到落蹄，骑手始终居于画面中央', caption: '迈布里奇摄，Pronto 的步态，1887年', credit: '美国国家美术馆藏 · 第591号图版局部', width: 2460, height: 1536 },
+      hohhot: { src: media.racing, alt: '草地跑道上，两名骑手俯身策马向前', caption: '骑手与马的冲刺姿态', width: 1200, height: 675 },
+    },
+  },
   sunflower: {
     homeId: 'sunflower',
     homeLabel: '太阳花马',

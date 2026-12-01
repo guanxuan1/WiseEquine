@@ -1,4 +1,4 @@
-export type StoryId = 'bloodlines' | 'sunflower' | 'pasture'
+export type StoryId = 'bloodlines' | 'pasture' | 'racing' | 'sunflower'
 
 export interface StorySource {
   id: string
@@ -203,6 +203,77 @@ export const stories: PortalStory[] = [
       { id: 'camps', label: '苏尼特右旗人民政府 · 探牧场', url: 'https://www.sntyq.gov.cn/sntyq/qq/cyxs/xswh/2025030516221069314/index.html' },
       { id: 'market', label: '财政部 · 内蒙古锡林郭勒盟东乌旗积极推动马产业发展', url: 'https://www.mof.gov.cn/zhengwuxinxi/xinwenlianbo/neimenggucaizhengxinxilianbo/202006/t20200612_3530884.htm' },
       registration,
+    ],
+  },
+  {
+    id: 'racing',
+    title: '奔向终点',
+    subtitle: '从那达慕的赞马词到呼和浩特的成绩单',
+    english: 'Race Day',
+    intro: '要看懂一场草原上的马赛，可以先问两件事。人们在什么场合聚到一起？今天比的是哪一个项目？两次冲线的画面看起来相似，距离、组别和获胜的意义可能各不相同。',
+    excerpt: '七八月的草原盛会、四子王旗的走马赛，以及蒙古马“东北虎”在呼和浩特的最后一个弯道。',
+    sections: [
+      {
+        id: 'naadam',
+        title: '七八月，草原上的人相聚',
+        body: ['锡林郭勒盟申报的那达慕，在2006年列入中国第一批国家级非物质文化遗产名录，类别为民俗。当地的那达慕多在七八月举办，赛马同摔跤、射箭一起构成传统竞技的主要内容。', '来到会场，除了赛道，还可能碰上乌兰牧骑演出或物资交流会。一眼望去，人群聚集的方向不止一处。赛马是盛会的一部分，也让分散在不同牧场的人在同一片草地见面。'],
+        sourceIds: ['naadam'],
+      },
+      {
+        id: 'disciplines',
+        title: '先认项目，再看距离',
+        body: ['中国非遗项目记录列出了跑马、走马和颠马。换到有规程的现代运动会，可以直接从项目表辨认赛道的用途。内蒙古自治区第十届少数民族传统体育运动会在乌兰察布市四子王旗分赛区，就分别开设了速度赛马、走马和民族传统走马。', '同样写着1000米，既可能是速度赛马，也可能是走马。该届比赛还列有7750米速度赛马。光凭终点线和距离，很难替一次冲刺说全它属于哪一场比赛。'],
+        sourceIds: ['naadam', 'disciplines'],
+      },
+      {
+        id: 'pacing-plate',
+        title: '跟着一只蹄子，读一张走马连拍',
+        body: [
+          '1887年，摄影师迈布里奇把马匹 Pronto 带鞍侧对镜头行进的一次走姿收入《动物运动》第591号图版。下面的二十幅侧面画面取自同一张馆藏图版，可以顺着一行看完，再到下一行接着看。',
+          '挑靠近镜头的一只前蹄做记号。先看它何时离地，再看同侧后蹄在何处，最后将视线移到骑手的上身。在赛场边转瞬即过的一步，分到相邻几帧里，就能慢慢辨出四肢怎样接续。图版里的 Pronto 是这份历史摄影记录的主角。',
+        ],
+        sourceIds: ['pacing-plate'],
+      },
+      {
+        id: 'praise',
+        title: '终点之后，还要唱给马听',
+        body: ['国家民委记录的一种传统颁奖场面中，获奖马匹与骑手依次来到台前，老艺人捧起哈达、端着鲜奶唱赞马词。唱词可以讲马的体态、产地和比赛表现，也会讲到调教它的人与骑手。', '等歌唱完，人们将少许鲜奶抹在马的额头。此时再看获胜的那匹马，眼前的一次冲线，已经和牧场里许多人的工作连在了一起。'],
+        sourceIds: ['praise'],
+      },
+      {
+        id: 'hohhot',
+        title: '“东北虎”的最后一个弯道',
+        body: ['2025年8月24日，中国速度赛马冠军赛呼和浩特站，第五场。骑师特布沁策骑3号蒙古马“东北虎”，在最后一个弯道从外侧越过对手；领先位置一度易手，进入终点直道后，“东北虎”重新拉开了距离。协会赛报将它记为1.52米及以下蒙古马3800米比赛的冠军，成绩4分40.048秒。', '同一天，第七场也是3800米，参赛蒙古马的体高上限为1.40米。这一场由巴特尔策骑2号“爆克斯”获胜。两匹马各自在自己的组别夺冠，组名与距离一起写全，成绩单才能读得明白。'],
+        sourceIds: ['hohhot'],
+      },
+      {
+        id: 'second-finish',
+        title: '第七场，读懂“爆克斯”的四分多钟',
+        body: [
+          '同一天的第七场，蒙古马体高上限降到1.40米。协会赛报写到，巴特尔策骑的“爆克斯”沿弯道外侧赶过“坦克300”。进入最后一段，“恩希格”仍在身后追赶，2号马守住了领先。',
+          '把这两行结果并列读，可以看清同一条终点线怎样留下两位冠军。先看记录开头的场次和体高上限，再读谁骑着哪匹马跑出了这一场的成绩。',
+        ],
+        entries: [
+          { term: '第五场 · 体高1.52米及以下', detail: '东北虎 ／ 3号 ／ 特布沁 ／ 3800米 ／ 4分40.048秒' },
+          { term: '第七场 · 体高1.40米及以下', detail: '爆克斯 ／ 2号 ／ 巴特尔 ／ 3800米 ／ 4分56.105秒' },
+        ],
+        sourceIds: ['hohhot'],
+      },
+      {
+        id: 'stride-replay',
+        title: '把镜头停在同一次落蹄',
+        body: ['一段侧拍里，马蹄碰到地面，支撑身体，然后离开。研究人员曾在马蹄与下肢不同位置放置惯性传感器，观察马在沙地、草地和硬地上常步、小跑时的信号，比较不同位置识别触地和离地的结果。读一条波形，先要知道它来自哪条腿、哪个位置。', '训练记录还可以按走过的距离重新排列。一项纯血马研究用训练中的步频、步幅和分段用时比较不同类型的赛马。门户中的训练规划演示采用同马前后两次训练，保留骑手、场地和课目的背景，让人能回到同一段直道，看看节奏在哪里变化。'],
+        sourceIds: ['gait-sensors', 'training-strides'],
+      },
+    ],
+    sources: [
+      { id: 'naadam', label: '中国非物质文化遗产网 · 那达慕（锡林郭勒盟）', url: 'https://www.ihchina.cn/project_details/15006/' },
+      { id: 'gait-sensors', label: 'PLOS ONE · 在不同地面以惯性传感器识别马蹄触地与离地', url: 'https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0254813' },
+      { id: 'training-strides', label: 'Animals · 纯血马训练中的步幅、步频及分段表现', url: 'https://doi.org/10.3390/ani12233269' },
+      { id: 'disciplines', label: '国家体育总局 · 内蒙古自治区第十届少数民族传统体育运动会四子王旗分赛区', url: 'https://www.sport.gov.cn/n14471/n14476/n14513/c25765954/content.html' },
+      { id: 'praise', label: '国家民委 · 民族马术', url: 'https://www.neac.gov.cn/seac/c102721/201905/1133433.shtml' },
+      { id: 'hohhot', label: '中国马术协会 · 2025中国速度赛马冠军赛呼和浩特站赛报', url: 'https://www.cncea.cn/news-info-4206.html' },
+      { id: 'pacing-plate', label: '美国国家美术馆 · 迈布里奇《动物运动》第591号图版', url: 'https://www.nga.gov/artworks/167010-plate-number-591-pronto-pacing-saddled' },
     ],
   },
   {
