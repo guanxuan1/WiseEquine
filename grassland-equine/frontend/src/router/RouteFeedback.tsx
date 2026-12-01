@@ -1,5 +1,7 @@
+import { useEffect } from 'react'
 import { isRouteErrorResponse, Link, useRouteError } from 'react-router-dom'
 import { usePageMetadata } from './usePageMetadata'
+import { canRetryModuleLoad } from './module-recovery'
 import './route-feedback.css'
 
 export function PageLoading() {
@@ -20,11 +22,14 @@ export function NotFound() {
 export function RouteError() {
   const error = useRouteError()
   if ((isRouteErrorResponse(error) || error instanceof Response) && error.status === 404) return <NotFound />
-  return <LoadFailure />
+  return <LoadFailure error={error} />
 }
 
-function LoadFailure() {
+function LoadFailure({ error }: { error: unknown }) {
   usePageMetadata('页面加载失败｜内蒙古马业')
+  useEffect(() => {
+    if (canRetryModuleLoad(error)) window.location.reload()
+  }, [error])
   return <main className="route-feedback">
     <h1>页面暂时无法加载</h1>
     <p>可以重新载入这一页，或回到首页继续浏览。</p>
