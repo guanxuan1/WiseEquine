@@ -1,0 +1,8 @@
+# Workspace-local output. Each application also owns its tool-specific rules.
+.DS_Store
+Thumbs.db
+*.log
+*.log.*
+logs/
+.cache/
+.env*.local
