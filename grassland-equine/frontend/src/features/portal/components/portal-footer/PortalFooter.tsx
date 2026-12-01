@@ -1,17 +1,16 @@
-import { NavLink } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { Brand } from '../../../../components/brand/Brand'
 import { filings } from '../../content/footer'
-import { informationPages, internalSites } from '../../content/navigation'
-import { usePortalTopics } from '../../hooks/usePortalTopics'
+import { guideModuleCurrent, guideModules, informationPages, internalSites } from '../../content/navigation'
 import './portal-footer.css'
 
 export function PortalFooter() {
-  const topics = usePortalTopics()
+  const { pathname, hash } = useLocation()
   return <footer className="portal-footer" id="portal-footer">
     <div className="portal-footer__main">
       <div className="portal-footer__about"><Brand/><p>从草场上的一匹马，读到它的家谱、步态与产业故事。</p></div>
       <nav aria-label="专题导览" className="portal-footer__group"><h2>专题导览</h2>
-        <ul>{topics.map(topic => <li key={topic.slug}><NavLink end to={`/stories/${topic.slug}`}>{topic.title}</NavLink></li>)}</ul>
+        <ul>{guideModules.map(item => <li key={item.label}><Link to={item.href} aria-current={guideModuleCurrent(pathname, hash, item.href) ? 'page' : undefined}>{item.label}</Link></li>)}</ul>
       </nav>
       <section className="portal-footer__group"><h2>产业服务</h2>
         <ul>{internalSites.map(site => <li key={site.label}>{site.href

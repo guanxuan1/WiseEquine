@@ -24,6 +24,34 @@ export const router = createBrowserRouter([{
         path: 'contact',
         lazy: async () => ({ Component: (await import('../views/contact/PortalContactPage')).default }),
       },
+      {
+        path: 'breeding',
+        lazy: async () => ({ Component: (await import('../views/breeding/BreedingHomePage')).default }),
+      },
+      {
+        path: 'breeding/horses',
+        lazy: async () => ({ Component: (await import('../views/breeding/HorseListPage')).default }),
+      },
+      {
+        path: 'breeding/horses/:horseId',
+        lazy: async () => ({ Component: (await import('../views/breeding/HorseDetailPage')).default }),
+      },
+      {
+        path: 'breeding/pedigree',
+        lazy: async () => ({ Component: (await import('../views/breeding/PedigreePage')).default }),
+      },
+      {
+        path: 'breeding/health-genetics',
+        lazy: async () => ({ Component: (await import('../views/breeding/GeneticsPage')).default }),
+      },
+      {
+        path: 'breeding/management',
+        lazy: async () => ({ Component: (await import('../views/breeding/ManagementPage')).default }),
+      },
+      {
+        path: 'breeding/analysis',
+        lazy: async () => ({ Component: (await import('../views/breeding/AnalysisPage')).default }),
+      },
       { path: '*', Component: NotFound },
     ],
   }],

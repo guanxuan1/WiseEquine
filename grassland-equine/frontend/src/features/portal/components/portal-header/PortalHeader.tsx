@@ -1,8 +1,7 @@
 import * as Collapsible from '@radix-ui/react-collapsible'
-import { NavLink, useLocation } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { Brand } from '../../../../components/brand/Brand'
-import { informationPages, internalSites } from '../../content/navigation'
-import { usePortalTopics } from '../../hooks/usePortalTopics'
+import { guideModuleCurrent, guideModules, informationPages, internalSites } from '../../content/navigation'
 import { useHeaderNavigation } from './useHeaderNavigation'
 import './portal-header.css'
 
@@ -10,28 +9,28 @@ interface EntryProps {
   label: string
   href: string | null
   external: boolean
+  current?: boolean
   onSelect: () => void
 }
 
-function NavigationEntry({ label, href, external, onSelect }: EntryProps) {
+function NavigationEntry({ label, href, external, current = false, onSelect }: EntryProps) {
   if (!href) return <span className="portal-nav__entry portal-nav__entry--pending">{label}<small>待接入</small></span>
   if (external) return <a className="portal-nav__entry" href={href}
     target="_blank" rel="noopener noreferrer" onClick={onSelect}>
     {label}<span className="portal-nav__new-tab">（在新标签页打开）</span>
     <span className="portal-nav__arrow" aria-hidden="true">↗</span>
   </a>
-  return <NavLink end className="portal-nav__entry" to={href} onClick={onSelect}>
+  return <Link className="portal-nav__entry" to={href} aria-current={current ? 'page' : undefined} onClick={onSelect}>
     <span>{label}</span><span className="portal-nav__arrow" aria-hidden="true">→</span>
-  </NavLink>
+  </Link>
 }
 
 export function PortalHeader({ overHero = false }: { overHero?: boolean }) {
-  const { pathname, key } = useLocation()
+  const { pathname, hash, key } = useLocation()
   const menu = useHeaderNavigation(key)
-  const topics = usePortalTopics()
   const groups = [
-    { id: 'topics', label: '专题导览', items: topics.map(topic => ({ label: topic.title, href: `/stories/${topic.slug}` })) },
-    { id: 'services', label: '产业服务', items: internalSites },
+    { id: 'topics', label: '专题导览', items: guideModules.map(item => ({ label: item.label, href: item.href, current: guideModuleCurrent(pathname, hash, item.href) })) },
+    { id: 'services', label: '产业服务', items: internalSites.map(item => ({ label: item.label, href: item.href, current: false })) },
   ] as const
 
   return <header className={`portal-header${overHero ? ' portal-header--hero' : ''}`}
@@ -46,7 +45,7 @@ export function PortalHeader({ overHero = false }: { overHero?: boolean }) {
               onBlur={event => {
                 if (menu.open === group.id && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) menu.close()
               }}>
-              <Collapsible.Trigger className="portal-nav__trigger" data-current={group.id === 'topics' && pathname.startsWith('/stories/') || undefined}
+              <Collapsible.Trigger className="portal-nav__trigger" data-current={group.id === 'topics' && (pathname.startsWith('/stories/') || pathname.startsWith('/breeding')) || undefined}
                 onPointerOver={event => menu.preview(group.id, event)}
                 onPointerLeave={menu.cancelSwitch}>
                 {group.label}<span className="portal-nav__chevron" aria-hidden="true" />
@@ -54,7 +53,7 @@ export function PortalHeader({ overHero = false }: { overHero?: boolean }) {
               <Collapsible.Content className="portal-nav__panel" data-nav-panel="">
                 <ul className="portal-nav__entries">
                   {group.items.map(item => <li key={item.label}>
-                    <NavigationEntry label={item.label} href={item.href} external={group.id === 'services'} onSelect={menu.close} />
+                    <NavigationEntry label={item.label} href={item.href} external={group.id === 'services'} current={item.current} onSelect={menu.close} />
                   </li>)}
                 </ul>
               </Collapsible.Content>
