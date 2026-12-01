@@ -1,8 +1,11 @@
+import { useState } from 'react'
+import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { usePageMetadata } from '../../router/usePageMetadata'
 import { PortalHeader } from '../../features/portal/components/portal-header/PortalHeader'
 import { PortalFooter } from '../../features/portal/components/portal-footer/PortalFooter'
 import { media } from '../../features/portal/content/home'
+import type { SmartResult } from '../../features/portal/content/smart-racing'
 import {
   smartEvents,
   smartHorses,
@@ -12,8 +15,18 @@ import {
 } from '../../features/portal/content/smart-racing'
 import './smart-racing.css'
 
+interface Pointer {
+  x: number
+  y: number
+}
+
 export default function PortalSmartRacingPage() {
   usePageMetadata('智慧赛事｜内蒙古马业', '马匹成绩、赛段计时与赛事档案。')
+
+  const [active, setActive] = useState<SmartResult | null>(null)
+  const [pointer, setPointer] = useState<Pointer>({ x: 0, y: 0 })
+
+  const horseTotal = smartHorses.length
 
   return <>
     <a className="skip" href="#smart-results">跳至赛事成绩</a>
@@ -30,7 +43,7 @@ export default function PortalSmartRacingPage() {
         </div>
       </header>
 
-      {/* 关键数据条：四个数字，像赛季统计卡。 */}
+      {/* 关键数据条：四张圆角统计卡。 */}
       <section className="portal-smart__stats" aria-label="赛事数据概览">
         {smartStats.map(stat => <div key={stat.label} className="portal-smart__stat">
           <p className="portal-smart__stat-label">{stat.label}</p>
@@ -88,33 +101,49 @@ export default function PortalSmartRacingPage() {
               </dl>
             </div>
 
-            {heat.results.map(result => <figure key={result.horse + result.rank} className="portal-smart__result">
-              <div className="portal-smart__result-photo">
-                <img src={result.photo} alt={result.photoAlt} width="1200" height="675" loading="lazy" />
-                <span className="portal-smart__result-rank">{result.rank}</span>
-              </div>
-              <figcaption className="portal-smart__result-body">
-                <p className="portal-smart__result-horse">{result.horse}</p>
-                <p className="portal-smart__result-time"><strong>{result.time}</strong><span>{heat.distance} 米</span></p>
-                <p className="portal-smart__result-meta">{result.gate} 号门 · 骑师 {result.rider}</p>
-                <p className="portal-smart__result-note">{result.note}</p>
+            <div className="portal-smart__results">
+              {heat.results.map(result => <figure key={result.horse + result.rank}
+                className="portal-smart__result"
+                onPointerEnter={event => {
+                  setActive(result)
+                  setPointer({ x: event.clientX, y: event.clientY })
+                }}
+                onPointerMove={event => setPointer({ x: event.clientX, y: event.clientY })}
+                onPointerLeave={() => setActive(null)}
+              >
+                <div className="portal-smart__result-media">
+                  <img src={result.photo} alt={result.photoAlt} width="1200" height="675" loading="lazy" />
+                  <span className="portal-smart__result-rank">{String(result.rank).padStart(2, '0')}</span>
+                  <span className="portal-smart__result-chip">{heat.condition}</span>
+                </div>
+                <figcaption className="portal-smart__result-body">
+                  <p className="portal-smart__result-horse">{result.horse}</p>
+                  <p className="portal-smart__result-time"><strong>{result.time}</strong><span>{heat.distance} 米</span></p>
+                  <ul className="portal-smart__result-tags">
+                    <li>{result.gate} 号门</li>
+                    <li>骑师 {result.rider}</li>
+                  </ul>
+                  <p className="portal-smart__result-note">{result.note}</p>
 
-                {result.splits.length > 0 && <div className="portal-smart__splits">
-                  <p className="portal-smart__splits-title">赛段分段计时</p>
-                  <ol>
-                    {result.splits.map(split => <li key={split.name}>
-                      <span className="portal-smart__split-name">{split.name}</span>
-                      <span className="portal-smart__split-range">{split.fromM}–{split.toM} 米</span>
-                      <span className="portal-smart__split-time">{split.seconds.toFixed(1)} 秒</span>
-                      <span className="portal-smart__split-bar" aria-hidden="true">
-                        <i style={{ '--split-speed': `${(split.speed / smartTopSpeed) * 100}%` } as React.CSSProperties} />
-                      </span>
-                      <span className="portal-smart__split-speed">{split.speed.toFixed(1)} 千米/小时</span>
-                    </li>)}
-                  </ol>
-                </div>}
-              </figcaption>
-            </figure>)}
+                  {result.splits.length > 0 && <div className="portal-smart__splits">
+                    <p className="portal-smart__splits-title">赛段分段计时</p>
+                    <ol>
+                      {result.splits.map((split, index) => <li key={split.name}>
+                        <span className="portal-smart__split-name">{split.name}</span>
+                        <span className="portal-smart__split-range">{split.fromM}–{split.toM} 米</span>
+                        <span className="portal-smart__split-bar" aria-hidden="true">
+                          <i style={{
+                            '--split-speed': `${(split.speed / smartTopSpeed) * 100}%`,
+                            '--split-delay': `${index * 0.09}s`,
+                          } as CSSProperties} />
+                        </span>
+                        <span className="portal-smart__split-speed">{split.speed.toFixed(1)} 千米/小时</span>
+                      </li>)}
+                    </ol>
+                  </div>}
+                </figcaption>
+              </figure>)}
+            </div>
           </section>)}
         </article>)}
       </section>
@@ -123,27 +152,44 @@ export default function PortalSmartRacingPage() {
       <section className="portal-smart__horses" aria-labelledby="smart-horses-title">
         <h2 id="smart-horses-title" className="portal-smart__section-title">马匹档案</h2>
         <div className="portal-smart__horse-grid">
-          {smartHorses.map(horse => <article key={horse.name} className="portal-smart__horse">
-            <figure className="portal-smart__horse-photo">
-              <img src={horse.photo} alt={horse.photoAlt} width="1200" height="800" loading="lazy" />
-            </figure>
-            <div className="portal-smart__horse-body">
-              <h3>{horse.name}</h3>
-              <dl>
-                <div><dt>品种</dt><dd>{horse.breed}</dd></div>
-                <div><dt>性别</dt><dd>{horse.sex}</dd></div>
-                <div><dt>出生</dt><dd>{horse.birthYear ? `${horse.birthYear} 年` : '—'}</dd></div>
-                <div><dt>毛色</dt><dd>{horse.coat}</dd></div>
-                <div><dt>家系</dt><dd>{horse.family}</dd></div>
-                <div><dt>用途</dt><dd>{horse.use}</dd></div>
-              </dl>
-              <p className="portal-smart__horse-blood">{horse.bloodline}</p>
-              <p className="portal-smart__horse-record">{horse.record}</p>
-            </div>
-          </article>)}
+          {smartHorses.map((horse, index) => {
+            const offset = index - (horseTotal - 1) / 2
+            return <article key={horse.name} className="portal-smart__horse" style={{
+              '--fan-rot': `${(offset * 3.4).toFixed(2)}deg`,
+              '--fan-lift': `${(Math.abs(offset) * 9).toFixed(1)}px`,
+              '--fan-delay': `${(index * 0.06).toFixed(2)}s`,
+            } as CSSProperties}>
+              <figure className="portal-smart__horse-photo">
+                <img src={horse.photo} alt={horse.photoAlt} width="1200" height="800" loading="lazy" />
+                <span className="portal-smart__horse-flag">{horse.breed}</span>
+              </figure>
+              <div className="portal-smart__horse-body">
+                <h3>{horse.name}</h3>
+                <dl>
+                  <div><dt>品种</dt><dd>{horse.breed}</dd></div>
+                  <div><dt>性别</dt><dd>{horse.sex}</dd></div>
+                  <div><dt>出生</dt><dd>{horse.birthYear ? `${horse.birthYear} 年` : '—'}</dd></div>
+                  <div><dt>毛色</dt><dd>{horse.coat}</dd></div>
+                  <div><dt>家系</dt><dd>{horse.family}</dd></div>
+                  <div><dt>用途</dt><dd>{horse.use}</dd></div>
+                </dl>
+                <p className="portal-smart__horse-blood">{horse.bloodline}</p>
+                <p className="portal-smart__horse-record">{horse.record}</p>
+              </div>
+            </article>
+          })}
         </div>
       </section>
     </main>
+
+    {/* 跟随指针的大图卡：仿 Lando Norris 站 hover 时浮出的肖像卡。 */}
+    {active && <div className="portal-smart__cursor-card" aria-hidden="true"
+      style={{ '--cursor-x': `${pointer.x}px`, '--cursor-y': `${pointer.y}px` } as CSSProperties}>
+      <img src={active.photo} alt="" width="1200" height="675" />
+      <span className="portal-smart__cursor-rank">{String(active.rank).padStart(2, '0')}</span>
+      <span className="portal-smart__cursor-horse">{active.horse}</span>
+    </div>}
+
     <PortalFooter />
   </>
 }
