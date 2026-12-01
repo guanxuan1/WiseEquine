@@ -1,0 +1,42 @@
+# 内蒙古马业服务端
+
+服务端提供公共头与首页页脚共用的已发布专题目录。应用以 Spring Boot 运行，专题随应用版本发布，本地启动只需要 JDK 21。Maven Wrapper 首次运行时下载锁定的 Maven 3.9.11，构建所需依赖由 Maven 下载或复用本地缓存。
+
+## 构建与启动
+
+在当前 `backend/` 目录执行下列命令。
+
+```powershell
+.\mvnw.cmd verify
+java -jar .\equine-bootstrap\target\grassland-equine-service-0.1.0-SNAPSHOT.jar
+```
+
+在 macOS 或 Linux 上可使用 `sh ./mvnw verify`，然后执行 `java -jar equine-bootstrap/target/grassland-equine-service-0.1.0-SNAPSHOT.jar`。默认 HTTP 端口为 8080，可用环境变量 `SERVER_PORT` 或启动参数 `--server.port=8081` 修改。仅供本机调试时可增加 `--server.address=127.0.0.1`。
+
+CI 或本地无运行中 JAR 时，执行 `mvnw.cmd clean verify` 进行全量干净构建。Windows 正在运行 target 内的服务时，可执行 `mvnw.cmd "-Dequine.build.dir=target/verify" clean verify`。此时可执行文件在 `equine-bootstrap/target/verify/grassland-equine-service-0.1.0-SNAPSHOT.jar`，用空闲端口验证新包。
+
+另开终端读取目录。
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8080/api/v1/portal/topics | ConvertTo-Json -Depth 4
+```
+
+## 工程目录
+
+| 目录 | 用途 |
+| --- | --- |
+| `equine-contracts/` | HTTP 公开响应的 `Result<T>` 契约。 |
+| `equine-portal/` | `topics` 子域，包含领域模型与仓储、应用查询、发布目录实现、HTTP 控制器和响应映射。 |
+| `equine-bootstrap/` | 服务入口、安全过滤链及 HTTP 集成测试。 |
+
+默认模式只需 JVM。
+
+集成测试使用随机端口，结果位于 `equine-bootstrap/target/surefire-reports/`。
+
+## 2026-12-01 Git 基线复验
+
+从后端根目录运行 `mvnw.cmd clean verify`，构建通过。测试源码由本地工作区提供。
+
+- 专题目录通过 2 项。HTTP 测试检查中文标题、响应字段、目录顺序与拒绝行为。另启动构建产出的 JAR，验证目录 GET 返回 200、目录 POST 返回 405、未公开路径返回 403。
+
+本地回归共 2 项通过、0 项失败、0 项跳过。
