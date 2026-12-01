@@ -1,0 +1,25 @@
+/* The incoming page paints over the outgoing pin for exactly the distance reserved by its scroll sequence. */
+@media screen and (prefers-reduced-motion: no-preference) and (min-height: 38rem) and (min-width: 20rem) {
+  .portal-home > section { isolation: isolate; }
+  /* Soft focus crosses from the bridle to the horse in the winter pasture. */
+  .scene-bloodline {
+    --winter: clamp(0, calc((var(--progress, 0) - .24) / .36), 1);
+    --winter-focus: calc(var(--winter) * var(--winter) * (3 - 2 * var(--winter)));
+  }
+  .scene-bloodline .origin-shot { position: absolute; inset: 0; min-height: 0; }
+  .scene-bloodline .origin-shot--portrait .bloodline-words {
+    opacity: calc(var(--copy-alpha, 1) * clamp(0, 1 - var(--winter) * 2.8, 1));
+  }
+  .scene-bloodline .origin-shot--winter {
+    opacity: clamp(0, calc(var(--winter) * 1.9), 1);
+    mask-image: radial-gradient(ellipse farthest-corner at 67% 41%, black calc(var(--winter-focus) * 167% - 65%), transparent calc(var(--winter-focus) * 167% + 1%));
+  }
+  .origin-shot--winter img {
+    transform: scale(calc(1.16 - var(--winter-focus) * .12 - var(--progress, 0) * .04));
+    transform-origin: 67% 41%;
+  }
+  .origin-record {
+    opacity: calc(clamp(0, (var(--winter) - .69) * 4, 1) * clamp(0, 1 - var(--departure, 0) * 4, 1));
+    transform: translateY(calc((1 - var(--winter)) * 1rem));
+  }
+}

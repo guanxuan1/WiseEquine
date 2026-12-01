@@ -1,0 +1,15 @@
+.viewport-film { position: absolute; inset: 0; overflow: clip; pointer-events: none; }
+.viewport-film::after { content: ''; position: absolute; inset: 0; }
+.viewport-film .film-still, .viewport-film .film-footage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--focus, center);
+}
+.viewport-film .film-footage { opacity: 0; transition: opacity .28s ease; }
+.viewport-film.is-ready .film-footage { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .viewport-film .film-footage { transition: none; }
+}

@@ -1,0 +1,55 @@
+.story-reel, .story-pass { position: relative; display: flow-root; }
+.story-reel .stage { position: relative; min-height: 100svh; overflow: clip; isolation: isolate; background: var(--night); }
+.story-reel.is-directed { --blend-span: 68dvh; }
+.story-reel.is-directed .scene-home { height: calc(134svh + var(--blend-span)); margin-bottom: calc(-100dvh - var(--blend-span)); }
+.story-reel.is-directed .scene-bloodline { height: calc(250svh + 120dvh); scroll-margin-top: calc(0px - var(--blend-span)); }
+.story-reel.is-directed .stage { position: sticky; top: 0; min-height: 0; height: 100dvh; }
+.story-reel.is-directed .story-pass { pointer-events: none; }
+.story-reel.is-directed .story-pass[data-visible="false"] .stage { visibility: hidden; }
+.story-reel.is-directed .story-pass[data-visible="true"] .stage { pointer-events: auto; }
+.story-reel.is-directed .scene-bloodline .stage { clip-path: inset(var(--veil, 100%) 0 0); }
+.story-reel.is-directed .scene-words { transform: translate3d(0, var(--copy-y, 0px), 0); opacity: var(--copy-alpha, 1); }
+.story-reel.is-directed :is(.chapter-photo, .film-still, .film-footage) { transform: translateY(var(--drift, 0%)) scale(var(--zoom, 1)); }
+.scene-home { --focus: 55% 49%; }
+.scene-home .stage { background: #384236; }
+.scene-home .viewport-film::after { background: linear-gradient(180deg,#0c120c94,transparent 23%,transparent 56%,#0a100a64 84%,#0a100aa6),linear-gradient(90deg,#0d140d80,#0d140d33 36%,transparent 67%); }
+.opening-words, .bloodline-words { position: absolute; z-index: 1; left: var(--margin); bottom: 19%; max-width: 70%; }
+.opening-words h1, .bloodline-words h2 { font: 700 var(--headline)/1.13 var(--display); letter-spacing: -.055em; margin-left: -.055em; }
+.opening-signature { font: 400 clamp(3.1rem, 6.45vw, 7.8rem)/.97 var(--body); letter-spacing: -.04em; color: var(--citron); margin: .06em 0 .36em; }
+.opening-words p, .bloodline-words p { font-size: clamp(1rem,1.18vw,1.28rem); letter-spacing: .065em; line-height: 1.9; }
+.scene-bloodline .stage { background: #2f2014; }
+.scene-bloodline .chapter-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 53% 34%; }
+.origin-shot { position: relative; display: grid; align-items: end; min-height: max(75svh, 26rem); isolation: isolate; overflow: clip; }
+.origin-shot::after { content: ''; pointer-events: none; position: absolute; inset: 0; background: linear-gradient(0deg,#17120ed9, transparent 53%); }
+.origin-shot--winter { background: #899493; }
+.origin-shot--winter img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 67% 45%; }
+.origin-shot--winter::after { background: linear-gradient(0deg, #14201fea, #14201f42 40%, transparent 65%); }
+.origin-record { position: relative; z-index: 1; padding: clamp(2.3rem, 8svh, 6rem) var(--margin); }
+.origin-record h3 { margin: .22em 0; font: 700 clamp(2.7rem, 5.5vw, 6.6rem)/1.13 var(--display); letter-spacing: -.055em; }
+.origin-record__place { color: var(--citron); font-size: clamp(.82rem, 1.1vw, 1.1rem); }
+.origin-record p:last-child { font-size: clamp(1rem, 1.18vw, 1.28rem); line-height: 1.75; }
+.bloodline-words { bottom: 9%; }
+.bloodline-words h2 { font-size: var(--chapter-title); }
+.bloodline-words p { margin-top: .55em; }
+@media (max-width: 760px) {
+  .portal-home { --headline: clamp(3.9rem, 12.6vw, 6rem); --chapter-title: clamp(2.7rem, 8.6vw, 4.6rem); }
+  .scene-home { --focus: 73% 48%; }
+  .opening-words, .bloodline-words { max-width: calc(100% - 2 * var(--margin)); }
+  .opening-words { bottom: 12%; }
+  .opening-signature { font-size: clamp(3.1rem, 10.7vw, 5rem); }
+  .opening-words p { max-width: 18rem; }
+  .scene-home .viewport-film::after { background: linear-gradient(180deg,#0a120a94,transparent 19%,transparent 48%,#0b160d60 66%,#0a120bd6); }
+  .scene-bloodline .chapter-photo { object-position: 64% center; }
+  .origin-record h3 { max-width: 7em; }
+}
+@media (max-height: 37.99rem), (max-width: 19.99rem), (prefers-reduced-motion: reduce) {
+  .story-reel .stage { min-height: max(80svh, 28rem); display: grid; align-items: end; }
+  .opening-words, .bloodline-words { position: relative; inset: auto; max-width: none; margin: 12rem var(--margin) 4rem; }
+  .story-reel .scene-bloodline .stage { display: block; }
+}
+@media (min-aspect-ratio: 21/9) and (min-width: 761px) { .scene-home { --focus: 55% 56%; } }
+@media print {
+  .story-reel.is-directed .story-pass { height: auto; margin: 0; }
+  .story-reel.is-directed .stage { position: relative; height: auto; min-height: 17cm; clip-path: none; opacity: 1; visibility: visible; }
+  .story-reel.is-directed .scene-words { transform: none; opacity: 1; }
+}

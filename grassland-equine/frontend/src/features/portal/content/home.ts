@@ -1,0 +1,14 @@
+// 影片为 null 时，保留该幕的摄影构图。
+export const media = {
+  hero: '/media/hero-field.webp',
+  heroLoop: '/media/hero-field.mp4' as string | null,
+  bloodline: '/media/bloodline.webp',
+  winterHerd: '/media/winter-herd.webp',
+}
+
+export const opening = {
+  title: '草原之上',
+  english: 'On the Steppe.',
+  intro: '从草原上的第一步，到赛场与牧场留下的每一份记录。',
+  alt: '辽阔的草原上，一匹栗色马向右奔跑',
+}
