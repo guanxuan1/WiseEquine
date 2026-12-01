@@ -1,6 +1,21 @@
 /* The incoming page paints over the outgoing pin for exactly the distance reserved by its scroll sequence. */
 @media screen and (prefers-reduced-motion: no-preference) and (min-height: 38rem) and (min-width: 20rem) {
   .portal-home > section { isolation: isolate; }
+  .portal-home > :is(.pedigree-explorer) {
+    margin-top: -152dvh;
+    scroll-margin-top: -52dvh;
+    background: transparent;
+    pointer-events: none;
+    --in: var(--arrival, 0);
+    --out: var(--departure, 0);
+    --ease-in: calc(var(--in) * var(--in) * (3 - 2 * var(--in)));
+    --ink-in: clamp(0, calc((var(--in) - .77) / .19), 1);
+    --ink-out: clamp(0, calc(1 - var(--out) * 4.2), 1);
+  }
+  .portal-home > [data-entered="true"]:not([data-departing="true"]) > :is(.pedigree-explorer__pin) {
+    pointer-events: auto;
+  }
+
   /* Soft focus crosses from the bridle to the horse in the winter pasture. */
   .scene-bloodline {
     --winter: clamp(0, calc((var(--progress, 0) - .24) / .36), 1);
@@ -22,4 +37,22 @@
     opacity: calc(clamp(0, (var(--winter) - .69) * 4, 1) * clamp(0, 1 - var(--departure, 0) * 4, 1));
     transform: translateY(calc((1 - var(--winter)) * 1rem));
   }
+
+  /* The archival sheet opens along a vertical binding. The ink resolves once the page is open. */
+  .portal-home .pedigree-explorer__pin {
+    clip-path: polygon(calc(48% * (1 - var(--ease-in))) calc(4% * (1 - var(--ease-in))),
+      calc(48% + 52% * var(--ease-in)) 0,
+      calc(48% + 52% * var(--ease-in)) calc(96% + 4% * var(--ease-in)),
+      calc(48% * (1 - var(--ease-in))) 100%);
+  }
+  .portal-home .pedigree-explorer__pin::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, transparent 8%, #615f4435 44%, #504a3459 48%, #fff8dd5c 49%, transparent 89%);
+    opacity: calc(4 * var(--in) * (1 - var(--in)));
+  }
+  .pedigree-explorer :is(.pedigree-explorer__heading, .pedigree-explorer__bar, .pedigree-explorer__record) {
+    opacity: calc(var(--ink-in) * var(--ink-out));
+  }
+  .pedigree-explorer__chart { opacity: clamp(0, calc((var(--in) - .3) * 1.75), 1); }
+  .portal-home .pedigree-explorer[data-entered="true"] > .pedigree-explorer__pin { clip-path: none; }
 }

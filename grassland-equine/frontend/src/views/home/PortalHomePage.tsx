@@ -1,3 +1,4 @@
+import { PedigreeExplorer } from '../../features/portal/components/pedigree-explorer/PedigreeExplorer'
 import { PortalFooter } from '../../features/portal/components/portal-footer/PortalFooter'
 import { PortalHeader } from '../../features/portal/components/portal-header/PortalHeader'
 import { OpeningReel } from '../../features/portal/components/opening-reel/OpeningReel'
@@ -10,6 +11,7 @@ export default function PortalHomePage() {
     <PortalHeader overHero />
     <main className="portal-home">
       <OpeningReel />
+      <PedigreeExplorer />
     </main>
     <PortalFooter />
   </>

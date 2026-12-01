@@ -1,0 +1,316 @@
+.pedigree-explorer {
+  --archive-ink: #1d332b;
+  --archive-muted: #2d4036;
+  --archive-rule: #465547;
+  --engraving-ink: #754723;
+  --archive-scenery: #152522;
+  position: relative;
+  color-scheme: light;
+  color: var(--archive-ink);
+  background: var(--archive-scenery);
+  overflow-x: clip;
+}
+.pedigree-explorer__pin {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  min-height: 100svh;
+  padding: clamp(1.1rem, 4svh, 3.4rem) var(--margin) clamp(1.2rem, 3.4svh, 3.1rem);
+  background: var(--archive-scenery);
+}
+.pedigree-explorer__landscape {
+  position: absolute; inset: 0; z-index: -1;
+  width: 100%; height: 100%; object-fit: cover; object-position: 67% 45%;
+  mask-image: linear-gradient(180deg, #0004, #0005 24%, #000 54%, #000b);
+  pointer-events: none;
+}
+/* One glass sheet behind the register. The masthead stays directly on the preceding winter landscape. */
+.pedigree-explorer__pin::before {
+  content: ''; grid-area: 2 / 1 / 5 / 2;
+  margin-inline: calc(var(--margin) * -.55);
+  margin-bottom: -.47rem;
+  pointer-events: none;
+  border: 1px solid #ffffff91;
+  border-radius: 2px;
+  background: #e3e6dcf2;
+  box-shadow: 0 12px 50px #0e181f26, inset 0 1px #ffffff57;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .pedigree-explorer__pin::before {
+    background: linear-gradient(115deg, #edf0e6c7, #e7eaddab 43%, #e3e7dca8 100%);
+    -webkit-backdrop-filter: blur(9px) saturate(.82);
+    backdrop-filter: blur(9px) saturate(.82);
+  }
+}
+.pedigree-explorer__heading,
+.pedigree-explorer__bar, .pedigree-explorer__chart, .pedigree-explorer__record {
+  position: relative;
+  grid-column: 1;
+}
+.pedigree-explorer__heading { grid-row: 1; color: #f7f7ee; }
+.pedigree-explorer__bar { grid-row: 2; }
+.pedigree-explorer__chart { grid-row: 3; }
+.pedigree-explorer__record { grid-row: 4; }
+.pedigree-explorer__folio, .pedigree-explorer__bar, .pedigree-explorer__mast,
+.pedigree-explorer__record { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; }
+.pedigree-explorer__folio {
+  border-top: 1px solid #ffffff70;
+  padding-top: .5rem;
+  font-size: clamp(.75rem, 1vw, .95rem);
+  font-weight: 700;
+  letter-spacing: .08em;
+  font-variant-numeric: tabular-nums;
+}
+.pedigree-explorer__mast { align-items: end; padding-block: clamp(.9rem, 3.5svh, 2.85rem); }
+.pedigree-explorer__mast h2 {
+  margin: 0;
+  font: 700 clamp(2.75rem, 5.85vw, 7rem)/1.08 var(--display);
+  letter-spacing: -.065em;
+}
+.pedigree-explorer__mast p { margin: 0; max-width: 24em; color: #f8f9f1; font-size: clamp(.9rem, 1.12vw, 1.22rem); line-height: 1.7; }
+.pedigree-explorer__bar { border-bottom: 1px solid #6b776b80; }
+.pedigree-explorer__steps { display: flex; gap: .9rem; }
+.pedigree-explorer__steps button {
+  position: relative;
+  color: var(--archive-muted);
+  min-height: 44px;
+  padding: .25rem .38rem;
+  white-space: nowrap;
+  font-size: clamp(.88rem, 1.05vw, 1.08rem);
+}
+.pedigree-explorer__steps button[data-state="checked"] { color: var(--archive-ink); font-weight: 700; }
+.pedigree-explorer__steps button[data-state="checked"]::after {
+  content: ''; position: absolute; inset: auto 0 -1px; height: 3px; background: var(--archive-ink);
+}
+.pedigree-explorer__citation { color: var(--archive-muted); font-size: .8rem; }
+.pedigree-explorer__chart {
+  isolation: isolate;
+  mix-blend-mode: multiply;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  min-height: 27rem;
+  margin: clamp(.6rem, 1.9svh, 1.7rem) 0;
+}
+.pedigree-explorer__lines { position: absolute; z-index: -1; inset: 0; height: 100%; width: 100%; pointer-events: none; }
+.pedigree-explorer :is(.pedigree-explorer__lines, .pedigree-explorer__fork) path { fill: none; stroke: var(--archive-rule); stroke-width: 1; }
+.pedigree-explorer :is(.pedigree-explorer__lines, .pedigree-explorer__fork) path[data-highlight="true"] { stroke: var(--archive-ink); stroke-width: 2; }
+.pedigree-explorer__generation {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: repeat(var(--pairs), minmax(0, 1fr));
+}
+.pedigree-explorer__generation:first-of-type { border-left: 0; }
+.pedigree-explorer__pair { display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); min-width: 0; }
+.pedigree-explorer__descendant { display: none; }
+.pedigree-explorer__node {
+  position: relative;
+  display: grid;
+  align-self: center;
+  align-content: center;
+  justify-items: start;
+  width: 82%;
+  min-height: 44px;
+  margin-left: 5%;
+  padding: .21rem .45rem;
+  text-align: left;
+  color: var(--archive-ink);
+  background: transparent;
+  border-left: 2px solid var(--archive-rule);
+  transition: color 140ms, background-color 140ms;
+}
+.pedigree-explorer__node small { font: 400 clamp(.71rem, .95vw, .9rem)/1.2 var(--body); color: var(--archive-muted); font-variant-numeric: tabular-nums; }
+.pedigree-explorer__node-label { display: grid; min-width: 0; }
+.pedigree-explorer__node strong { max-width: 100%; overflow-wrap: anywhere; font: 700 clamp(1.02rem, 1.48vw, 1.75rem)/1.14 var(--display); margin-top: .17rem; }
+.pedigree-explorer__node[data-branch="true"] { border-color: var(--archive-ink); }
+.pedigree-explorer__node[aria-pressed="true"] { border-color: var(--engraving-ink); color: #5c3822; }
+.pedigree-explorer__node[aria-pressed="true"] small::before {
+  content: ''; display: inline-block; vertical-align: .12em; margin-right: .36em;
+  width: .48em; height: .48em; border-radius: 50%; background: var(--engraving-ink);
+}
+.pedigree-explorer__engraving {
+  position: relative; display: block; width: 100%; min-width: 0;
+  isolation: isolate; pointer-events: none; mix-blend-mode: multiply;
+}
+.pedigree-explorer__engraving img { position: relative; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+.pedigree-explorer__engraving::before {
+  content: ''; position: absolute; left: 50%; top: 49%; height: 86%; aspect-ratio: 1;
+  transform: translate(-50%, -50%); border-radius: 50%; border: 1px solid #795b382c;
+  background: radial-gradient(circle at 40% 40%, #e8dcc327, #c8af813d);
+}
+.pedigree-explorer__node[data-illustrated="true"] {
+  --plate-height: clamp(5rem, 12svh, 8.5rem);
+  padding: 0 .35rem; border-left: 0; justify-items: center; text-align: center;
+}
+.pedigree-explorer__node[data-illustrated="true"] .pedigree-explorer__node-label { max-width: 100%; }
+.pedigree-explorer__node[data-illustrated="true"] .pedigree-explorer__engraving {
+  height: var(--plate-height); margin-bottom: .25rem;
+}
+.pedigree-explorer .pedigree-explorer__node[data-position="1"] {
+  --plate-height: clamp(7.5rem, 21svh, 13.25rem);
+}
+.pedigree-explorer[data-depth="1"] .pedigree-explorer__node[data-position="1"] {
+  --plate-height: clamp(11rem, 34svh, 24rem);
+}
+.pedigree-explorer[data-depth="1"] .pedigree-explorer__pair .pedigree-explorer__node {
+  --plate-height: clamp(6.25rem, 18svh, 13.7rem);
+  grid-template-columns: 43% minmax(0, 1fr); align-items: center; justify-items: start; gap: .75rem; text-align: left;
+}
+.pedigree-explorer[data-depth="1"] .pedigree-explorer__node strong { font-size: clamp(1.3rem, 2.3vw, 2.6rem); }
+.pedigree-explorer[data-depth="1"] .pedigree-explorer__node[data-position="1"] strong { font-size: clamp(1.6rem, 3vw, 3.4rem); }
+.pedigree-explorer[data-depth="2"] .pedigree-explorer__node strong { font-size: clamp(1.15rem, 1.85vw, 2.1rem); }
+@media (min-width: 48.01rem) {
+  /* Extend the SVG branches across the whitespace to the edge of each engraving. */
+  .pedigree-explorer__node[data-illustrated="true"]::after,
+  .pedigree-explorer__generation[data-current="false"] .pedigree-explorer__pair .pedigree-explorer__node[data-illustrated="true"]::before {
+    content: ''; position: absolute; top: 50%; left: -1px;
+    width: max(0px, calc(50% - var(--plate-height) * .4)); border-top: 1px solid var(--archive-rule);
+    transform: translateY(-50%);
+  }
+  .pedigree-explorer__node[data-position="1"]::after,
+  .pedigree-explorer__generation[data-current="false"] .pedigree-explorer__pair .pedigree-explorer__node[data-illustrated="true"]::before {
+    left: auto; right: -1px;
+  }
+  .pedigree-explorer[data-depth="1"] .pedigree-explorer__pair .pedigree-explorer__node::after {
+    width: max(0px, calc(22% - var(--plate-height) * .42));
+  }
+  .pedigree-explorer__node[data-branch="true"]::after { border-top: 2px solid var(--archive-ink); }
+  .pedigree-explorer__generation[data-current="false"] .pedigree-explorer__node[data-illustrated="false"] {
+    display: flex; align-items: center; gap: .45rem; padding-right: 0;
+  }
+  .pedigree-explorer__generation[data-current="false"] .pedigree-explorer__node[data-illustrated="false"]::after {
+    content: ''; flex: 1; border-top: 1px solid var(--archive-rule);
+  }
+}
+.pedigree-explorer__record { align-items: center; border-top: 1px solid var(--archive-rule); padding-top: .65rem; min-height: 4rem; }
+.pedigree-explorer__record > div { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 1.04rem; }
+.pedigree-explorer__record strong { font: 700 clamp(1.12rem, 1.55vw, 1.85rem)/1.25 var(--body); }
+.pedigree-explorer__record p { margin: 0; color: var(--archive-muted); font-size: clamp(.86rem, 1.02vw, 1.06rem); line-height: 1.5; }
+.pedigree-explorer__record > button { min-height: 44px; padding-inline: .2rem; white-space: nowrap; color: var(--archive-ink); font-weight: 700; }
+.pedigree-explorer__record > button span { margin-left: .25rem; }
+.pedigree-explorer button:focus-visible { outline-color: var(--archive-ink); outline-offset: 3px; z-index: 1; }
+@media (hover: hover) {
+  .pedigree-explorer__node:hover strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }
+  .pedigree-explorer__node:hover .pedigree-explorer__engraving::before { border-color: #795b3880; }
+  .pedigree-explorer__steps button[data-state="unchecked"]:hover,
+  .pedigree-explorer__record > button:hover { text-decoration: underline; }
+}
+@media (prefers-reduced-motion: no-preference) and (min-height: 38rem) and (min-width: 20rem) {
+  .pedigree-explorer { height: 364svh; }
+  .pedigree-explorer__pin { position: sticky; top: 0; height: 100dvh; min-height: 0; overflow: clip; }
+  .pedigree-explorer__chart { min-height: 0; container-type: size; }
+  /* Non-scaling SVG strokes measure dashes in screen pixels. Each orthogonal path travels one run plus one rise. */
+  .pedigree-explorer__lines path { --ink-length: calc(18cqw / var(--columns) + var(--ink-rise)); }
+  .pedigree-explorer__fork path { --ink-length: calc(26cqw + .65rem); }
+  .pedigree-explorer :is(.pedigree-explorer__lines, .pedigree-explorer__fork) path {
+    animation: pedigree-ink 360ms cubic-bezier(.35,.08,.3,1) backwards;
+    transition: stroke 130ms, stroke-width 130ms;
+  }
+  .pedigree-explorer__pair .pedigree-explorer__node > * {
+    animation: pedigree-name 190ms ease-out 145ms backwards;
+  }
+  .pedigree-explorer__node .pedigree-explorer__engraving img { transition: transform 260ms ease-out; }
+  @media (hover: hover) {
+    .pedigree-explorer__node:hover .pedigree-explorer__engraving img { transform: scale(1.035); }
+  }
+  .pedigree-explorer__node:focus-visible > * { animation: none; }
+  @keyframes pedigree-ink {
+    from { stroke-dasharray: var(--ink-length); stroke-dashoffset: var(--ink-length); }
+    to { stroke-dasharray: var(--ink-length); stroke-dashoffset: 0; }
+  }
+  @keyframes pedigree-name {
+    from { opacity: 0; transform: translateX(-.22rem); }
+    to { opacity: 1; transform: none; }
+  }
+}
+@media (max-width: 48rem) {
+  .pedigree-explorer__pin { padding-inline: var(--margin); padding-block: clamp(1.15rem, 3.4svh, 2.15rem); }
+  .pedigree-explorer__mast { display: block; padding-block: clamp(.8rem, 2.2svh, 1.5rem); }
+  .pedigree-explorer__mast h2 { font-size: clamp(2.2rem, 8.8vw, 4.3rem); }
+  .pedigree-explorer__mast p { font-size: .88rem; line-height: 1.5; margin-top: .6rem; max-width: none; }
+  .pedigree-explorer__folio { font-size: .73rem; letter-spacing: .025em; }
+  .pedigree-explorer__bar { gap: .35rem; }
+  .pedigree-explorer__steps button { padding-inline: .25rem; }
+  .pedigree-explorer__citation { font-size: .72rem; }
+  .pedigree-explorer__citation > span { display: none; }
+  .pedigree-explorer__chart { grid-template-columns: 1fr; min-height: 23rem; margin-block: .65rem; }
+  .pedigree-explorer__lines, .pedigree-explorer__generation { display: none; }
+  .pedigree-explorer__generation[data-current="true"] { display: grid; align-content: center; border-left: 0; }
+  .pedigree-explorer__pair {
+    grid-template: auto auto / repeat(2, minmax(0, 1fr));
+    align-content: center;
+    column-gap: 1.3rem;
+  }
+  .pedigree-explorer__descendant {
+    position: relative;
+    display: block;
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    min-height: 44px;
+    padding-bottom: .55rem;
+    font-size: clamp(.86rem, 3.4vw, 1.1rem);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .pedigree-explorer__fork {
+    position: absolute;
+    bottom: 0;
+    inset-inline: 0;
+    width: 100%;
+    height: .65rem;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .pedigree-explorer__pair-label small { margin-left: .38em; font-size: .79em; font-weight: 400; color: var(--archive-muted); }
+  .pedigree-explorer__descendant .pedigree-explorer__engraving {
+    width: 2.2rem; height: 2.6rem; margin-right: .55rem; display: inline-block; vertical-align: middle;
+  }
+  .pedigree-explorer[data-depth="1"] .pedigree-explorer__descendant .pedigree-explorer__engraving {
+    display: block; width: 100%; height: clamp(5.4rem, 18svh, 11rem); margin: 0 auto .2rem;
+  }
+  .pedigree-explorer[data-depth="1"] .pedigree-explorer__descendant { padding-bottom: .85rem; }
+  .pedigree-explorer .pedigree-explorer__node { width: 100%; height: 100%; margin: 0; padding: .28rem .45rem; }
+  .pedigree-explorer[data-depth="1"] .pedigree-explorer__pair .pedigree-explorer__node {
+    --plate-height: clamp(4.2rem, 14svh, 9rem);
+    grid-template-columns: minmax(0, 1fr); align-content: start; gap: 0; justify-items: center; text-align: center;
+  }
+  .pedigree-explorer[data-depth="1"] .pedigree-explorer__node .pedigree-explorer__engraving {
+    margin-block: .2rem .4rem;
+  }
+  .pedigree-explorer .pedigree-explorer__node strong { font-size: clamp(1rem, 4.1vw, 1.55rem); }
+  .pedigree-explorer[data-depth="1"] .pedigree-explorer__node strong { font-size: clamp(1.22rem, 5.5vw, 2rem); }
+  .pedigree-explorer__record { min-height: 5rem; gap: .5rem; padding-top: .5rem; }
+  .pedigree-explorer__record > div { display: block; }
+  .pedigree-explorer__record > button { font-size: .85rem; align-self: start; }
+  .pedigree-explorer__record p { font-size: .82rem; }
+}
+@media (max-width: 48rem) and (prefers-reduced-motion: no-preference) and (min-height: 38rem) and (min-width: 20rem) {
+  .pedigree-explorer__chart { min-height: 0; }
+}
+@media (max-width: 48rem) and (max-height: 43.5rem) {
+  .pedigree-explorer__pin { padding-block: .7rem; }
+  .pedigree-explorer__mast { padding-block: .5rem; }
+  .pedigree-explorer__mast h2 { font-size: clamp(1.85rem, 7.8vw, 3rem); }
+  .pedigree-explorer__mast p { margin-top: .3rem; font-size: .8rem; line-height: 1.35; }
+  .pedigree-explorer__chart { margin-block: .3rem; }
+  .pedigree-explorer__record { min-height: 3.5rem; padding-top: .25rem; }
+}
+@media (min-width: 48.01rem) and (max-height: 44rem) {
+  .pedigree-explorer__pin { padding-block: .75rem; }
+  .pedigree-explorer__mast { padding-block: .65rem; }
+  .pedigree-explorer__mast h2 { font-size: clamp(2rem, 5vw, 3.65rem); }
+  .pedigree-explorer__mast p { font-size: .85rem; line-height: 1.4; }
+  .pedigree-explorer__chart { margin-block: .35rem; }
+  .pedigree-explorer__record { padding-top: .35rem; min-height: 3.25rem; }
+}
+@media (prefers-reduced-motion: reduce) { .pedigree-explorer__node { transition: none; } }
+@media (prefers-reduced-transparency: reduce) {
+  .pedigree-explorer__pin::before { background: #e6e9de; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media print, (forced-colors: active) {
+  .pedigree-explorer__landscape, .pedigree-explorer__pin::before { display: none; }
+  .pedigree-explorer__pin { background: Canvas; color: CanvasText; }
+  .pedigree-explorer__heading, .pedigree-explorer__mast p { color: inherit; }
+}
