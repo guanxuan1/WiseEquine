@@ -1,0 +1,316 @@
+import { media } from './home'
+
+export interface SmartSplit {
+  /** 赛段名称，如“直道冲刺” */
+  name: string
+  fromM: number
+  toM: number
+  /** 该赛段用时，秒 */
+  seconds: number
+  /** 该赛段均速，千米/小时 */
+  speed: number
+}
+
+export interface SmartResult {
+  rank: number
+  horse: string
+  horseId: string | null
+  gate: number
+  rider: string
+  /** 完赛成绩，形如 4:40.048 */
+  time: string
+  timeMs: number
+  note: string
+  photo: string
+  photoAlt: string
+  /** 赛段分段计时；未记录时为空数组 */
+  splits: SmartSplit[]
+}
+
+export interface SmartHeat {
+  id: string
+  /** 场次编号，如“第五场” */
+  label: string
+  /** 组别说明 */
+  className: string
+  distance: number
+  condition: string
+  starters: number
+  results: SmartResult[]
+}
+
+export interface SmartEvent {
+  id: string
+  name: string
+  english: string
+  date: string
+  venue: string
+  status: string
+  /** 数据来源说明 */
+  source: string
+  heats: SmartHeat[]
+}
+
+export interface SmartHorse {
+  id: string | null
+  name: string
+  breed: string
+  sex: string
+  birthYear: number | null
+  coat: string
+  family: string
+  use: string
+  /** 血统说明 */
+  bloodline: string
+  photo: string
+  photoAlt: string
+  /** 参赛摘要 */
+  record: string
+}
+
+function split(name: string, fromM: number, toM: number, seconds: number): SmartSplit {
+  // 赛段米数 ÷ 用时秒数 × 3.6，换算为千米/小时。
+  const speed = ((toM - fromM) / seconds) * 3.6
+  return { name, fromM, toM, seconds, speed: Math.round(speed * 10) / 10 }
+}
+
+export const smartEvents: SmartEvent[] = [
+  {
+    id: 'E001',
+    name: '中国速度赛马冠军赛 · 呼和浩特站',
+    english: 'Mongolian Horse Speed Championship · Hohhot',
+    date: '2025-08-24',
+    venue: '呼和浩特',
+    status: '已结束',
+    source: '协会赛报',
+    heats: [
+      {
+        id: 'HT-5',
+        label: '第五场',
+        className: '体高 1.52 米及以下组',
+        distance: 3800,
+        condition: '草地',
+        starters: 8,
+        results: [
+          {
+            rank: 1,
+            horse: '东北虎',
+            horseId: null,
+            gate: 3,
+            rider: '特布沁',
+            time: '4:40.048',
+            timeMs: 280048,
+            note: '在最后一个弯道从外侧越过对手；领先位置一度易手，进入终点直道后重新拉开距离。',
+            photo: media.racing,
+            photoAlt: '草地跑道上，两名骑手俯身策马向前',
+            splits: [],
+          },
+        ],
+      },
+      {
+        id: 'HT-7',
+        label: '第七场',
+        className: '体高 1.40 米及以下组',
+        distance: 3800,
+        condition: '草地',
+        starters: 8,
+        results: [
+          {
+            rank: 1,
+            horse: '爆克斯',
+            horseId: null,
+            gate: 2,
+            rider: '巴特尔',
+            time: '4:56.105',
+            timeMs: 296105,
+            note: '沿弯道外侧赶过对手；进入最后一段仍在身后追赶，2 号马守住了领先。',
+            photo: media.hoof,
+            photoAlt: '逆光下马蹄即将落向草地',
+            splits: [],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'E002',
+    name: '夏季草地公开赛',
+    english: 'Summer Grassland Open',
+    date: '2025-07-19',
+    venue: '北原示范马场',
+    status: '已结束',
+    source: '太阳花马联合演示样本 · SF-DEMO-01',
+    heats: [
+      {
+        id: 'HT001',
+        label: '第一场',
+        className: '成年马速度赛',
+        distance: 1200,
+        condition: '草地 · 微湿',
+        starters: 7,
+        results: [
+          {
+            rank: 3,
+            horse: '追风',
+            horseId: 'H001',
+            gate: 2,
+            rider: '—',
+            time: '1:18.400',
+            timeMs: 78400,
+            note: '全程四个赛段计时有效；直道冲刺是本场最快的一段。',
+            photo: media.fieldRace,
+            photoAlt: '几名骑手在草原上拉开距离，马匹沿平缓草坡向前',
+            splits: [
+              split('起跑出闸', 0, 200, 14.6),
+              split('途中巡航', 200, 700, 32.2),
+              split('最后弯道', 700, 1000, 18.9),
+              split('直道冲刺', 1000, 1200, 12.7),
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'E003',
+    name: '草原秋季速度赛',
+    english: 'Autumn Steppe Sprint',
+    date: '2026-09-12',
+    venue: '北原示范马场',
+    status: '已结束',
+    source: '太阳花马联合演示样本 · SF-DEMO-01',
+    heats: [
+      {
+        id: 'HT002',
+        label: '第一场',
+        className: '成年马速度赛',
+        distance: 1000,
+        condition: '草地 · 干燥',
+        starters: 8,
+        results: [
+          {
+            rank: 2,
+            horse: '追风',
+            horseId: 'H001',
+            gate: 4,
+            rider: '—',
+            time: '1:04.800',
+            timeMs: 64800,
+            note: '四个赛段计时有效；最后两个赛段均速超过 56 千米/小时。',
+            photo: media.trainingPoster,
+            photoAlt: '固定机位下，骑手随马群沿白色护栏从左向右跑过',
+            splits: [
+              split('起跑出闸', 0, 200, 14.4),
+              split('途中巡航', 200, 600, 25.2),
+              split('最后弯道', 600, 800, 12.8),
+              split('直道冲刺', 800, 1000, 12.4),
+            ],
+          },
+        ],
+      },
+    ],
+  },
+]
+
+export const smartHorses: SmartHorse[] = [
+  {
+    id: 'H001',
+    name: '追风',
+    breed: '太阳花马',
+    sex: '公',
+    birthYear: 2021,
+    coat: '栗色',
+    family: '北岚系',
+    use: '竞赛',
+    bloodline: '父 长风 ／ 母 朝露',
+    photo: media.running,
+    photoAlt: '暮云下的草原上，一匹栗色马侧身腾跃',
+    record: '两场速度赛出场，赛段计时完整。',
+  },
+  {
+    id: 'H008',
+    name: '云步',
+    breed: '太阳花马',
+    sex: '公',
+    birthYear: 2021,
+    coat: '枣红色',
+    family: '—',
+    use: '竞赛',
+    bloodline: '待录入',
+    photo: media.fieldRace,
+    photoAlt: '几名骑手在草原上拉开距离，马匹沿平缓草坡向前',
+    record: '竞赛用途建档，赛果待录入。',
+  },
+  {
+    id: 'H009',
+    name: '岩星',
+    breed: '太阳花马',
+    sex: '公',
+    birthYear: 2021,
+    coat: '栗色',
+    family: '—',
+    use: '竞赛',
+    bloodline: '待录入',
+    photo: media.studYard,
+    photoAlt: '一名牵马人从草原围栏旁带出一匹戴笼头的马',
+    record: '竞赛用途建档，赛果待录入。',
+  },
+  {
+    id: null,
+    name: '东北虎',
+    breed: '蒙古马',
+    sex: '公',
+    birthYear: null,
+    coat: '—',
+    family: '—',
+    use: '竞赛',
+    bloodline: '赛报未登记',
+    photo: media.racing,
+    photoAlt: '草地跑道上，两名骑手俯身策马向前',
+    record: '呼和浩特站第五场冠军，3800 米 4 分 40.048 秒。',
+  },
+  {
+    id: null,
+    name: '爆克斯',
+    breed: '蒙古马',
+    sex: '公',
+    birthYear: null,
+    coat: '—',
+    family: '—',
+    use: '竞赛',
+    bloodline: '赛报未登记',
+    photo: media.hoof,
+    photoAlt: '逆光下马蹄即将落向草地',
+    record: '呼和浩特站第七场冠军，3800 米 4 分 56.105 秒。',
+  },
+]
+
+export interface SmartStat {
+  label: string
+  value: string
+  unit: string
+  note: string
+}
+
+export const smartStats: SmartStat[] = [
+  { label: '已记录场次', value: '4', unit: '场', note: '覆盖 2025 至 2026 年的速度赛记录。' },
+  { label: '冠军马匹', value: '2', unit: '匹', note: '东北虎、爆克斯，各自在体高组夺冠。' },
+  { label: '最快赛段均速', value: '58.1', unit: '千米/小时', note: '追风 · 直道冲刺 · 200 米。' },
+  { label: '建档马匹', value: '9', unit: '匹', note: '太阳花马联合演示样本的登记个体。' },
+]
+
+export interface SmartSeason {
+  year: string
+  note: string
+  eventIds: string[]
+}
+
+export const smartSeasons: SmartSeason[] = [
+  { year: '2026', note: '秋季速度赛', eventIds: ['E003'] },
+  { year: '2025', note: '夏季公开赛 · 呼和浩特冠军赛', eventIds: ['E002', 'E001'] },
+]
+
+/** 全部赛段的均速基准，用于成绩条的长度对比。 */
+export const smartTopSpeed = Math.max(
+  ...smartEvents.flatMap(event => event.heats.flatMap(heat => heat.results.flatMap(result => result.splits.map(s => s.speed)))),
+)
