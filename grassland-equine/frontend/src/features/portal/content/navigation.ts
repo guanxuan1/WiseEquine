@@ -1,0 +1,28 @@
+export const informationPages: { label: string; href: string }[] = [
+]
+
+export interface PortalTopic {
+  slug: string
+  title: string
+}
+
+export const publishedTopics: PortalTopic[] = [
+]
+
+function publicSiteUrl(value: string | undefined): string | null {
+  if (!value) return null
+  try {
+    const url = new URL(value.trim())
+    if ((url.protocol === 'https:' || url.protocol === 'http:') && !url.username && !url.password) return url.href
+  } catch {
+    // An unconfigured or malformed destination stays visible as a reserved service.
+  }
+  return null
+}
+
+export const internalSites = [
+  { label: '种源档案库', href: publicSiteUrl(import.meta.env.VITE_BREEDING_SITE_URL) },
+  { label: '牧场管理', href: publicSiteUrl(import.meta.env.VITE_RANCH_SITE_URL) },
+  { label: '产销服务', href: publicSiteUrl(import.meta.env.VITE_TRADE_SITE_URL) },
+  { label: '赛事数据', href: publicSiteUrl(import.meta.env.VITE_RACING_SITE_URL) },
+]

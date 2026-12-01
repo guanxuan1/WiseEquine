@@ -1,11 +1,17 @@
 import { Brand } from '../../../../components/brand/Brand'
 import { filings } from '../../content/footer'
+import { internalSites } from '../../content/navigation'
 import './portal-footer.css'
 
 export function PortalFooter() {
   return <footer className="portal-footer" id="portal-footer">
     <div className="portal-footer__main">
       <div className="portal-footer__about"><Brand/><p>从草场上的一匹马，读到它的家谱、步态与产业故事。</p></div>
+      <section className="portal-footer__group"><h2>产业服务</h2>
+        <ul>{internalSites.map(site => <li key={site.label}>{site.href
+          ? <a href={site.href} target="_blank" rel="noopener noreferrer">{site.label}<span className="sr-only">（在新标签页打开）</span></a>
+          : <span className="portal-footer__reserved">{site.label}<small>待接入</small></span>}</li>)}</ul>
+      </section>
     </div>
     <div className="portal-footer__base">
       <div className="portal-footer__filings">{filings.map(filing =>
