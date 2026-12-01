@@ -62,6 +62,15 @@ export function StoryFeature({ story, next }: { story: PortalStory; next: Portal
           </div>
         </div>
       </article>
+      <nav className="story-feature__next" aria-label="继续阅读">
+        <Link to={`/stories/${next.id}`}>
+          <span>下一篇专题</span>
+          <strong>{next.title}</strong>
+          <svg width="40" height="30" viewBox="0 0 40 30" fill="none" aria-hidden="true">
+            <path d="M1 15h35M24 3l12 12-12 12" stroke="currentColor" strokeWidth="1.5" />
+          </svg>
+        </Link>
+      </nav>
     </main>
     <PortalFooter />
   </div>
