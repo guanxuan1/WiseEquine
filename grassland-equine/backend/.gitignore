@@ -1,0 +1,25 @@
+# Per-module Maven outputs and developer dependency caches
+target/
+.m2/
+*.class
+*.jar
+!/.mvn/wrapper/maven-wrapper.jar
+
+# Local test source, resources and runner output
+**/src/test/
+/tests/
+/test/
+surefire-reports/
+failsafe-reports/
+
+# Machine-local files
+.cache/
+.env*.local
+*.log
+*.log.*
+log/
+logs/
+*.hprof
+hs_err_pid*.log
+.DS_Store
+Thumbs.db
