@@ -1,3 +1,4 @@
+import { PastureJournal } from '../../features/portal/components/pasture-journal/PastureJournal'
 import { PedigreeExplorer } from '../../features/portal/components/pedigree-explorer/PedigreeExplorer'
 import { PortalFooter } from '../../features/portal/components/portal-footer/PortalFooter'
 import { PortalHeader } from '../../features/portal/components/portal-header/PortalHeader'
@@ -14,6 +15,7 @@ export default function PortalHomePage() {
       <OpeningReel />
       <PedigreeExplorer />
       <SunflowerArchive />
+      <PastureJournal />
     </main>
     <PortalFooter />
   </>

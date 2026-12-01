@@ -1,0 +1,224 @@
+.pasture-journal {
+  position: relative;
+  background: var(--forest);
+  color: var(--ivory);
+}
+
+.pasture-journal__pin {
+  width: min(100%, 100rem);
+  margin-inline: auto;
+  padding: clamp(2.6rem, 5vw, 6rem) var(--margin);
+}
+
+.pasture-journal h2 {
+  margin-bottom: 1.6rem;
+  font: 700 clamp(2.6rem, 4.8vw, 5.5rem)/1.1 var(--display);
+  letter-spacing: -.045em;
+}
+
+.pasture-journal__reel {
+  display: grid;
+  gap: clamp(2.8rem, 6vw, 5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pasture-journal__window { overflow: clip; }
+.pasture-journal__window img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.75;
+  object-fit: cover;
+  object-position: var(--focus);
+}
+
+.pasture-journal figcaption { padding-top: 1rem; }
+.pasture-journal figcaption h3 {
+  font: 700 clamp(1.7rem, 3.5vw, 3.6rem)/1.14 var(--display);
+  letter-spacing: -.045em;
+}
+.pasture-journal figcaption p {
+  max-width: 34em;
+  margin-top: .65rem;
+  font: 400 clamp(.96rem, 1.15vw, 1.16rem)/1.66 var(--body);
+}
+
+@media (max-width: 44rem) {
+  .pasture-journal__window img { aspect-ratio: 1.14; }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) and (min-height: 38rem) and (min-width: 20rem) {
+  .pasture-journal {
+    height: 520svh;
+    --closing-copy: clamp(0, calc((.963 - var(--progress, 0)) / .053), 1);
+  }
+
+  .pasture-journal__pin {
+    position: sticky;
+    top: 0;
+    isolation: isolate;
+    overflow: clip;
+    width: 100%;
+    height: 100dvh;
+    padding: 0;
+    background: var(--night);
+  }
+
+  .pasture-journal h2 {
+    position: absolute;
+    z-index: 8;
+    top: clamp(1.4rem, 5dvh, 3.8rem);
+    left: var(--margin);
+    margin: 0;
+    font-size: clamp(1.4rem, 2.2vw, 2.6rem);
+    opacity: var(--closing-copy);
+  }
+
+  .pasture-journal__pin::after {
+    position: absolute;
+    z-index: 6;
+    inset: 0;
+    pointer-events: none;
+    content: '';
+    background: linear-gradient(180deg, #11160f70 0%, transparent 21%, transparent 49%, #10140f30 63%, #0c100bbb 100%);
+    opacity: var(--closing-copy);
+  }
+
+  .pasture-journal__reel { display: block; }
+  .pasture-journal__reel li {
+    --incoming: clamp(0, calc((var(--progress, 0) - var(--start) + .022) / .044), 1);
+    --outgoing: clamp(0, calc((var(--start) + .231 - var(--progress, 0)) / .006), 1);
+    --u: clamp(0, calc((var(--progress, 0) - var(--start) + .008) / .166), 1);
+    --t: calc(var(--u) * var(--u) * (3 - 2 * var(--u)));
+    --read-in: clamp(0, calc((var(--progress, 0) - var(--start) - .001) / .015), 1);
+    --read-out: clamp(0, calc((var(--start) + .198 - var(--progress, 0)) / .021), 1);
+    --anchor-x: .5;
+    --anchor-y: .46;
+  }
+
+  .pasture-journal__window {
+    position: absolute;
+    inset: 0;
+    z-index: var(--layer);
+    container-type: size;
+    pointer-events: none;
+    opacity: calc(var(--incoming) * var(--outgoing));
+  }
+
+  /* Position a point in the original photograph at a point in the viewport.
+     At an image edge, the pan stops before it can expose the background. */
+  .pasture-journal__window img {
+    --w: max(100cqw, calc(100cqh * var(--aspect)));
+    --h: calc(var(--w) / var(--aspect));
+    --left: clamp(calc(100cqw - var(--w) * var(--zoom)), calc(100cqw * var(--anchor-x) - var(--w) * var(--zoom) * var(--camera-x)), 0px);
+    --top: clamp(calc(100cqh - var(--h) * var(--zoom)), calc(100cqh * var(--anchor-y) - var(--h) * var(--zoom) * var(--camera-y)), 0px);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--w);
+    height: var(--h);
+    max-width: none;
+    aspect-ratio: auto;
+    transform-origin: 0 0;
+    transform: translate(var(--left), var(--top)) scale(var(--zoom));
+  }
+
+  .pasture-journal figcaption {
+    position: absolute;
+    z-index: 7;
+    inset: auto var(--margin) clamp(2rem, 6.5dvh, 5rem);
+    padding: 0;
+    opacity: calc(var(--read-in) * var(--read-out));
+    pointer-events: none;
+  }
+  .pasture-journal__reel li[data-current='true'] figcaption { pointer-events: auto; }
+  .pasture-journal figcaption h3 { font-size: clamp(2.25rem, 4.85vw, 5.6rem); }
+  .pasture-journal figcaption p { max-width: 30em; text-shadow: 0 1px 3px #111a; }
+
+  /* The white grazing horse sits at (30%, 61%) of the wide pasture photograph. */
+  .pasture-journal [data-frame='seasonal-pasture'] {
+    --incoming: 1;
+    --read-in: 1;
+    --zoom: calc(1 + .82 * var(--t));
+    --camera-x: calc(.5 - .19 * var(--t));
+    --camera-y: calc(.5 + .10 * var(--t));
+    --anchor-y: .49;
+  }
+
+  /* Pull back from the foal's cheek until the two touching foreheads share the frame. */
+  .pasture-journal [data-frame='mare-and-foal'] {
+    --zoom: calc(1.86 - .84 * var(--t));
+    --camera-x: calc(.625 - .075 * var(--t));
+    --camera-y: calc(.395 + .012 * var(--t));
+  }
+  .pasture-journal [data-frame='mare-and-foal'] .pasture-journal__window {
+    mask-image: radial-gradient(ellipse farthest-corner at 55% 43%, #000 calc(var(--incoming) * 123% - 14%), transparent calc(var(--incoming) * 123%));
+  }
+
+  /* Track diagonally from the wrist up to the bristles touching the mane. */
+  .pasture-journal [data-frame='daily-care'] {
+    --zoom: 1.60;
+    --camera-x: calc(.255 + .37 * var(--t));
+    --camera-y: calc(.665 - .213 * var(--t));
+    --anchor-y: .46;
+  }
+  .pasture-journal [data-frame='daily-care'] .pasture-journal__window {
+    mask-image: linear-gradient(to top right, #000 calc(var(--incoming) * 113% - 12%), transparent calc(var(--incoming) * 113%));
+  }
+
+  /* Follow the lower hand up the upright, then turn along the crossbar to the upper hand. */
+  .pasture-journal [data-frame='measurement'] {
+    --rise: clamp(0, calc(var(--u) / .43), 1);
+    --across: clamp(0, calc((var(--u) - .56) / .35), 1);
+    --zoom: calc(1.58 + .10 * var(--rise) - .30 * var(--across));
+    --camera-x: calc(.458 + .25 * var(--across));
+    --camera-y: calc(.735 - .313 * var(--rise) - .035 * var(--across));
+    --anchor-y: .47;
+  }
+  .pasture-journal [data-frame='measurement'] .pasture-journal__window {
+    mask-image: linear-gradient(90deg, transparent calc(45% - var(--incoming) * 68%), #000 calc(51% - var(--incoming) * 68%), #000 calc(39% + var(--incoming) * 68%), transparent calc(45% + var(--incoming) * 68%));
+  }
+
+  /* Hold on the document before the race sequence begins. The source is a portrait. */
+  .pasture-journal [data-frame='handover'] {
+    --u: clamp(0, calc((var(--progress, 0) - .787) / .083), 1);
+    --read-out: var(--closing-copy);
+    --zoom: calc(var(--handover-start, 1.34) * (1 - var(--t)) + 1.18 * var(--t));
+    --camera-x: calc(.55 - .03 * var(--t));
+    --camera-y: calc(.235 + .265 * var(--t));
+    --anchor-y: calc(.43 + .15 * var(--t));
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) and (min-height: 38rem) and (min-width: 20rem) and (max-aspect-ratio: 4/5) {
+  /* Open in panoramic format on a tall screen, then fill the view as the camera finds the herd. */
+  .pasture-journal__pin::before {
+    content: '';
+    position: absolute;
+    z-index: 0;
+    inset: -1.3rem;
+    pointer-events: none;
+    background: var(--pasture-landscape) 52% 48% / cover no-repeat;
+    filter: blur(16px) brightness(.54) saturate(.72);
+    opacity: clamp(0, calc((.162 - var(--progress, 0)) / .018), 1);
+  }
+  .pasture-journal [data-frame='seasonal-pasture'] {
+    --zoom: calc(1 + .27 * var(--t));
+    --camera-x: calc(.5 - .122 * var(--t));
+  }
+  .pasture-journal [data-frame='seasonal-pasture'] .pasture-journal__window {
+    inset-block: calc(28dvh * (1 - var(--t)));
+    --feather: calc(5% * (1 - var(--t)));
+    mask-image: linear-gradient(180deg, transparent, #000 var(--feather), #000 calc(100% - var(--feather)), transparent);
+  }
+  .pasture-journal [data-frame='handover'] { --handover-start: 2.04; }
+  .pasture-journal figcaption { bottom: clamp(1.7rem, 6dvh, 3.4rem); }
+}
+
+@media print {
+  .pasture-journal { background: white; color: black; }
+  .pasture-journal__pin { padding: 0; }
+  .pasture-journal__reel { gap: 1.25rem; }
+  .pasture-journal__reel li { break-inside: avoid; }
+}

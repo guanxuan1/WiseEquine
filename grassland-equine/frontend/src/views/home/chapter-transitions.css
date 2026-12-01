@@ -1,7 +1,7 @@
 /* The incoming page paints over the outgoing pin for exactly the distance reserved by its scroll sequence. */
 @media screen and (prefers-reduced-motion: no-preference) and (min-height: 38rem) and (min-width: 20rem) {
   .portal-home > section { isolation: isolate; }
-  .portal-home > :is(.pedigree-explorer, .sunflower-archive) {
+  .portal-home > :is(.pedigree-explorer, .sunflower-archive, .pasture-journal) {
     margin-top: -152dvh;
     scroll-margin-top: -52dvh;
     background: transparent;
@@ -12,7 +12,7 @@
     --ink-in: clamp(0, calc((var(--in) - .77) / .19), 1);
     --ink-out: clamp(0, calc(1 - var(--out) * 4.2), 1);
   }
-  .portal-home > [data-entered="true"]:not([data-departing="true"]) > :is(.pedigree-explorer__pin, .sunflower-archive__pin) {
+  .portal-home > [data-entered="true"]:not([data-departing="true"]) > :is(.pedigree-explorer__pin, .sunflower-archive__pin, .pasture-journal__pin) {
     pointer-events: auto;
   }
 
@@ -68,5 +68,16 @@
   }
   .sunflower-archive[data-entered="true"] .sunflower-archive__pin { mask-image: none; }
   .sunflower-archive__header, .sunflower-archive__caption > * { opacity: calc(var(--ink-in) * var(--ink-out)); }
-  .portal-home .pedigree-explorer[data-entered="true"] > .pedigree-explorer__pin { clip-path: none; }
+
+  /* The final stud-yard portrait opens into the grazing ground through an expanding field of view. */
+  .portal-home .pasture-journal { height: calc(520svh + 52dvh); }
+  .portal-home .pasture-journal__pin {
+    clip-path: ellipse(calc(86% * var(--ease-in)) calc(91% * var(--ease-in)) at 61% 52%);
+  }
+  .portal-home .pasture-journal:not([data-entered="true"]) .pasture-journal__window {
+    scale: calc(1.12 - .12 * var(--ease-in)); transform-origin: 61% 52%;
+  }
+  .portal-home .pasture-journal:not([data-entered="true"]) :is(h2, figcaption) { opacity: var(--ink-in); }
+  .portal-home .pasture-journal:not([data-entered="true"]) li:not([data-current="true"]) figcaption { opacity: 0; }
+  .portal-home :is(.pedigree-explorer, .pasture-journal)[data-entered="true"] > :is(.pedigree-explorer__pin, .pasture-journal__pin) { clip-path: none; }
 }
