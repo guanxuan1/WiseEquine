@@ -1,0 +1,178 @@
+.industry-ledger {
+  --paper: #e9e5d7;
+  position: relative;
+  color: #28342c;
+}
+.industry-ledger__pin { position: relative; isolation: isolate; background: var(--paper); }
+.industry-ledger__pin > h2 {
+  margin: 0; padding: 1.45rem var(--margin) .9rem; color: #304437;
+  font: 700 clamp(.94rem, 1.1vw, 1.2rem)/1.5 var(--body); letter-spacing: .09em;
+}
+.industry-ledger__spread {
+  position: relative; isolation: isolate; display: grid; align-items: stretch;
+  grid-template-columns: minmax(0, 43fr) minmax(0, 57fr); min-height: 36rem;
+  background: var(--paper);
+}
+.industry-ledger__plate { position: relative; grid-area: 1 / 2; overflow: hidden; margin: 0; }
+.industry-ledger__plate img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 54% center; }
+.industry-ledger__type {
+  grid-area: 1 / 1; position: relative; align-self: center; padding: clamp(2rem, 5vw, 6rem) clamp(1.5rem, 3.7vw, 5rem) clamp(2rem, 5vw, 6rem) var(--margin);
+}
+.industry-ledger__topic { color: #536347; font: 700 .88rem/1.4 var(--body); letter-spacing: .12em; }
+.industry-ledger__type h3 {
+  margin: 1rem 0 clamp(1rem, 3svh, 2.2rem); font: 700 clamp(2.25rem, 4.5vw, 6.25rem)/1.12 var(--display);
+  letter-spacing: -.065em;
+}
+.industry-ledger__type h3 span { display: block; }
+.industry-ledger__story, .industry-ledger__note { margin: 0; max-width: 30em; text-wrap: pretty; }
+.industry-ledger__story { font-size: clamp(.98rem, 1.28vw, 1.32rem); line-height: 1.8; }
+.industry-ledger__note {
+  margin-top: clamp(.85rem, 2.4svh, 1.8rem); padding-top: clamp(.65rem, 1.7svh, 1.1rem);
+  border-top: 1px solid #53634766; color: #4e5b4e; font-size: clamp(.86rem, 1.05vw, 1.1rem); line-height: 1.65;
+}
+.industry-ledger__spread[data-scene="milk-season"] { background: #303429; color: #faf3e3; }
+.industry-ledger__spread[data-scene="milk-season"] .industry-ledger__topic { color: #f2dfac; }
+.industry-ledger__spread[data-scene="milk-season"] .industry-ledger__note { color: #e6ddc8; border-color: #cdbd9366; }
+@media (min-width: 46.01rem) {
+  .industry-ledger__spread[data-scene="milk-season"] {
+    grid-template-columns: 1fr; grid-template-rows: minmax(14rem, 1fr) auto;
+  }
+  .industry-ledger__spread[data-scene="milk-season"] .industry-ledger__plate {
+    grid-area: 1 / 1; min-height: 16rem; background: #536044;
+  }
+  .industry-ledger__spread[data-scene="milk-season"] .industry-ledger__plate img { object-position: 50% 57%; }
+  .industry-ledger__spread[data-scene="milk-season"] .industry-ledger__type {
+    grid-area: 2 / 1; display: grid; grid-template-columns: .9fr 1.2fr 1fr;
+    align-items: start; column-gap: clamp(1.5rem, 4vw, 5rem); padding: clamp(1rem, 3svh, 3.25rem) var(--margin);
+  }
+  .industry-ledger__spread[data-scene="milk-season"] .industry-ledger__topic { grid-column: 1 / -1; }
+  .industry-ledger__spread[data-scene="milk-season"] h3 { margin: .55rem 0 0; font-size: clamp(1.7rem, 3vw, 3.75rem); }
+  .industry-ledger__spread[data-scene="milk-season"] :is(.industry-ledger__story, .industry-ledger__note) {
+    margin-top: .5rem; padding-top: 0; border: 0;
+  }
+}
+.industry-ledger__spread[data-scene="dairy"] { grid-template-columns: minmax(0, 54fr) minmax(0, 46fr); background: #23382e; color: #f7f4e7; }
+.industry-ledger__spread[data-scene="dairy"] .industry-ledger__plate { grid-column: 1; }
+.industry-ledger__spread[data-scene="dairy"] .industry-ledger__plate img { object-position: 36% 50%; }
+.industry-ledger__spread[data-scene="dairy"] .industry-ledger__type { grid-column: 2; padding-inline: clamp(1.8rem, 4.5vw, 5.5rem); }
+.industry-ledger__spread[data-scene="dairy"] .industry-ledger__topic { color: #e0dda5; }
+.industry-ledger__spread[data-scene="dairy"] .industry-ledger__note { color: #d5ddcc; border-color: #b5c9af60; }
+.industry-ledger__spread[data-scene="dairy-products"] { background: #1c2927; color: #f9f5e8; }
+.industry-ledger__spread[data-scene="dairy-products"] .industry-ledger__topic { color: #e9d5a6; }
+.industry-ledger__spread[data-scene="dairy-products"] .industry-ledger__note { color: #d4ded8; border-color: #bdc3ad70; }
+.industry-ledger__spread[data-scene="dairy-products"] .industry-ledger__plate img { object-position: 63% 52%; }
+.industry-ledger__spread[data-scene="sale"] { background: #29251c; color: #fff9eb; }
+.industry-ledger__spread[data-scene="sale"] .industry-ledger__plate { grid-area: 1 / 1 / 2 / -1; }
+.industry-ledger__spread[data-scene="sale"] .industry-ledger__plate img { object-position: 62% 42%; }
+.industry-ledger__spread[data-scene="sale"] .industry-ledger__plate::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, #171b15f2 0%, #20211ad6 24%, #231e17ae 39%, #29201520 66%, transparent 79%),
+    linear-gradient(0deg, #231d1a61, transparent 34%);
+}
+.industry-ledger__spread[data-scene="sale"] .industry-ledger__type {
+  grid-area: 1 / 1; align-self: center; padding-right: clamp(1.3rem, 2.3vw, 3.25rem);
+}
+.industry-ledger__spread[data-scene="sale"] .industry-ledger__topic { color: #e4d4a4; }
+.industry-ledger__spread[data-scene="sale"] .industry-ledger__note { color: #e2ddce; border-color: #d9c69c6b; }
+@media (max-width: 46rem) {
+  .industry-ledger__spread, .industry-ledger__spread[data-scene="dairy"] { display: flex; flex-direction: column; min-height: 0; }
+  .industry-ledger__plate { flex: 0 0 auto; height: clamp(14rem, 42svh, 28rem); }
+  .industry-ledger__type, .industry-ledger__spread[data-scene="dairy"] .industry-ledger__type,
+  .industry-ledger__spread[data-scene="sale"] .industry-ledger__type {
+    width: 100%; margin: 0; padding: clamp(1.25rem, 3.2svh, 2rem) var(--margin) 2rem;
+  }
+  .industry-ledger__spread[data-scene="sale"] { display: grid; grid-template-columns: 1fr; align-content: end; min-height: 38rem; }
+  .industry-ledger__spread[data-scene="sale"] .industry-ledger__plate { position: absolute; inset: 0; grid-area: auto; height: 100%; }
+  .industry-ledger__spread[data-scene="sale"] .industry-ledger__plate img { height: 72%; object-position: 80% 45%; }
+  .industry-ledger__spread[data-scene="sale"] .industry-ledger__plate::after {
+    background: linear-gradient(0deg, #29251c 22%, #29251cfa 30%, #232019ba 45%, transparent 70%);
+  }
+  .industry-ledger__spread[data-scene="sale"] .industry-ledger__type { align-self: end; }
+  .industry-ledger__type h3 { font-size: clamp(2.25rem, 7.6vw, 3.6rem); line-height: 1.12; margin: .5rem 0 .85rem; }
+  .industry-ledger__story { line-height: 1.65; }
+}
+@media screen and (prefers-reduced-motion: no-preference) and (min-height: 38rem) and (min-width: 20rem) {
+  .industry-ledger {
+    height: calc(525svh + 72dvh); margin-top: -136dvh; scroll-margin-top: -36dvh; pointer-events: none;
+    --light: var(--arrival, 0);
+    --season: clamp(0, calc((var(--progress, 0) - .145) * 11), 1);
+    --milk: clamp(0, calc((var(--progress, 0) - .345) * 11), 1);
+    --product: clamp(0, calc((var(--progress, 0) - .545) * 11), 1);
+    --lot: clamp(0, calc((var(--progress, 0) - .745) * 11), 1);
+    --leaving: clamp(0, calc(1 - var(--departure, 0) * 3), 1);
+  }
+  .industry-ledger__pin {
+    position: sticky; top: 0; height: 100dvh; overflow: clip;
+    clip-path: inset(calc((1 - var(--light)) * 48%) calc((1 - var(--light)) * 15%) calc((1 - var(--light)) * 52%) calc((1 - var(--light)) * 15%));
+  }
+  .industry-ledger[data-entered="true"] .industry-ledger__pin { clip-path: none; }
+  .industry-ledger[data-entered="true"]:not([data-departing="true"]) .industry-ledger__pin { pointer-events: auto; }
+  .industry-ledger__pin > h2 {
+    position: absolute; z-index: 3; top: clamp(1rem, 4svh, 3.75rem); left: var(--margin); padding: 0;
+    opacity: calc(clamp(0, (var(--light) - .7) * 4, 1) * var(--leaving));
+    color: color-mix(in srgb, #304437 calc((1 - var(--season)) * 100%), #fff);
+  }
+  .industry-ledger__spread { position: absolute; inset: 0; min-height: 0; }
+  .industry-ledger__spread[data-scene="breeding"] .industry-ledger__type {
+    opacity: calc(clamp(0, (var(--light) - .78) * 5.3, 1) * (1 - var(--season)));
+  }
+  .industry-ledger__spread[data-scene="breeding"] img { transform: scale(calc(1.02 + var(--progress, 0) * .1)); }
+  .industry-ledger__spread[data-scene="milk-season"] {
+    clip-path: inset(calc((1 - var(--season)) * 58%) 0 calc((1 - var(--season)) * 42%) 0);
+  }
+  .industry-ledger__spread[data-scene="milk-season"] .industry-ledger__plate img {
+    transform: scale(calc(1.06 - var(--season) * .06)); transform-origin: 45% 62%;
+  }
+  .industry-ledger__spread[data-scene="milk-season"] .industry-ledger__type {
+    opacity: calc(clamp(0, (var(--season) - .45) * 2, 1) * (1 - var(--milk)));
+  }
+  .industry-ledger__spread[data-scene="dairy"] {
+    clip-path: polygon(0 0, calc(var(--milk) * 116% - 16%) 0, calc(var(--milk) * 116%) 100%, 0 100%);
+  }
+  .industry-ledger__spread[data-scene="dairy"] .industry-ledger__type { opacity: calc(clamp(0, (var(--milk) - .6) * 2.5, 1) * (1 - var(--product))); }
+  .industry-ledger__spread[data-scene="dairy-products"] {
+    opacity: var(--product);
+  }
+  .industry-ledger__spread[data-scene="dairy-products"] .industry-ledger__plate img {
+    transform: scale(calc(1.24 - var(--product) * .24));
+    transform-origin: 65% 56%;
+  }
+  .industry-ledger__spread[data-scene="dairy-products"] .industry-ledger__type {
+    opacity: calc(clamp(0, (var(--product) - .5) * 2, 1) * (1 - var(--lot)));
+  }
+  .industry-ledger__spread[data-scene="milk-season"]::after,
+  .industry-ledger__spread[data-scene="dairy"]::after,
+  .industry-ledger__spread[data-scene="sale"]::after {
+    content: ''; position: absolute; inset: 0 0 auto; height: 18%; pointer-events: none;
+    background: linear-gradient(165deg, #0d1712ad, transparent 55%);
+  }
+  .industry-ledger__spread[data-scene="sale"] {
+    clip-path: inset(calc((1 - var(--lot)) * 36%) calc((1 - var(--lot)) * 100%) calc((1 - var(--lot)) * 54%) 0);
+  }
+  .industry-ledger__spread[data-scene="sale"] .industry-ledger__type {
+    transform: translateY(calc((1 - var(--lot)) * 5rem));
+    opacity: calc(clamp(0, (var(--lot) - .58) * 2.4, 1) * var(--leaving));
+  }
+}
+@media screen and (max-width: 46rem) and (prefers-reduced-motion: no-preference) and (min-height: 38rem) and (min-width: 20rem) {
+  .industry-ledger__pin > h2 { top: 1rem; color: #fff; text-shadow: 0 1px 6px #000; }
+  .industry-ledger__plate { height: 47%; }
+  .industry-ledger__spread[data-scene="breeding"] .industry-ledger__plate::after {
+    content: ''; position: absolute; inset: 0 0 auto; height: 42%; background: linear-gradient(#161810a8, transparent);
+  }
+  .industry-ledger__spread .industry-ledger__type { margin: auto 0; }
+  .industry-ledger__spread[data-scene="sale"] { min-height: 0; }
+  .industry-ledger__spread[data-scene="sale"] .industry-ledger__type { margin: 0; }
+}
+@media (min-width: 46.01rem) and (max-height: 46rem) {
+  .industry-ledger__type { padding-block: 1.3rem; }
+  .industry-ledger__type h3 { font-size: clamp(2rem, 3.7vw, 3.8rem); margin-block: .6rem .85rem; }
+}
+@media screen and (max-width: 46rem) and (max-height: 44rem) and (min-height: 38rem) and (prefers-reduced-motion: no-preference) {
+  .industry-ledger__plate { height: 37%; }
+  .industry-ledger__type, .industry-ledger__spread[data-scene="dairy"] .industry-ledger__type,
+  .industry-ledger__spread[data-scene="sale"] .industry-ledger__type { padding-block: .9rem 1rem; }
+  .industry-ledger__type h3, .industry-ledger__spread[data-scene="sale"] h3 { font-size: 1.9rem; margin-block: .4rem .7rem; }
+  .industry-ledger__story { font-size: .94rem; line-height: 1.6; }
+  .industry-ledger__note { margin-top: .65rem; padding-top: .5rem; }
+}
