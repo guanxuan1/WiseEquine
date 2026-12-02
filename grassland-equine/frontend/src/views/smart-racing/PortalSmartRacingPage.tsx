@@ -6,7 +6,6 @@ import { PortalHeader } from '../../features/portal/components/portal-header/Por
 import { PortalFooter } from '../../features/portal/components/portal-footer/PortalFooter'
 import { ViewportFilm } from '../../features/portal/components/viewport-film/ViewportFilm'
 import { media } from '../../features/portal/content/home'
-import type { SmartResult } from '../../features/portal/content/smart-racing'
 import {
   smartChapters,
   smartEvents,
@@ -14,15 +13,10 @@ import {
   smartSeasons,
   smartStats,
   smartStoryMeta,
-  smartTopSpeed,
 } from '../../features/portal/content/smart-racing'
+import { FanCards } from './fan-cards/FanCards'
 import './smart-racing.css'
 import './smart-racing-horses.css'
-
-interface Pointer {
-  x: number
-  y: number
-}
 
 /** 页内四个板块。成绩、专题、档案一次读完，不再互相遮挡。 */
 const sections = [
@@ -31,25 +25,6 @@ const sections = [
   { id: 'smart-story', num: '03', label: '赛事专题' },
   { id: 'smart-horses', num: '04', label: '马匹档案' },
 ]
-
-/**
- * 折扇的抬起量：以整排中点为轴，越靠两端抬得越高。
- * 这样一排成绩单就真的像一把展开的扇子，而不是齐平的方块。
- */
-function fanLift(index: number, total: number): number {
-  if (total <= 1) return 0
-  const center = (total - 1) / 2
-  const distance = Math.abs(index - center) / center
-  return Math.round(distance * 2.6 * 100) / 100
-}
-
-/** 折扇的旋转量：同样以中点为轴，两侧向外撇开。 */
-function fanRotate(index: number, total: number): number {
-  if (total <= 1) return 0
-  const center = (total - 1) / 2
-  const offset = index - center
-  return Math.round(offset * 1.15 * 100) / 100
-}
 
 /** 滚动到哪一块，顶部导航就亮哪一块。 */
 function useActiveSection() {
@@ -85,8 +60,6 @@ export default function PortalSmartRacingPage() {
   usePageMetadata('智慧赛事｜内蒙古马业', '马匹成绩、赛段计时、赛事专题与马匹档案。')
 
   const activeSection = useActiveSection()
-  const [active, setActive] = useState<SmartResult | null>(null)
-  const [pointer, setPointer] = useState<Pointer>({ x: 0, y: 0 })
 
   const horseTotal = smartHorses.length
 
@@ -176,65 +149,20 @@ export default function PortalSmartRacingPage() {
               </dl>
             </div>
 
-            <div className="portal-smart__results">
-              {heat.results.map((result, index) => <figure key={result.horse + result.rank}
-                className="portal-smart__result"
-                style={{
-                  // 折扇的错落：以整排中点为轴，两侧依次抬高，越靠边越高。
-                  '--fan-lift': `${fanLift(index, heat.results.length)}rem`,
-                  '--fan-rot': `${fanRotate(index, heat.results.length)}deg`,
-                  '--fan-delay': `${(index % 4) * 0.05}s`,
-                } as CSSProperties}
-                onPointerEnter={event => {
-                  setActive(result)
-                  setPointer({ x: event.clientX, y: event.clientY })
-                }}
-                onPointerMove={event => setPointer({ x: event.clientX, y: event.clientY })}
-                onPointerLeave={() => setActive(null)}
-              >
-                {/* 穹顶照片：椭圆裁切的顶部大圆弧，就是参考站的卡片弧度。
-                    悬停时 clip 从上方打开，像一扇扇展开的折扇。
-                    frame 只负责定位与比例，media 负责裁切。 */}
-                <div className="portal-smart__result-media-frame">
-                  <div className="portal-smart__result-media">
-                    <img src={result.photo} alt={result.photoAlt} width="1200" height="675" loading="lazy" />
-                    <div className="portal-smart__result-dome" aria-hidden="true" />
-                    <div className="portal-smart__result-overlay" aria-hidden="true">
-                      <ul className="portal-smart__result-tags">
-                        <li>{result.gate} 号门</li>
-                        <li>骑师 {result.rider}</li>
-                        <li>{heat.condition}</li>
-                      </ul>
-                      <p className="portal-smart__result-note">{result.note}</p>
-                    </div>
-                  </div>
-
-                  {/* 名次角标在裁切层之外，因此不会被穹顶切掉。 */}
-                  <span className="portal-smart__result-rank">{String(result.rank).padStart(2, '0')}</span>
-                </div>
-
-                <figcaption className="portal-smart__result-body">
-                  <p className="portal-smart__result-horse">{result.horse}</p>
-                  <p className="portal-smart__result-time"><strong>{result.time}</strong><span>{heat.distance} 米</span></p>
-
-                  {result.splits.length > 0 && <div className="portal-smart__splits">
-                    <p className="portal-smart__splits-title">赛段分段计时</p>
-                    <ol>
-                      {result.splits.map((split, index) => <li key={split.name}>
-                        <span className="portal-smart__split-name">{split.name}</span>
-                        <span className="portal-smart__split-range">{split.fromM}–{split.toM} 米</span>
-                        <span className="portal-smart__split-bar" aria-hidden="true">
-                          <i style={{
-                            '--split-speed': `${(split.speed / smartTopSpeed) * 100}%`,
-                            '--split-delay': `${index * 0.09}s`,
-                          } as CSSProperties} />
-                        </span>
-                        <span className="portal-smart__split-speed">{split.speed.toFixed(1)} 千米/小时</span>
-                      </li>)}
-                    </ol>
-                  </div>}
-                </figcaption>
-              </figure>)}            </div>
+            <FanCards
+              cards={heat.results.map(result => ({
+                id: `${heat.id}-${result.horse}`,
+                title: result.horse,
+                subtitle: `${result.gate} 号门 · 骑师 ${result.rider}`,
+                caption: result.note,
+                image: result.photo,
+                imageAlt: result.photoAlt,
+                badge: String(result.rank).padStart(2, '0'),
+                meta: `${result.time} · ${heat.distance} 米`,
+              }))}
+              title={heat.label}
+              english={`${heat.className} · ${heat.distance}m`}
+            />
           </section>)}
         </article>)}
       </section>
@@ -369,14 +297,6 @@ export default function PortalSmartRacingPage() {
         </div>
       </section>
     </main>
-
-    {/* 跟随指针的大图卡：仿 Lando Norris 站 hover 时浮出的肖像卡。 */}
-    {active && <div className="portal-smart__cursor-card" aria-hidden="true"
-      style={{ '--cursor-x': `${pointer.x}px`, '--cursor-y': `${pointer.y}px` } as CSSProperties}>
-      <img src={active.photo} alt="" width="1200" height="675" />
-      <span className="portal-smart__cursor-rank">{String(active.rank).padStart(2, '0')}</span>
-      <span className="portal-smart__cursor-horse">{active.horse}</span>
-    </div>}
 
     <PortalFooter />
   </>
