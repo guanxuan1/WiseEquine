@@ -30,6 +30,12 @@
   --ref-ease:     var(--ref-duration) var(--ref-cubic);
   --ref-marquee:  30s;
 
+  /*
+   * 顶部吸顶导航条的高度。页内其它 sticky 元素与锚点都要按它让位，
+   * 否则滚动时会被导航条压住或穿模。窄屏导航条折成两行，这里同步加倍。
+   */
+  --smart-rail-h: 51px;
+
   /* 字号阶：负字距是参照站标题的关键 */
   --ref-section-pad: clamp(3.5rem, 6.5vw, 6.5rem);
   --ref-gutter:      clamp(1rem, 1.2vw, 1.25rem);
@@ -201,10 +207,20 @@
  * 参照站的粘性导航是一条细高的目录条，不做成四个方块。
  * 这里改成「编号 + 标签 + 英文」一行式目录，当前项用酸绿细线与反白标出。
  */
+/*
+ * 顶部导航条：sticky 吸顶。
+ *
+ * z-index 要压住页内所有会浮起来的东西：
+ *   · 折扇成绩卡 .fan-cards__card 用 7–10（扇面靠层叠排出弧线）
+ *   · 马匹档案卡的悬停浮层用 2–4
+ * 所以这里取 20，否则滚动时扇面会直接盖在导航条上。
+ *
+ * 吸顶高度用一个变量统一，后面篇内目录要按它让位。
+ */
 .portal-smart__rail {
   position: sticky;
   top: 0;
-  z-index: 6;
+  z-index: 20;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   background: color-mix(in srgb, var(--smart-paper) 94%, transparent);
@@ -401,6 +417,17 @@
 }
 
 /* ------------------------------------------------------- 赛季索引：横向时间线 */
+
+/*
+ * 四个板块的锚点。顶部导航条是 sticky 吸顶，
+ * 不给 scroll-margin 的话，点导航会把板块标题正好推到导航条底下。
+ */
+.portal-smart__overview,
+.portal-smart__events,
+.portal-smart__story,
+.portal-smart__horses {
+  scroll-margin-top: calc(var(--smart-rail-h) + 1rem);
+}
 
 .portal-smart__events,
 .portal-smart__horses {
@@ -696,9 +723,14 @@
 }
 
 /* 篇内目录 */
+/*
+ * 顶部导航条是 sticky 且吸在视口顶端，篇内目录如果还用 top: 2rem，
+ * 滚动时会从导航条底下穿过去。所以让位到导航条下方。
+ */
 .portal-smart__story-toc {
   position: sticky;
-  top: 2rem;
+  top: calc(var(--smart-rail-h) + 1.5rem);
+  z-index: 1;
   min-width: 0;
 }
 
@@ -709,7 +741,7 @@
 }
 
 .portal-smart__story-toc ol {
-  max-height: calc(100svh - 9rem);
+  max-height: calc(100svh - var(--smart-rail-h) - 6rem);
   overflow-y: auto;
   margin: .65rem 0 0;
   padding: 0;
@@ -911,6 +943,8 @@
 }
 
 @media (max-width: 48rem) {
+  /* 窄屏导航条折成两行，吸顶高度加倍，篇内目录与锚点都要跟着让位 */
+  .portal-smart { --smart-rail-h: 102px; }
   .portal-smart__rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .portal-smart__story-body { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
   .portal-smart__story-toc { position: static; }

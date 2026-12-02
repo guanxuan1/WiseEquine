@@ -58,10 +58,37 @@ function useActiveSection() {
   return active
 }
 
+/**
+ * 把吸顶导航条的实际高度写进 --smart-rail-h。
+ *
+ * 导航条在窄屏会折成两行，高度不是常量；用 JS 量出来的真实值，
+ * 篇内目录和锚点才能准确让位，不会被盖住或穿模。
+ */
+function useRailHeight() {
+  useEffect(() => {
+    const rail = document.querySelector<HTMLElement>('.portal-smart__rail')
+    const root = document.querySelector<HTMLElement>('.portal-smart')
+    if (!rail || !root) return
+    const apply = () => {
+      const height = Math.ceil(rail.getBoundingClientRect().height)
+      if (height > 0) root.style.setProperty('--smart-rail-h', `${height}px`)
+    }
+    apply()
+    const observer = new ResizeObserver(apply)
+    observer.observe(rail)
+    window.addEventListener('resize', apply)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', apply)
+    }
+  }, [])
+}
+
 export default function PortalSmartRacingPage() {
   usePageMetadata('智慧赛事｜内蒙古马业', '马匹成绩、赛段计时、赛事专题与马匹档案。')
 
   const activeSection = useActiveSection()
+  useRailHeight()
 
   const horseTotal = smartHorses.length
 
