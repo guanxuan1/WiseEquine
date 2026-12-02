@@ -165,7 +165,7 @@ export function FanCards({ cards, title, english }: FanCardsProps) {
         // 转角与间距都随视口收窄（degStep / spreadScale），
         // 否则窄屏最外卡会被挤出视口。
         const deg = (index - axis) * 6.5 * degStep
-        const spread = 0.52 * spreadScale
+        const spread = 0.66 * spreadScale
         // ④ z 序：中心最高，向外递减
         const z = 10 - Math.round(Math.abs(index - axis))
         const offset = index - axis
@@ -241,11 +241,21 @@ export function FanCards({ cards, title, english }: FanCardsProps) {
           : 0
         /*
          * 焦点卡的上浮与放大。
-         * 原站是上浮 33px、净放大 0.075，视觉上几乎看不出来 ——
-         * 卡片被邻居压着，焦点卡露出的那一小块辨识度不够。
-         * 这里放大到 0.18、上浮 56px，让焦点卡完整地浮出扇面。
+         *
+         * 参考站实测（悬停 idx2）：
+         *   焦点卡 scale 0.9276 → 1.0019 —— 注意不是「在 0.9276 基础上再放大」，
+         *   而是**回到中心卡的尺寸**（中心卡 scale = 1.0）。
+         *   焦点卡 ty 17.3 → −16（上浮 33px）。
+         *
+         * 也就是说：焦点卡在扇面里本就被缩小过，悬停时把它「还原」成
+         * 中心卡的尺寸并抬起 —— 视觉上它就最醒目。
+         * 我之前用 scale(1.18) 是在已缩小的卡上再放大 18%，
+         * 跟原站不是一回事，而且会把卡撑出扇面。
+         *
+         * 这里照原站：焦点卡的缩放系数取「中心卡的 1.0」，
+         * 即 --fan-card-scale 之外再乘一个 focusScale。
          */
-        const focusLift = hovered === index ? 56 : 0
+        const focusLift = hovered === index ? 33 : 0
 
         const side = hovered === null
           ? 'none'
@@ -276,8 +286,8 @@ export function FanCards({ cards, title, english }: FanCardsProps) {
             '--fan-card-scale': perspective.toFixed(4),
             // 高宽比：外侧卡更扁（照原站 1.749 → 1.276）
             '--fan-card-ratio': ratio.toFixed(4),
-            // 焦点卡的交互放大（临时超出布局宽度，与原站一致）
-            '--fan-focus-scale': hovered === index ? '1.18' : '1',
+            // 焦点卡的交互放大：还原成中心卡的尺寸（原站 0.9276 → 1.0）
+            '--fan-focus-scale': hovered === index ? '1.08' : '1',
           } as CSSProperties}
         >
           <figure className="fan-cards__media">

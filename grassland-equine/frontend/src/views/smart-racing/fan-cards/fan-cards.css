@@ -8,7 +8,7 @@
      ③ 6 张卡，角度 = (i - 2.5) × 6.5deg → −16.25° −9.75° −3.25° +3.25° +9.75° +16.25°
         （比原站的 ±21° 小：我们的卡更高，同角度会把卡顶甩得更高）
      ④ z-index = 10 − round(|i − 2.5|)，中心卡最高；悬停不改变任何卡的 z-index
-     ⑤ 卡宽 clamp(150px, 21vw, 280px)，高宽比 1.75 → 1.28（中心→最外），细长款
+     ⑤ 卡宽 clamp(132px, 18.5vw, 240px)，高宽比 1.75 → 1.28（中心→最外），细长款
      ⑥ 舞台高度 = 卡宽 × 1.75 × 1.42 + 3rem；标题 clamp(24px,4vw,56px)
      ⑦ 不使用 grid / flex 分行排布卡片；不给卡片加任何弧形或扇形遮罩
         —— 扇形是排列的结果，不是卡片的形状。
@@ -23,12 +23,23 @@
    ========================================================================== */
 
 .fan-cards {
-  --fan-card-w: clamp(150px, 21vw, 280px);
+  --fan-card-w: clamp(132px, 18.5vw, 240px);
   --fan-card-radius: 30px;
   /*
    * 卡宽：整组扇面按它同比缩放。
    * 中心卡高宽比 1.75（细长款），最外 1.28 —— 见 FanCards.tsx 的 ratio。
    */
+  /*
+   * 邻避让的弹簧曲线。
+   *
+   * 「Q 弹」的来源不是 cubic-bezier（它单调、无法过冲），
+   * 而是这条 linear() 曲线 —— 由参考站的实测逐帧数据反推：
+   *   0 → 31%   冲到过冲峰 1.10（比终值多 10%）
+   *   31% → 70%  回落到谷底 0.993
+   *   70% → 100% 微幅回摆收敛到 1.0
+   * 总时长 550ms，与参考站一致。
+   */
+  --fan-spring: linear(0.0000, 0.1392, 0.2661, 0.3813, 0.4854, 0.5789, 0.6624, 0.7365, 0.8017, 0.8586, 0.9078, 0.9498, 0.9851, 1.0145, 1.0383, 1.0573, 1.0719, 1.0827, 1.0903, 1.0953, 1.0982, 1.0996, 1.1000, 1.1000, 1.0994, 1.0982, 1.0963, 1.0937, 1.0906, 1.0869, 1.0826, 1.0779, 1.0728, 1.0674, 1.0617, 1.0558, 1.0498, 1.0437, 1.0377, 1.0318, 1.0261, 1.0206, 1.0155, 1.0107, 1.0065, 1.0027, 0.9995, 0.9969, 0.9950, 0.9937, 0.9931, 0.9930, 0.9930, 0.9931, 0.9932, 0.9934, 0.9936, 0.9938, 0.9940, 0.9943, 0.9946, 0.9950, 0.9953, 0.9957, 0.9962, 0.9966, 0.9970, 0.9975, 0.9980, 0.9985, 0.9990, 0.9995, 1.0000);
   --fan-paper: var(--ivory);
   --fan-ink: var(--ink);
   --fan-muted: var(--olive);
@@ -232,7 +243,7 @@
  * 且声明在其后，否则 transform 会被压过。
  * ========================================================================== */
 .fan-cards__stage[data-entered="true"] .fan-cards__card {
-  transition: transform 420ms cubic-bezier(.2, .8, .2, 1), box-shadow .4s var(--ref-cubic);
+  transition: transform 550ms var(--fan-spring), box-shadow .4s var(--ref-cubic);
 }
 
 /* 焦点卡：上浮、放大、描边转酸绿。
@@ -261,7 +272,7 @@
  */
 .fan-cards__stage[data-entered="true"] .fan-cards__card[data-side="left"],
 .fan-cards__stage[data-entered="true"] .fan-cards__card[data-side="right"] {
-  transition: transform 420ms cubic-bezier(.2, .8, .2, 1), box-shadow .4s var(--ref-cubic);
+  transition: transform 550ms var(--fan-spring), box-shadow .4s var(--ref-cubic);
 }
 
 /* 被推开的卡略微降低存在感，焦点卡的层次更干净 */
@@ -362,7 +373,7 @@
   .fan-cards__stage {
     padding-inline: clamp(2.5rem, 9vw, 6rem);
   }
-  .fan-cards__card { --fan-card-w: clamp(132px, 21vw, 190px); }
+  .fan-cards__card { --fan-card-w: clamp(118px, 19vw, 165px); }
   /* 卡变窄，避让量按比例收，避免最外卡被推出视口 */
   .fan-cards { --fan-dodge-scale: .68; }
 }
@@ -371,7 +382,7 @@
   .fan-cards__stage {
     padding-inline: clamp(1.6rem, 7vw, 3rem);
   }
-  .fan-cards__card { --fan-card-w: clamp(104px, 24vw, 142px); }
+  .fan-cards__card { --fan-card-w: clamp(96px, 22vw, 126px); }
   .fan-cards { --fan-dodge-scale: .42; }
   /* 窄屏读说明文字吃力，收起说明，保留马名与成绩 */
   .fan-cards__card-caption { display: none; }
