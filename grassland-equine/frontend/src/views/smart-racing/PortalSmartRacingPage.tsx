@@ -32,6 +32,25 @@ const sections = [
   { id: 'smart-horses', num: '04', label: '马匹档案' },
 ]
 
+/**
+ * 折扇的抬起量：以整排中点为轴，越靠两端抬得越高。
+ * 这样一排成绩单就真的像一把展开的扇子，而不是齐平的方块。
+ */
+function fanLift(index: number, total: number): number {
+  if (total <= 1) return 0
+  const center = (total - 1) / 2
+  const distance = Math.abs(index - center) / center
+  return Math.round(distance * 2.6 * 100) / 100
+}
+
+/** 折扇的旋转量：同样以中点为轴，两侧向外撇开。 */
+function fanRotate(index: number, total: number): number {
+  if (total <= 1) return 0
+  const center = (total - 1) / 2
+  const offset = index - center
+  return Math.round(offset * 1.15 * 100) / 100
+}
+
 /** 滚动到哪一块，顶部导航就亮哪一块。 */
 function useActiveSection() {
   const [active, setActive] = useState(sections[0].id)
@@ -161,9 +180,10 @@ export default function PortalSmartRacingPage() {
               {heat.results.map((result, index) => <figure key={result.horse + result.rank}
                 className="portal-smart__result"
                 style={{
-                  // 扇形的错落感：奇偶列上下错开，卡片像折扇一样排开。
-                  '--fan-offset': `${(index % 2) * 3.6}rem`,
-                  '--fan-delay': `${(index % 4) * 0.06}s`,
+                  // 折扇的错落：以整排中点为轴，两侧依次抬高，越靠边越高。
+                  '--fan-lift': `${fanLift(index, heat.results.length)}rem`,
+                  '--fan-rot': `${fanRotate(index, heat.results.length)}deg`,
+                  '--fan-delay': `${(index % 4) * 0.05}s`,
                 } as CSSProperties}
                 onPointerEnter={event => {
                   setActive(result)
@@ -173,19 +193,24 @@ export default function PortalSmartRacingPage() {
                 onPointerLeave={() => setActive(null)}
               >
                 {/* 穹顶照片：椭圆裁切的顶部大圆弧，就是参考站的卡片弧度。
-                    悬停时 clip 从上方打开，像一扇扇展开的折扇。 */}
-                <div className="portal-smart__result-media">
-                  <img src={result.photo} alt={result.photoAlt} width="1200" height="675" loading="lazy" />
-                  <div className="portal-smart__result-dome" aria-hidden="true" />
-                  <span className="portal-smart__result-rank">{String(result.rank).padStart(2, '0')}</span>
-                  <div className="portal-smart__result-overlay" aria-hidden="true">
-                    <ul className="portal-smart__result-tags">
-                      <li>{result.gate} 号门</li>
-                      <li>骑师 {result.rider}</li>
-                      <li>{heat.condition}</li>
-                    </ul>
-                    <p className="portal-smart__result-note">{result.note}</p>
+                    悬停时 clip 从上方打开，像一扇扇展开的折扇。
+                    frame 只负责定位与比例，media 负责裁切。 */}
+                <div className="portal-smart__result-media-frame">
+                  <div className="portal-smart__result-media">
+                    <img src={result.photo} alt={result.photoAlt} width="1200" height="675" loading="lazy" />
+                    <div className="portal-smart__result-dome" aria-hidden="true" />
+                    <div className="portal-smart__result-overlay" aria-hidden="true">
+                      <ul className="portal-smart__result-tags">
+                        <li>{result.gate} 号门</li>
+                        <li>骑师 {result.rider}</li>
+                        <li>{heat.condition}</li>
+                      </ul>
+                      <p className="portal-smart__result-note">{result.note}</p>
+                    </div>
                   </div>
+
+                  {/* 名次角标在裁切层之外，因此不会被穹顶切掉。 */}
+                  <span className="portal-smart__result-rank">{String(result.rank).padStart(2, '0')}</span>
                 </div>
 
                 <figcaption className="portal-smart__result-body">
@@ -284,42 +309,54 @@ export default function PortalSmartRacingPage() {
           </p>
         </header>
 
+        {/* 牌堆栅格：四列，每列按参考站的 0 / 66.67 / 133.33 / 200 步进错落 */}
         <div className="portal-smart__horse-grid">
-          {smartHorses.map((horse, index) => <article key={horse.name} className="portal-smart__horse">
-            {/* 底图：常驻 scale(1.05)，hover 放大 */}
-            <figure className="portal-smart__horse-photo">
-              <img src={horse.photo} alt={horse.photoAlt} width="1200" height="1200" loading="lazy" />
-            </figure>
+          {smartHorses.map((horse, index) => {
+            // 参考站实测的错落步进：0 → 66.67 → 133.33 → 200（步长 66.67px）
+            const rise = (index % 4) * 66.67
+            return <article key={horse.name} className="portal-smart__horse"
+              style={{ '--deck-rise': `${rise.toFixed(2)}px` } as CSSProperties}>
+              <div className="portal-smart__horse-inner">
+                <figure className="portal-smart__horse-photo">
+                  <img src={horse.photo} alt={horse.photoAlt} width="1200" height="1200" loading="lazy" />
+                </figure>
 
-            {/* 揭示层：clip-path 椭圆开口，hover 展开 */}
-            <div className="portal-smart__horse-reveal" aria-hidden="true">
-              <img src={horse.photo} alt="" width="1200" height="1200" loading="lazy" />
-            </div>
+                {/* 描边框：对应参考站的 is-base / is-overlay 两层 */}
+                <svg className="portal-smart__horse-frame" viewBox="0 0 407 411" fill="none"
+                  xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="none">
+                  <path d="M8 .5h390.89a7.5 7.5 0 0 1 7.5 7.5v356.983a7.5 7.5 0 0 1-7.5 7.5H263.329a23.5 23.5 0 0 0-18.375 8.849l-16.499 20.695a22.5 22.5 0 0 1-17.593 8.473H8A7.5 7.5 0 0 1 .5 403V8A7.5 7.5 0 0 1 8 .5Z"
+                    stroke="currentColor" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+                </svg>
 
-            <span className="portal-smart__horse-index" aria-hidden="true">
-              {String(index + 1).padStart(2, '0')}
-            </span>
-            <span className="portal-smart__horse-flag">{horse.breed}</span>
+                <span className="portal-smart__horse-index" aria-hidden="true">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <span className="portal-smart__horse-flag">{horse.breed}</span>
 
-            {/* 常态压字：马名与血统 */}
-            <div className="portal-smart__horse-caption">
-              <h3>{horse.name}</h3>
-              <p className="portal-smart__horse-blood">{horse.bloodline}</p>
-            </div>
+                {/* 常态压字：马名与血统 */}
+                <div className="portal-smart__horse-caption">
+                  <h3>{horse.name}</h3>
+                  <p className="portal-smart__horse-blood">{horse.bloodline}</p>
+                </div>
 
-            {/* 悬停浮出的档案面板：对应参考站的 is-overlay 框 */}
-            <div className="portal-smart__horse-overlay">
-              <dl>
-                <div><dt>性别</dt><dd>{horse.sex}</dd></div>
-                <div><dt>出生</dt><dd>{horse.birthYear ? `${horse.birthYear}` : '—'}</dd></div>
-                <div><dt>毛色</dt><dd>{horse.coat}</dd></div>
-                <div><dt>用途</dt><dd>{horse.use}</dd></div>
-                <div><dt>家系</dt><dd>{horse.family}</dd></div>
-                <div><dt>记录</dt><dd>{horse.use}</dd></div>
-              </dl>
-              <p className="portal-smart__horse-record">{horse.record}</p>
-            </div>
-          </article>)}
+                {/* 悬停浮出的档案面板：对应参考站的 is-overlay 框 */}
+                <div className="portal-smart__horse-overlay">
+                  <dl>
+                    <div><dt>性别</dt><dd>{horse.sex}</dd></div>
+                    <div><dt>出生</dt><dd>{horse.birthYear ? `${horse.birthYear}` : '—'}</dd></div>
+                    <div><dt>毛色</dt><dd>{horse.coat}</dd></div>
+                    <div><dt>用途</dt><dd>{horse.use}</dd></div>
+                    <div><dt>家系</dt><dd>{horse.family}</dd></div>
+                    <div><dt>记录</dt><dd>{horse.use}</dd></div>
+                  </dl>
+                  <p className="portal-smart__horse-record">{horse.record}</p>
+                </div>
+              </div>
+
+              {/* 向左伸出的标签：对应参考站 .helmet-grid-extender */}
+              <p className="portal-smart__horse-extender">{horse.name}</p>
+            </article>
+          })}
         </div>
 
         {/* 血统横滚带：照参考站的 30s linear infinite 节奏 */}

@@ -443,28 +443,33 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(.9rem, 1.6vw, 1.5rem);
+  /* 折扇外撇需要留出余量，避免旋转后溢出容器 */
+  padding: clamp(1rem, 2vw, 2rem) clamp(1.4rem, 2.6vw, 2.6rem);
+  /* 卡片旋转后底部会错开，底部留出空间 */
+  padding-block-end: clamp(3rem, 6vw, 5.5rem);
 }
 
 .portal-smart__result {
   position: relative;
   isolation: isolate;
   margin: 0;
-  /* 扇形的错落：奇偶列上下错开，像折扇排开 */
-  transform: translateY(var(--fan-offset, 0rem));
+  /* 折扇：以整排为轴，两端抬起并向外撇开 */
+  transform: translateY(calc(var(--fan-lift, 0rem) * -1)) rotate(var(--fan-rot, 0deg));
+  transform-origin: 50% 100%;
   transition: transform .55s cubic-bezier(.2, .7, .3, 1);
 }
 
 .portal-smart__result:hover {
-  transform: translateY(calc(var(--fan-offset, 0rem) - .7rem));
+  transform: translateY(calc(var(--fan-lift, 0rem) * -1 - .7rem)) rotate(0deg) scale(1.03);
   z-index: 3;
 }
 
 /* 照片格：穹顶形遮罩。
    收起状态保留 62% 的高度，展开后到 120% —— 悬停时穹顶从缝隙里"长"出来。 */
 .portal-smart__result-media {
-  position: relative;
+  position: absolute;
+  inset: 0;
   overflow: hidden;
-  aspect-ratio: 4 / 5;
   background: var(--forest);
   clip-path: ellipse(100% 62% at 50% 0);
   transition: clip-path .75s cubic-bezier(.65, .05, 0, 1);
@@ -524,12 +529,19 @@
 
 .portal-smart__result-overlay .portal-smart__result-note { margin-top: 0; color: var(--smoke); }
 
-/* 名次角标：柠檬色方块，贴在照片左下角。 */
+/* 名次角标：柠檬色方块，贴在照片左下角。
+   放在 clip-path 容器之外 —— media 拆成 .media（负责裁切）与 .media-frame（负责定位），
+   角标挂在 frame 上，因此不会被穹顶裁掉。 */
+.portal-smart__result-media-frame {
+  position: relative;
+  aspect-ratio: 4 / 5;
+}
+
 .portal-smart__result-rank {
   position: absolute;
   inset-block-end: 0;
   inset-inline-start: 0;
-  z-index: 2;
+  z-index: 3;
   min-width: 3.2rem;
   padding: .45rem .8rem;
   border-start-end-radius: var(--smart-radius-sm);
@@ -964,9 +976,9 @@
 
 @media (max-width: 44rem) {
   .portal-smart__results { grid-template-columns: minmax(0, 1fr); }
-  /* 单列时不再错落，否则会出现空白 */
-  .portal-smart__result { --fan-offset: 0rem; }
-  .portal-smart__result-media { aspect-ratio: 3 / 2; }
+  /* 单列时不再折扇，否则会出现大片空白 */
+  .portal-smart__result { --fan-lift: 0rem; --fan-rot: 0deg; }
+  .portal-smart__result-media-frame { aspect-ratio: 3 / 2; }
   .portal-smart__horse { transform: none; }
   .portal-smart__horse:hover { transform: translateY(-8px); }
 }
