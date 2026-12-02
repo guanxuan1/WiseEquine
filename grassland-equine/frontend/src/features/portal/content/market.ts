@@ -1,0 +1,741 @@
+import { createBreedingSnapshot } from '../../breeding/catalog'
+
+// 固定演示报价。序列只用于阅读涨跌和缺测，不是挂牌、成交或评估价值。
+export const MARKET_AS_OF = '2026-12-01'
+export const MARKET_SPANS = [7, 30, 90, 365] as const
+export type MarketSpan = (typeof MARKET_SPANS)[number]
+export type MarketSort = 'price' | 'change'
+export type MarketSex = 'stallion' | 'mare' | 'gelding'
+export type QuoteTone = 'up' | 'down' | 'flat' | 'none'
+
+export const marketSexLabel: Record<MarketSex, string> = {
+  stallion: '公马',
+  mare: '母马',
+  gelding: '骟马',
+}
+
+export interface QuotePoint {
+  date: string
+  price: number | null
+}
+
+export interface QuoteSummary {
+  first: number | null
+  last: number | null
+  high: number | null
+  low: number | null
+  priced: number
+  missing: number
+  start: string | null
+  end: string | null
+}
+
+export interface QuoteChange {
+  tone: QuoteTone
+  percent: string
+  text: string
+}
+
+export interface MarketHorse {
+  id: string
+  name: string
+  sex: MarketSex
+  coat: string
+  birth: string | null
+  base: string
+  photo: string
+  sceneAlt: string
+  role: string
+  tags: string[]
+  summary: string
+  sire: string
+  sireId: string | null
+  dam: string
+  damId: string | null
+  height: string | null
+  status: 'quoting' | 'paused'
+  leaveLabel: '已转出' | '已归档' | null
+  pauseNote: string | null
+  quotes: QuotePoint[]
+}
+
+interface QuoteSeed {
+  end: string
+  anchor: number
+  drift: number
+  wave: number
+  phase: number
+  gaps?: number[]
+}
+
+export function shiftDate(iso: string, days: number) {
+  const [year, month, day] = iso.split('-').map(Number)
+  const date = new Date(Date.UTC(year, (month ?? 1) - 1, day ?? 1))
+  date.setUTCDate(date.getUTCDate() + days)
+  return date.toISOString().slice(0, 10)
+}
+
+export function buildQuoteSeries(seed: QuoteSeed): QuotePoint[] {
+  const gaps = new Set((seed.gaps ?? []).map(offset => shiftDate(seed.end, -offset)))
+  const start = shiftDate(seed.end, -364)
+  const points: QuotePoint[] = []
+  for (let index = 0; index < 365; index += 1) {
+    const date = shiftDate(start, index)
+    if (gaps.has(date)) {
+      points.push({ date, price: null })
+      continue
+    }
+    const progress = index / 364
+    const trend = 1 - seed.drift + seed.drift * progress
+    const wave = 1 + seed.wave * Math.sin(seed.phase + index / 9.5)
+    const ripple = 1 + seed.wave * 0.28 * Math.sin(seed.phase * 1.6 + index / 3.1)
+    const price = Math.max(1000, Math.round(seed.anchor * trend * wave * ripple / 100) * 100)
+    points.push({ date, price })
+  }
+  return points
+}
+
+export function parseSpan(value: string | null): MarketSpan {
+  const span = Number(value)
+  return MARKET_SPANS.includes(span as MarketSpan) ? span as MarketSpan : 30
+}
+
+export function sliceWindow(quotes: QuotePoint[], span: MarketSpan) {
+  return quotes.slice(-span)
+}
+
+export function summarize(points: QuotePoint[]): QuoteSummary {
+  const priced = points.flatMap(point => point.price == null ? [] : [point.price])
+  const dated = points.filter(point => point.price != null)
+  return {
+    first: priced[0] ?? null,
+    last: priced[priced.length - 1] ?? null,
+    high: priced.length ? Math.max(...priced) : null,
+    low: priced.length ? Math.min(...priced) : null,
+    priced: priced.length,
+    missing: points.length - priced.length,
+    start: points[0]?.date ?? dated[0]?.date ?? null,
+    end: points[points.length - 1]?.date ?? null,
+  }
+}
+
+export function describeChange(summary: QuoteSummary): QuoteChange {
+  if (summary.first == null || summary.last == null || summary.first === 0) {
+    return { tone: 'none', percent: '—', text: '涨跌未知' }
+  }
+  const diff = summary.last - summary.first
+  if (diff === 0) return { tone: 'flat', percent: '持平', text: '持平' }
+  const ratio = diff / summary.first
+  const percent = `${ratio > 0 ? '+' : ''}${(ratio * 100).toFixed(1)}%`
+  return {
+    tone: diff > 0 ? 'up' : 'down',
+    percent,
+    text: `${formatSignedYuan(diff)} 元，${percent}`,
+  }
+}
+
+export function dayDelta(quotes: QuotePoint[], index: number) {
+  const price = quotes[index]?.price
+  if (price == null) return '缺测'
+  if (index <= 0) return '—'
+  const previous = quotes[index - 1]?.price
+  if (previous == null) return '上日缺测'
+  if (price === previous) return '持平'
+  return `${formatSignedYuan(price - previous)} 元`
+}
+
+export function chartDomain(points: QuotePoint[]): [number, number] | null {
+  const summary = summarize(points)
+  if (summary.low == null || summary.high == null) return null
+  const pad = Math.max(500, Math.round((summary.high - summary.low) * 0.14))
+  return [summary.low - pad, summary.high + pad]
+}
+
+export function chartTicks(points: QuotePoint[], span: MarketSpan) {
+  if (span <= 7) return points.map(point => point.date)
+  if (span <= 30) return points.filter((_, index) => index % 5 === 0).map(point => point.date)
+  if (span === 90) return points.filter(point => point.date.endsWith('-01') || point.date.endsWith('-15')).map(point => point.date)
+  return points.filter(point => point.date.endsWith('-01')).map(point => point.date)
+}
+
+export interface SparkPoint {
+  x: number
+  y: number
+}
+
+export function sparkline(points: QuotePoint[], width: number, height: number): SparkPoint[][] {
+  const prices = points.flatMap(point => point.price == null ? [] : [point.price])
+  if (!prices.length) return []
+  const min = Math.min(...prices)
+  const max = Math.max(...prices)
+  const span = max - min || 1
+  const last = Math.max(points.length - 1, 1)
+  const runs: SparkPoint[][] = []
+  let run: SparkPoint[] = []
+  points.forEach((point, index) => {
+    if (point.price == null) {
+      if (run.length) runs.push(run)
+      run = []
+      return
+    }
+    run.push({
+      x: (index / last) * width,
+      y: height - 5 - ((point.price - min) / span) * (height - 10),
+    })
+  })
+  if (run.length) runs.push(run)
+  return runs
+}
+
+export function formatYuan(value: number) {
+  return new Intl.NumberFormat('zh-CN', {
+    style: 'currency',
+    currency: 'CNY',
+    maximumFractionDigits: 0,
+  }).format(value)
+}
+
+export function formatSignedYuan(value: number) {
+  return new Intl.NumberFormat('zh-CN', {
+    signDisplay: 'exceptZero',
+    maximumFractionDigits: 0,
+  }).format(value)
+}
+
+export function formatAxisYuan(value: number) {
+  const absolute = Math.abs(value)
+  if (absolute >= 10000) {
+    const wan = value / 10000
+    const digits = Math.abs(wan) >= 10 ? 0 : 1
+    return `${wan.toFixed(digits)}万`
+  }
+  return new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 0 }).format(value)
+}
+
+export function formatBirth(iso: string | null) {
+  if (!iso) return '待补充'
+  const [year, month, day] = iso.split('-')
+  return `${year} 年 ${Number(month)} 月 ${Number(day)} 日`
+}
+
+export function shortDate(iso: string) {
+  const [, month, day] = iso.split('-')
+  return `${Number(month)}/${Number(day)}`
+}
+
+interface QuotePreset {
+  anchor: number
+  drift: number
+  wave: number
+  phase: number
+  gaps?: number[]
+  role: string
+  summary: string
+}
+
+const quotePresets: Record<string, QuotePreset> = {
+  'SHM-0002': { role: '种用', anchor: 186000, drift: 0.08, wave: 0.028, phase: 0.4, summary: '档案里的种用公马。报价停在高位，用来看一条缓升的曲线。' },
+  'SHM-0004': { role: '种用', anchor: 164000, drift: 0.02, wave: 0.02, phase: 1.4, summary: '年长种用公马。报价长期停在高位，起伏比赛马小。' },
+  'SHM-0006': { role: '赛用', anchor: 142000, drift: -0.05, wave: 0.07, phase: 2.2, summary: '赛用公马。报价起伏更大，用来和种用马的平稳曲线对照。' },
+  'SHM-0001': { role: '繁殖', anchor: 128000, drift: 0.06, wave: 0.032, phase: 0.9, summary: '繁殖母马。报价随近月缓缓上行，中间没有缺测。' },
+  'SHM-0014': { role: '赛用', anchor: 104000, drift: 0.11, wave: 0.045, phase: 4.1, summary: '赛用公马。报价处在中位，近月有一次明显抬升。' },
+  'SHM-0015': { role: '繁殖', anchor: 91000, drift: 0.03, wave: 0.034, phase: 3.3, summary: '繁殖母马。报价在中位来回，没有单日跳空。' },
+  'SHM-0003': { role: '繁殖', anchor: 86000, drift: -0.01, wave: 0.018, phase: 5.1, summary: '繁殖母马。报价变化不大，用来看一条几乎走平的线。' },
+  'SHM-0022': { role: '骑乘', anchor: 74000, drift: -0.1, wave: 0.03, phase: 1.8, summary: '骑乘公马。报价从序列开头的位置慢慢回落。' },
+  'SHM-0023': { role: '育成', anchor: 68000, drift: 0.22, wave: 0.04, phase: 2.7, summary: '育成母马。报价从较低的位置抬上来，涨幅在这组样例里偏大。' },
+  'SHM-0021': { role: '育成', anchor: 52000, drift: 0.14, wave: 0.036, phase: 4.6, gaps: [20, 19, 18], summary: '育成母马。2026 年 11 月有三日没有报价，缺测日留空，不记成 0 元。' },
+  'SHM-0020': { role: '幼驹', anchor: 36000, drift: 0.16, wave: 0.05, phase: 0.6, summary: '2024 年出生的幼驹。报价低于同场的成年马。' },
+  'SHM-0016': { role: '骑乘', anchor: 69000, drift: 0.01, wave: 0.03, phase: 1.1, summary: '骟马。档案在 2025 年 3 月 1 日记为已转出，此后不再报价。' },
+}
+
+const heights: Record<string, string> = {
+  'SHM-0001': '156 厘米（2026-09-15 测定）',
+  'SHM-0002': '160 厘米（2026-09-02 测定）',
+  'SHM-0021': '146 厘米（2026-09-20 测定）',
+}
+
+function seedNumber(id: string) {
+  return [...id].reduce((sum, char) => (sum * 33 + char.charCodeAt(0)) % 9973, 7)
+}
+
+function roleFor(year: number | null, sex: MarketSex, fallback: number) {
+  if (year == null) return '待定'
+  if (year >= 2024) return '幼驹'
+  if (year >= 2022) return '育成'
+  if (sex === 'gelding') return '骑乘'
+  if (sex === 'mare') return '繁殖'
+  return fallback % 2 === 0 ? '种用' : '赛用'
+}
+
+function horsesFromBreeding(): MarketHorse[] {
+  const snapshot = createBreedingSnapshot()
+  const names = new Map(snapshot.horses.map(horse => [horse.horse_id, horse.name]))
+  const bases = new Map(snapshot.bases.map(base => [base.base_id, base.name]))
+  return snapshot.horses.map(horse => {
+    const preset = quotePresets[horse.horse_id]
+    const seed = seedNumber(horse.horse_id)
+    const year = horse.birth_date ? Number(horse.birth_date.slice(0, 4)) : null
+    const role = preset?.role ?? roleFor(year, horse.sex, seed)
+    const departed = horse.status === 'transferred' || horse.status === 'archived'
+    const leaveLabel = horse.status === 'transferred' ? '已转出' : horse.status === 'archived' ? '已归档' : null
+    const end = departed ? horse.updated_at : MARKET_AS_OF
+    const anchor = preset?.anchor ?? Math.max(28000, 32000 + (year == null ? 8 : 2026 - year) * 6500 + (seed % 17) * 400)
+    const quotes = buildQuoteSeries({
+      end,
+      anchor,
+      drift: preset?.drift ?? ((seed % 21) - 10) / 100,
+      wave: preset?.wave ?? 0.02 + (seed % 5) * 0.008,
+      phase: preset?.phase ?? (seed % 60) / 10,
+      gaps: preset?.gaps,
+    })
+    const pauseNote = leaveLabel
+      ? `${end} 记为${leaveLabel}，之后不再生成报价。下面的曲线是${leaveLabel === '已归档' ? '归档' : '转出'}前的序列，不是当前价格。`
+      : null
+    return {
+      id: horse.horse_id,
+      name: horse.name,
+      sex: horse.sex,
+      coat: horse.coat_color ?? '待补充',
+      birth: horse.birth_date,
+      base: bases.get(horse.base_id) ?? '待补充',
+      photo: horse.photo,
+      sceneAlt: `示意图，不是${horse.name}的实拍`,
+      role,
+      tags: [leaveLabel ?? role, marketSexLabel[horse.sex]],
+      summary: preset?.summary ?? `档案中的${role}${marketSexLabel[horse.sex]}。报价是固定序列，用来和同场的其他马比较。`,
+      sire: horse.sire_horse_id ? names.get(horse.sire_horse_id) ?? '待补充' : '待补充',
+      sireId: horse.sire_horse_id,
+      dam: horse.dam_horse_id ? names.get(horse.dam_horse_id) ?? '待补充' : '待补充',
+      damId: horse.dam_horse_id,
+      height: heights[horse.horse_id] ?? null,
+      status: departed ? 'paused' : 'quoting',
+      leaveLabel,
+      pauseNote,
+      quotes,
+    }
+  })
+}
+
+export const marketHorses: MarketHorse[] = horsesFromBreeding()
+
+export function findMarketHorse(id: string) {
+  return marketHorses.find(horse => horse.id === id)
+}
+
+export function currentPrice(horse: MarketHorse) {
+  if (horse.status !== 'quoting') return null
+  return summarize(horse.quotes).last
+}
+
+export function recentMonth(horse: MarketHorse) {
+  if (horse.status !== 'quoting') return []
+  return horse.quotes.slice(-30)
+}
+
+export function recentQuarter(horse: MarketHorse) {
+  if (horse.status !== 'quoting') return []
+  return horse.quotes.slice(-90)
+}
+
+export const MARKET_SITES = ['速度', '耐力', '名次', '稳定', '体况', '血统'] as const
+
+export interface MarketSite {
+  name: (typeof MARKET_SITES)[number]
+  score: number
+}
+
+export interface MarketReading {
+  sites: MarketSite[]
+  advantages: string[]
+  races: MarketRace[]
+  reviews: MarketReview[]
+}
+
+export interface MarketReview {
+  name: string
+  title: string
+  score: number
+  comment: string
+}
+
+export interface MarketRace {
+  date: string
+  meet: string
+  distance: string
+  place: string
+}
+
+function metersOf(distance: string) {
+  const value = Number.parseInt(distance, 10)
+  return Number.isFinite(value) ? value : 0
+}
+
+function resultScore(place: string) {
+  const rank = /第\s*(\d+)/.exec(place)
+  if (rank) return Math.max(62, 94 - (Number(rank[1]) - 1) * 6)
+  return place === '完赛' ? 78 : 60
+}
+
+function clampSite(score: number) {
+  return Math.max(46, Math.min(96, Math.round(score)))
+}
+
+function averageResult(races: MarketRace[], fallback: number) {
+  if (!races.length) return fallback
+  return races.reduce((sum, race) => sum + resultScore(race.place), 0) / races.length
+}
+
+function traitSites(horse: MarketHorse, races: MarketRace[]): MarketSite[] {
+  const nudge = (name: string) => (seedNumber(`${horse.id}:site:${name}`) % 7) - 3
+  const raced = races.length > 0
+  const short = races.filter(race => {
+    const meters = metersOf(race.distance)
+    return meters > 0 && meters <= 3000
+  })
+  const long = races.filter(race => metersOf(race.distance) >= 3800)
+  const speed = averageResult(short, raced ? 68 : 50) + (horse.role === '赛用' ? 4 : horse.role === '骑乘' ? 2 : 0) + nudge('速度')
+  const stamina = averageResult(long, raced ? 66 : 48) + (horse.role === '赛用' ? 2 : 0) + nudge('耐力')
+  const placing = averageResult(races, 48) + (horse.role === '赛用' ? 3 : 0) + nudge('名次')
+  const results = races.map(race => resultScore(race.place))
+  const mean = results.length ? results.reduce((sum, score) => sum + score, 0) / results.length : 0
+  const spread = results.length > 1
+    ? Math.sqrt(results.reduce((sum, score) => sum + (score - mean) ** 2, 0) / results.length)
+    : 0
+  let steady = (raced ? 70 : 50) + Math.min(races.length, 4) * 3 - Math.min(12, spread / 3) + nudge('稳定')
+  if (horse.status !== 'quoting') steady -= 8
+  let build = 60 + nudge('体况')
+  if (horse.height) build += 14
+  if (horse.role === '种用' || horse.role === '繁殖') build += 6
+  if (horse.role === '幼驹') build -= 10
+  if (horse.role === '育成') build += 3
+  let blood = 52 + nudge('血统')
+  if (horse.sire !== '待补充') blood += 14
+  if (horse.dam !== '待补充') blood += 14
+  if (horse.role === '种用') blood += 4
+  return [
+    { name: '速度', score: clampSite(speed) },
+    { name: '耐力', score: clampSite(stamina) },
+    { name: '名次', score: clampSite(placing) },
+    { name: '稳定', score: clampSite(steady) },
+    { name: '体况', score: clampSite(build) },
+    { name: '血统', score: clampSite(blood) },
+  ]
+}
+
+const advantagePool = [
+  '短途加速快，起跑后能很快进入节奏。',
+  '品种特征清楚，整体匀称。',
+  '步幅开阔，行进时节奏稳。',
+  '耐力好，距离拉长也不容易掉速。',
+  '后肢蹬地有力，推进感明显。',
+  '性格平稳，靠近时不惊不炸。',
+  '骨量充实，四肢干净利落。',
+  '转向灵活，收放比较听话。',
+  '恢复快，活动之后精神回得利落。',
+  '食欲稳定，日常状态好维持。',
+]
+
+function advantageLines(horse: MarketHorse) {
+  const preferred = horse.role === '赛用' ? [0, 3, 4, 7]
+    : horse.role === '种用' ? [1, 6, 4, 5]
+    : horse.role === '繁殖' ? [5, 9, 1, 2]
+    : horse.role === '骑乘' ? [2, 5, 7, 8]
+    : horse.role === '育成' ? [8, 6, 2, 0]
+    : [5, 9, 2, 8]
+  const seed = seedNumber(`${horse.id}:advantage`)
+  const picked = new Set<number>()
+  return Array.from({ length: 4 }, (_, index) => {
+    let slot = preferred[(seed + index) % preferred.length] ?? 0
+    if (picked.has(slot)) slot = (seed + index) % advantagePool.length
+    while (picked.has(slot)) slot = (slot + 1) % advantagePool.length
+    picked.add(slot)
+    return advantagePool[slot] ?? advantagePool[0]
+  })
+}
+
+export function marketReading(horse: MarketHorse): MarketReading {
+  const advantages = advantageLines(horse)
+  const races = demoRaces(horse)
+  return { sites: traitSites(horse, races), advantages, races, reviews: demoReviews(horse, races) }
+}
+
+export function roleSiteAverage(role: string): MarketSite[] {
+  const peers = marketHorses.filter(horse => horse.role === role).map(horse => traitSites(horse, demoRaces(horse)))
+  if (!peers.length) return MARKET_SITES.map(name => ({ name, score: 0 }))
+  return MARKET_SITES.map((name, index) => ({
+    name,
+    score: Math.round(peers.reduce((sum, sites) => sum + (sites[index]?.score ?? 0), 0) / peers.length),
+  }))
+}
+
+const reviewPanels = [
+  [
+    { name: '赵磊', title: '专业赛事评审' },
+    { name: '孙悦', title: '速度赛观察' },
+    { name: '周凯', title: '赛马评论' },
+    { name: '吴敏', title: '出场记录审阅' },
+    { name: '郑浩', title: '赛事轨迹分析' },
+    { name: '冯雪', title: '赛程评述' },
+  ],
+  [
+    { name: '李娜', title: '体尺血统顾问' },
+    { name: '陈静', title: '体貌观察' },
+    { name: '韩冰', title: '血统档案审阅' },
+    { name: '杨洋', title: '体高对照' },
+    { name: '许晴', title: '亲本记录观察' },
+    { name: '邓超', title: '外貌与体尺' },
+  ],
+  [
+    { name: '王强', title: '马匹用途观察' },
+    { name: '刘洋', title: '用途与报价观察' },
+    { name: '黄莉', title: '马匹去向评述' },
+    { name: '马俊', title: '使用方向顾问' },
+    { name: '林峰', title: '马匹状态观察' },
+    { name: '何静', title: '用途匹配评述' },
+  ],
+] as const
+
+function demoReviews(horse: MarketHorse, races: MarketRace[]): MarketReview[] {
+  return reviewPanels.map((panel, index) => {
+    const expert = panel[seedNumber(`${horse.id}:expert:${index}`) % panel.length] ?? panel[0]
+    const score = reviewScore(horse, index)
+    const kind = index === 0 ? 'race' : index === 1 ? 'build' : 'use'
+    return { name: expert.name, title: expert.title, score, comment: reviewComment(horse, kind, races, score) }
+  })
+}
+
+function reviewScore(horse: MarketHorse, index: number) {
+  const seed = seedNumber(`${horse.id}:review:${index}`)
+  let halves = 6 + (seed % 5)
+  if (index === 0 && !horse.height) halves -= 1
+  if (horse.status !== 'quoting') halves -= 1
+  return Math.max(2, Math.min(10, halves)) / 2
+}
+
+function closing(score: number) {
+  if (score >= 4.5) return '看下来，我比较肯定这匹马。'
+  if (score >= 4) return '我总体是看好的，不过还想再留一点余地。'
+  if (score >= 3.5) return '我现在的印象只能算中等，还想再看它一次。'
+  return '我暂时给得比较谨慎，因为能对照的东西还不够。'
+}
+
+function finishLine(place: string) {
+  return place === '完赛' ? '顺利跑完了' : `拿到了${place}`
+}
+
+function reviewComment(horse: MarketHorse, kind: 'race' | 'build' | 'use', races: MarketRace[], score: number) {
+  const close = closing(score)
+  if (kind === 'race') {
+    if (!races.length) {
+      return `我把${horse.name}的资料翻过一遍。它目前没有出场，比赛上的话我先不说。${close}`
+    }
+    const latest = races[0]
+    const earlier = races.slice(1)
+    const before = earlier.length === 0
+      ? ''
+      : earlier.every(race => race.place === '完赛')
+        ? `再往前还有${earlier.map(race => race.meet).join('、')}，那几场也都跑完了。`
+        : `再往前还有${earlier.map(race => race.meet).join('、')}，名次有高有低。`
+    return `说${horse.name}的比赛，我按它上过的${races.length}场来说。最近一场是${latest?.date}的${latest?.meet}，${latest?.distance}，它${finishLine(latest?.place ?? '')}。${before}${close}`
+  }
+  if (kind === 'build') {
+    const parents = horse.sire !== '待补充' && horse.dam !== '待补充'
+      ? `父马是${horse.sire}，母马是${horse.dam}，两边都对得上，这条血统我愿意采信。`
+      : '父马或母马还有一边没补上，血统我先不往下说。'
+    const height = horse.height
+      ? `体高量过了，是${horse.height}，跟旁边的马一比，个头是清楚的。`
+      : '体高还没量，这一项我先放下。'
+    const latest = races[0]
+    const race = latest
+      ? `${latest.date}那场它${finishLine(latest.place)}，我也会拿这个看它的状态。`
+      : '它还没上过场，我就只说眼前这副体况。'
+    return `看${horse.name}的体况，它是一匹${marketSexLabel[horse.sex]}。${parents}${height}${race}${close}`
+  }
+  const quoting = horse.status === 'quoting'
+  const quote = quoting
+    ? '它眼下还在报价，我按现在能看到的状态来打分。'
+    : '这匹马的报价已经暂停，我只评价它离开前的样子。'
+  const work = races[0]
+    ? `我看${horse.name}做${horse.role}是合适的，马现在在${horse.base}。它上过${races.length}次场，最近是${races[0].date}的${races[0].meet}，${finishLine(races[0].place)}。`
+    : `我看${horse.name}眼下做${horse.role}，它就在${horse.base}。它还没有出场，我就按平时的状态来说。`
+  return `${work}${quote}${close}`
+}
+
+const demoMeets = [
+  { meet: '锡林郭勒速度赛', distance: '3000 米' },
+  { meet: '呼伦贝尔赛马', distance: '3800 米' },
+  { meet: '赤峰草原速度赛', distance: '2000 米' },
+  { meet: '通辽那达慕赛马', distance: '3000 米' },
+  { meet: '鄂尔多斯耐力赛', distance: '5000 米' },
+  { meet: '阿拉善骑乘赛', distance: '1600 米' },
+]
+
+function demoRaces(horse: MarketHorse): MarketRace[] {
+  if (horse.role === '幼驹' || horse.role === '待定') return []
+  const count = horse.role === '赛用' ? 5 : 3
+  const leave = horse.quotes.at(-1)?.date ?? MARKET_AS_OF
+  const used = new Set<string>()
+  return Array.from({ length: count }, (_, index) => {
+    const seed = seedNumber(`${horse.id}:race:${index}`)
+    let slot = (seed + index) % demoMeets.length
+    while (used.has(demoMeets[slot]?.meet ?? '') && used.size < demoMeets.length) slot = (slot + 1) % demoMeets.length
+    const meet = demoMeets[slot] ?? demoMeets[0]
+    used.add(meet.meet)
+    return {
+      date: shiftDate(leave, -(40 + index * 55 + (seed % 18))),
+      meet: meet.meet,
+      distance: meet.distance,
+      place: horse.role === '赛用' ? `第 ${1 + (seed % 6)} 名` : '完赛',
+    }
+  }).sort((left, right) => right.date.localeCompare(left.date))
+}
+
+export interface HerdMark {
+  id: string
+  name: string
+  tone: QuoteTone
+  ratio: number | null
+}
+
+export interface MarketPulse {
+  quoting: number
+  paused: number
+  up: number
+  down: number
+  flat: number
+  ratio: number | null
+  change: QuoteChange
+  index: QuotePoint[]
+  marks: HerdMark[]
+}
+
+function ratioOf(summary: QuoteSummary) {
+  if (summary.first == null || summary.last == null || summary.first === 0) return null
+  return (summary.last - summary.first) / summary.first
+}
+
+export function formatRatio(ratio: number | null): QuoteChange {
+  if (ratio == null) return { tone: 'none', percent: '—', text: '涨跌未知' }
+  if (ratio === 0) return { tone: 'flat', percent: '持平', text: '持平' }
+  const percent = `${ratio > 0 ? '+' : ''}${(ratio * 100).toFixed(1)}%`
+  return { tone: ratio > 0 ? 'up' : 'down', percent, text: percent }
+}
+
+// 较上月是报价马近 30 日涨跌幅的简单平均。指数另取近一季度价格，按各自季初期报价还原。暂停马不计入。
+export function marketPulse(horses: MarketHorse[] = marketHorses): MarketPulse {
+  const quoting = horses.filter(horse => horse.status === 'quoting')
+  const pausedHorses = horses.filter(horse => horse.status !== 'quoting')
+  const marks: HerdMark[] = quoting.map(horse => {
+    const summary = summarize(recentMonth(horse))
+    return {
+      id: horse.id,
+      name: horse.name,
+      tone: describeChange(summary).tone,
+      ratio: ratioOf(summary),
+    }
+  }).sort((left, right) => (right.ratio ?? Number.NEGATIVE_INFINITY) - (left.ratio ?? Number.NEGATIVE_INFINITY))
+  const known = marks.flatMap(mark => mark.ratio == null ? [] : [mark.ratio])
+  const ratio = known.length ? known.reduce((sum, value) => sum + value, 0) / known.length : null
+  const windows = quoting.map(horse => recentQuarter(horse))
+  const bases = windows.map(points => points.find(point => point.price != null)?.price ?? null)
+  const length = windows[0]?.length ?? 0
+  const index: QuotePoint[] = []
+  for (let day = 0; day < length; day += 1) {
+    const relatives: number[] = []
+    windows.forEach((points, horseIndex) => {
+      const price = points[day]?.price
+      const base = bases[horseIndex]
+      if (price != null && base) relatives.push(price / base)
+    })
+    index.push({
+      date: windows[0]?.[day]?.date ?? '',
+      price: relatives.length ? relatives.reduce((sum, value) => sum + value, 0) / relatives.length * 100 : null,
+    })
+  }
+  const pausedMarks: HerdMark[] = pausedHorses.map(horse => ({
+    id: horse.id,
+    name: horse.name,
+    tone: 'none',
+    ratio: null,
+  }))
+  return {
+    quoting: quoting.length,
+    paused: pausedHorses.length,
+    up: marks.filter(mark => mark.tone === 'up').length,
+    down: marks.filter(mark => mark.tone === 'down').length,
+    flat: marks.filter(mark => mark.tone === 'flat').length,
+    ratio,
+    change: formatRatio(ratio),
+    index,
+    marks: [...marks, ...pausedMarks],
+  }
+}
+
+export function rankMarketHorses(sort: MarketSort) {
+  const ratio = (horse: MarketHorse) => {
+    const change = describeChange(summarize(recentMonth(horse)))
+    if (change.tone === 'none') return Number.NEGATIVE_INFINITY
+    const summary = summarize(recentMonth(horse))
+    if (summary.first == null || summary.last == null || summary.first === 0) return Number.NEGATIVE_INFINITY
+    return (summary.last - summary.first) / summary.first
+  }
+  return [...marketHorses].sort((left, right) => {
+    if (left.status !== right.status) return left.status === 'quoting' ? -1 : 1
+    if (sort === 'change') return ratio(right) - ratio(left) || left.name.localeCompare(right.name, 'zh')
+    return (currentPrice(right) ?? -1) - (currentPrice(left) ?? -1)
+  })
+}
+
+export const MARKET_PAGE_SIZE = 10
+
+const roleOrder = ['种用', '赛用', '繁殖', '骑乘', '育成', '幼驹', '待定']
+
+export function marketRoles(horses: MarketHorse[] = marketHorses) {
+  const present = new Set(horses.map(horse => horse.role))
+  const known = roleOrder.filter(role => present.has(role))
+  const extra = [...present].filter(role => !roleOrder.includes(role)).sort((left, right) => left.localeCompare(right, 'zh'))
+  return [...known, ...extra]
+}
+
+export interface MarketQuery {
+  q: string
+  sex: MarketSex | ''
+  role: string
+  sort: MarketSort
+  page: number
+}
+
+export function readMarketQuery(params: URLSearchParams): MarketQuery {
+  const sex = params.get('sex')
+  const role = params.get('role') ?? ''
+  const page = Number(params.get('page'))
+  return {
+    q: params.get('q') ?? '',
+    sex: sex === 'stallion' || sex === 'mare' || sex === 'gelding' ? sex : '',
+    role: marketRoles().includes(role) ? role : '',
+    sort: params.get('sort') === 'change' ? 'change' : 'price',
+    page: Number.isInteger(page) && page > 0 ? page : 1,
+  }
+}
+
+export function matchMarketHorses(query: Pick<MarketQuery, 'q' | 'sex' | 'role' | 'sort'>) {
+  const needle = query.q.trim()
+  return rankMarketHorses(query.sort).filter(horse => {
+    if (query.sex && horse.sex !== query.sex) return false
+    if (query.role && horse.role !== query.role) return false
+    if (needle && !horse.name.includes(needle)) return false
+    return true
+  })
+}
+
+export function pageMarketHorses(matched: MarketHorse[], page: number) {
+  const pages = Math.max(1, Math.ceil(matched.length / MARKET_PAGE_SIZE))
+  const current = Math.min(Math.max(page, 1), pages)
+  const start = (current - 1) * MARKET_PAGE_SIZE
+  return {
+    total: matched.length,
+    page: current,
+    pages,
+    items: matched.slice(start, start + MARKET_PAGE_SIZE),
+  }
+}
