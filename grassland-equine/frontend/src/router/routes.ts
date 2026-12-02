@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router-dom'
+import { createBrowserRouter, redirect } from 'react-router-dom'
 import { PortalShell } from '../components/layout/PortalShell'
 import { NotFound, PageLoading, RouteError } from './RouteFeedback'
 
@@ -11,6 +11,11 @@ export const router = createBrowserRouter([{
       {
         index: true,
         lazy: async () => ({ Component: (await import('../views/home/PortalHomePage')).default }),
+      },
+      {
+        // 智慧赛事已合并成绩数据与赛事专题，统一走 /smart-racing。
+        path: 'stories/racing',
+        loader: () => redirect('/smart-racing'),
       },
       {
         path: 'stories/:slug',

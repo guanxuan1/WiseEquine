@@ -89,6 +89,62 @@
   letter-spacing: -.02em;
 }
 
+/* ------------------------------------------------ 切换板：两种读法 */
+
+.portal-smart__switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--smart-line);
+  border-block: 1px solid var(--smart-line);
+}
+
+.portal-smart__switch-tab {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "num label" "num hint";
+  column-gap: 1.1rem;
+  align-items: center;
+  padding: clamp(1.2rem, 2.4vw, 2rem) clamp(1.3rem, 3vw, 3rem);
+  background: var(--smart-paper);
+  text-align: start;
+  transition: background-color .4s ease, color .4s ease;
+}
+
+.portal-smart__switch-num {
+  grid-area: num;
+  color: var(--smart-muted);
+  font: 700 .82rem/1 var(--display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .08em;
+  transition: color .4s ease;
+}
+
+.portal-smart__switch-label {
+  grid-area: label;
+  font: 700 clamp(1.15rem, 2vw, 1.6rem)/1.2 var(--display);
+  letter-spacing: -.02em;
+}
+
+.portal-smart__switch-hint {
+  grid-area: hint;
+  margin-top: .2rem;
+  color: var(--smart-muted);
+  font-size: .82rem;
+  transition: color .4s ease;
+}
+
+/* 选中的一块翻成柠檬黄，与站点 grid-hover 反色语言一致。 */
+.portal-smart__switch-tab:hover { background: color-mix(in srgb, var(--citron) 30%, var(--smart-paper)); }
+
+.portal-smart__switch-tab[aria-current="true"] {
+  background: var(--citron);
+  color: var(--night);
+}
+
+.portal-smart__switch-tab[aria-current="true"] .portal-smart__switch-num,
+.portal-smart__switch-tab[aria-current="true"] .portal-smart__switch-hint { color: var(--night); }
+
 /* ------------------------------------------------------- 统计卡：圆角 */
 
 .portal-smart__stats {
@@ -567,8 +623,215 @@
 
 @keyframes smart-split-grow { to { transform: scaleX(1); } }
 
-/* -------------------------------------------------- 马匹档案：扇形拼贴 */
+/* ---------------------------------------------------------- 赛事专题 */
 
+.portal-smart__story {
+  max-width: 83rem;
+  margin-inline: auto;
+  padding: clamp(2.8rem, 6vw, 6rem) var(--margin);
+}
+
+.portal-smart__story-head {
+  max-width: 46rem;
+  margin-bottom: clamp(2.4rem, 5vw, 4.5rem);
+}
+
+.portal-smart__story-english {
+  color: var(--smart-muted);
+  font: 400 clamp(1.5rem, 3vw, 2.6rem)/1.1 var(--body);
+  letter-spacing: .02em;
+}
+
+.portal-smart__story-head h2 {
+  margin-top: .3rem;
+  font: 700 clamp(2.6rem, 6vw, 5rem)/1.08 var(--display);
+  letter-spacing: -.035em;
+}
+
+.portal-smart__story-subtitle {
+  margin-top: .8rem;
+  color: var(--smart-muted);
+  font-size: clamp(1rem, 1.3vw, 1.15rem);
+}
+
+.portal-smart__story-intro {
+  margin-top: 1.6rem;
+  font: 700 clamp(1.1rem, 1.6vw, 1.5rem)/1.85 var(--display);
+  text-wrap: pretty;
+}
+
+.portal-smart__story-body {
+  display: grid;
+  grid-template-columns: minmax(11rem, .5fr) minmax(0, 1fr);
+  gap: clamp(2.5rem, 7vw, 7rem);
+  align-items: start;
+}
+
+/* 篇内目录 */
+.portal-smart__story-toc {
+  position: sticky;
+  top: 2rem;
+  min-width: 0;
+}
+
+.portal-smart__story-toc-title {
+  padding-top: 1rem;
+  border-top: 1px solid var(--smart-muted);
+  font: 700 1.02rem/1.5 var(--display);
+}
+
+.portal-smart__story-toc ol {
+  max-height: calc(100svh - 9rem);
+  overflow-y: auto;
+  margin: .65rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.portal-smart__story-toc li { border-bottom: 1px solid var(--smart-line); }
+
+.portal-smart__story-toc a {
+  display: flex;
+  gap: .6rem;
+  align-items: baseline;
+  min-height: 44px;
+  padding-block: .65rem;
+  color: var(--smart-muted);
+  font: 400 .9rem/1.6 var(--body);
+  transition: color .3s ease;
+}
+
+.portal-smart__story-toc a span {
+  font-family: var(--condensed);
+  font-variant-numeric: tabular-nums;
+}
+
+.portal-smart__story-toc a:hover { color: var(--smart-text); }
+
+/* 正文 */
+.portal-smart__story-text { min-width: 0; }
+
+.portal-smart__chapter {
+  margin-top: clamp(2rem, 4.6vw, 4.5rem);
+  padding-top: 1.55rem;
+  border-top: 1px solid var(--smart-line);
+  scroll-margin-top: 2.5rem;
+}
+
+.portal-smart__chapter:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.portal-smart__chapter-kicker {
+  margin: 0 0 .6rem;
+  color: var(--smart-muted);
+  font: 700 .78rem/1.4 var(--display);
+  letter-spacing: .16em;
+}
+
+.portal-smart__chapter h3 {
+  margin: 0 0 1rem;
+  font: 700 clamp(1.5rem, 2.7vw, 2.5rem)/1.35 var(--display);
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+
+.portal-smart__chapter > p {
+  margin: .8rem 0 0;
+  font: 400 clamp(1rem, 1.12vw, 1.15rem)/1.98 var(--body);
+}
+
+/* 交叉引用成绩单的小卡 */
+.portal-smart__chapter-links { margin-top: 1.6rem; }
+
+.portal-smart__chapter-link {
+  display: grid;
+  gap: .3rem;
+  padding: clamp(1rem, 1.8vw, 1.4rem) clamp(1.1rem, 2vw, 1.6rem);
+  border-radius: var(--smart-radius);
+  background: color-mix(in srgb, var(--forest) 6%, var(--smart-paper));
+  box-shadow: inset 0 0 0 1px var(--smart-line);
+  transition: transform .4s cubic-bezier(.2, .7, .3, 1), background-color .4s ease, color .4s ease;
+}
+
+.portal-smart__chapter-link:hover {
+  transform: translateY(-4px);
+  background: var(--citron);
+  color: var(--night);
+}
+
+.portal-smart__chapter-link span {
+  color: var(--smart-muted);
+  font-size: .76rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  transition: color .4s ease;
+}
+
+.portal-smart__chapter-link:hover span { color: var(--night); }
+
+.portal-smart__chapter-link strong {
+  font: 700 clamp(1.05rem, 1.5vw, 1.25rem)/1.4 var(--display);
+}
+
+.portal-smart__chapter-link em {
+  color: var(--smart-muted);
+  font-size: .84rem;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  transition: color .4s ease;
+}
+
+.portal-smart__chapter-link:hover em { color: var(--night); }
+
+/* 章节配图 */
+.portal-smart__chapter-plate { margin: clamp(1.6rem, 3vw, 3rem) 0 0; }
+
+.portal-smart__chapter-plate img {
+  width: 100%;
+  border-radius: var(--smart-radius);
+  display: block;
+  object-fit: cover;
+}
+
+.portal-smart__chapter-plate figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 1rem;
+  padding-top: .6rem;
+  color: var(--smart-muted);
+  font: 400 .79rem/1.55 var(--body);
+}
+
+/* 资料出处 */
+.portal-smart__chapter-sources {
+  display: flex;
+  align-items: baseline;
+  gap: .8rem;
+  margin-top: 1.15rem;
+  color: var(--smart-muted);
+  font: 400 .84rem/1.65 var(--body);
+}
+
+.portal-smart__chapter-sources > span { flex: 0 0 auto; font-weight: 700; }
+
+.portal-smart__chapter-sources ul { margin: 0; padding: 0; list-style: none; }
+
+.portal-smart__chapter-sources li + li { margin-top: .4rem; }
+
+.portal-smart__chapter-sources a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .22em;
+  overflow-wrap: anywhere;
+}
+
+.portal-smart__chapter-sources a:hover { color: var(--smart-text); }
+
+/* -------------------------------------------------- 马匹档案：扇形拼贴 */
 .portal-smart__horse-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
@@ -731,6 +994,13 @@
   .portal-smart__event-source { text-align: left; }
   .portal-smart__heat-meta { grid-template-columns: minmax(0, 1fr); }
   .portal-smart__cursor-card { display: none; }
+}
+
+@media (max-width: 48rem) {
+  .portal-smart__switch { grid-template-columns: minmax(0, 1fr); }
+  .portal-smart__story-body { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
+  .portal-smart__story-toc { position: static; }
+  .portal-smart__story-toc ol { max-height: none; }
 }
 
 @media (max-width: 44rem) {

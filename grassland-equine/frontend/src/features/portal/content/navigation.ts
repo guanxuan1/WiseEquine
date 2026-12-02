@@ -9,8 +9,7 @@ export const guideModules = [
   { label: '太阳花马', href: '/stories/sunflower' },
   { label: '草原牧场与流通', href: '/stories/pasture' },
   { label: '数字育种', href: '/breeding' },
-  { label: '智慧赛事', href: '/stories/racing' },
-  { label: '赛事成绩', href: '/smart-racing' },
+  { label: '智慧赛事', href: '/smart-racing' },
   { label: '产业市场', href: '/stories/pasture#market' },
 ] as const
 

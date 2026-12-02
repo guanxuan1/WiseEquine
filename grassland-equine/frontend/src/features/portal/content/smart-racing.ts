@@ -1,4 +1,6 @@
 import { media } from './home'
+import { stories } from './stories'
+import { illustrations } from './story-illustrations'
 
 export interface SmartSplit {
   /** 赛段名称，如“直道冲刺” */
@@ -314,3 +316,62 @@ export const smartSeasons: SmartSeason[] = [
 export const smartTopSpeed = Math.max(
   ...smartEvents.flatMap(event => event.heats.flatMap(heat => heat.results.flatMap(result => result.splits.map(s => s.speed)))),
 )
+
+/**
+ * 专题正文。叙事直接取自「奔向终点」专题，避免同一段文字写两遍；
+ * 其中「冠军冲线」「第七场」两节额外挂上成绩单入口，与成绩数据互为交叉引用。
+ */
+export interface SmartChapter {
+  id: string
+  title: string
+  /** 章节小标签，如“那达慕” */
+  kicker?: string
+  body: string[]
+  /** 该章节引用的赛事编号 */
+  eventIds?: string[]
+  /** 资料出处 */
+  sources: { label: string; url: string }[]
+  /** 章节配图 */
+  plate?: { src: string; alt: string; caption: string; credit?: string }
+}
+
+/** 章节小标签。专题原文没有这一层，这里按章节内容补一个阅读路标。 */
+const chapterKickers: Record<string, string> = {
+  naadam: '那达慕',
+  disciplines: '项目与距离',
+  'pacing-plate': '步态图版',
+  praise: '赞马词',
+  hohhot: '冠军冲线',
+  'second-finish': '两条终点线',
+  'stride-replay': '步态与分段',
+}
+
+/** 这些章节与成绩单讲的是同一场比赛，直接挂上入口。 */
+const chapterEventIds: Record<string, string[]> = {
+  hohhot: ['E001'],
+  'second-finish': ['E001'],
+}
+
+const racingStory = stories.find(story => story.id === 'racing')!
+
+export const smartChapters: SmartChapter[] = racingStory.sections.map(section => ({
+  id: section.id,
+  title: section.title,
+  kicker: chapterKickers[section.id],
+  body: section.body,
+  eventIds: chapterEventIds[section.id],
+  sources: section.sourceIds
+    .map(id => racingStory.sources.find(source => source.id === id))
+    .filter(source => source !== undefined)
+    .map(source => ({ label: source.label, url: source.url })),
+  plate: illustrations.racing.plates[section.id as keyof typeof illustrations.racing.plates],
+}))
+
+export const smartStoryMeta = {
+  title: racingStory.title,
+  subtitle: racingStory.subtitle,
+  english: racingStory.english,
+  intro: racingStory.intro,
+  excerpt: racingStory.excerpt,
+}
+
