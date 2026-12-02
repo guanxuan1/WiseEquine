@@ -10,6 +10,30 @@
   --smart-radius: clamp(1.4rem, 2.6vw, 2.4rem);
   --smart-radius-lg: clamp(2rem, 3.8vw, 3.316rem);
   --smart-radius-sm: clamp(.5rem, .8vw, .74rem);
+
+  /* ---- 参照站（landonorris.com）的实际用色与节奏 ---- */
+  --ref-paper:      #fcfcfa;
+  --ref-paper-warm: #f5f5f0;
+  --ref-paper-deep: #e9eae4;
+  --ref-paper-mist: #e7e7dd;
+  --ref-ink:        #282c20;
+  --ref-ink-deep:   #111112;
+  --ref-ink-soft:   #535450;
+  --ref-ink-faint:  #92948d;
+  --ref-acid:       #d2ff00;
+  --ref-rule:       #b4b8a5;
+  --ref-moss:       #b2c73a;
+
+  /* 参照站的缓动与时长：慢起步、快收尾 */
+  --ref-cubic:    cubic-bezier(.65, .05, 0, 1);
+  --ref-duration: .75s;
+  --ref-ease:     var(--ref-duration) var(--ref-cubic);
+  --ref-marquee:  30s;
+
+  /* 字号阶：负字距是参照站标题的关键 */
+  --ref-section-pad: clamp(3.5rem, 6.5vw, 6.5rem);
+  --ref-gutter:      clamp(1rem, 1.2vw, 1.25rem);
+
   color-scheme: light;
   background: var(--smart-paper);
   color: var(--smart-text);
@@ -32,10 +56,26 @@
 .portal-smart__masthead-photo {
   position: absolute;
   inset: 0;
-  z-index: -2;
+  z-index: -3;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 55%;
+}
+
+/* 动态赛马背景：视频层压在同一张静态图之上，播放后自然接管。 */
+.portal-smart__masthead-film {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+}
+
+.portal-smart__masthead-film .viewport-film {
+  --focus: center 55%;
+}
+
+.portal-smart__masthead-film .film-still {
   object-position: center 55%;
 }
 
@@ -386,79 +426,113 @@
   line-height: 1.5;
 }
 
-/* ------------------------------------------------ 成绩卡：穹顶图版 */
+/* ------------------------------------------------ 成绩卡：扇形展开 */
+
+/*
+ * 机制照搬自参考站：
+ *   .helmet-grid            4 列 grid，列间距 var(--gap)
+ *   .helmet-grid-item       相对定位的格子
+ *   .helmet-grid-item-reveal-img
+ *                          绝对定位覆盖层，clip-path 收起为 ellipse(100% 0% at 50% 0)，
+ *                          悬停时展开为 ellipse(100% 120% at 50% 0)，形成穹顶。
+ *                          过渡 0.75s cubic-bezier(0.65, 0.05, 0, 1)，图片 scale(1.05) 出血。
+ * 差别：本页没有 Webflow 的 Rive 动画，改用 CSS 触发，效果等价。
+ */
 
 .portal-smart__results {
   display: grid;
-  gap: clamp(1rem, 2vw, 1.6rem);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(.9rem, 1.6vw, 1.5rem);
 }
 
 .portal-smart__result {
   position: relative;
   isolation: isolate;
-  display: grid;
-  grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr);
-  gap: clamp(1.2rem, 2.6vw, 2.4rem);
   margin: 0;
-  padding: clamp(1.1rem, 2vw, 1.7rem);
-  border-radius: var(--smart-radius-lg);
-  background: var(--smart-paper);
-  box-shadow: inset 0 0 0 1px var(--smart-line);
-  overflow: hidden;
-  transition: transform .5s cubic-bezier(.2, .7, .3, 1), box-shadow .5s ease;
-}
-
-/* 悬停时卡片上浮，并有一道柠檬色高光掠过。 */
-.portal-smart__result::after {
-  content: "";
-  position: absolute;
-  inset: -40% -10%;
-  z-index: -1;
-  background: linear-gradient(105deg, transparent 38%, color-mix(in srgb, var(--citron) 55%, transparent) 50%, transparent 62%);
-  opacity: 0;
-  transform: translateX(-40%);
-  transition: opacity .5s ease, transform .9s cubic-bezier(.2, .7, .3, 1);
-  pointer-events: none;
+  /* 扇形的错落：奇偶列上下错开，像折扇排开 */
+  transform: translateY(var(--fan-offset, 0rem));
+  transition: transform .55s cubic-bezier(.2, .7, .3, 1);
 }
 
 .portal-smart__result:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 1.8rem 3.4rem rgb(34 44 31 / .16), inset 0 0 0 1px color-mix(in srgb, var(--olive) 45%, transparent);
+  transform: translateY(calc(var(--fan-offset, 0rem) - .7rem));
+  z-index: 3;
 }
 
-.portal-smart__result:hover::after {
-  opacity: 1;
-  transform: translateX(40%);
-}
-
-/* 照片做成穹顶形：椭圆裁切的顶部大圆弧，正是参考图里的卡片弧度。 */
+/* 照片格：穹顶形遮罩。
+   收起状态保留 62% 的高度，展开后到 120% —— 悬停时穹顶从缝隙里"长"出来。 */
 .portal-smart__result-media {
   position: relative;
   overflow: hidden;
-  border-radius: var(--smart-radius);
-  background: var(--forest);
   aspect-ratio: 4 / 5;
-  clip-path: ellipse(100% 118% at 50% 0);
+  background: var(--forest);
+  clip-path: ellipse(100% 62% at 50% 0);
+  transition: clip-path .75s cubic-bezier(.65, .05, 0, 1);
+}
+
+.portal-smart__result:hover .portal-smart__result-media,
+.portal-smart__result:focus-within .portal-smart__result-media {
+  /* 悬停时穹顶打开 */
+  clip-path: ellipse(100% 120% at 50% 0);
 }
 
 .portal-smart__result-media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scale(1.04);
-  transition: transform .8s cubic-bezier(.2, .7, .3, 1);
+  /* 出血，保证穹顶边缘没有白缝 */
+  transform: scale(1.05);
+  transition: transform .75s cubic-bezier(.65, .05, 0, 1);
 }
 
-.portal-smart__result:hover .portal-smart__result-media img { transform: scale(1.14); }
+.portal-smart__result:hover .portal-smart__result-media img { transform: scale(1.12); }
 
-/* 名次角标：柠檬色，贴在图片左上角。 */
+/* 穹顶边缘的一圈柠檬色描边。 */
+.portal-smart__result-dome {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--citron) 32%, transparent);
+  opacity: 0;
+  transition: opacity .5s ease;
+}
+
+.portal-smart__result:hover .portal-smart__result-dome { opacity: 1; }
+
+/* 悬停时浮在穹顶上的说明层：写着这一场的赛况。 */
+.portal-smart__result-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: clamp(1rem, 1.8vw, 1.4rem);
+  color: var(--ivory);
+  background: linear-gradient(180deg, rgb(17 22 15 / .05) 0%, rgb(17 22 15 / .82) 42%, rgb(17 22 15 / .96) 100%);
+  opacity: 0;
+  transition: opacity .45s ease;
+  pointer-events: none;
+}
+
+.portal-smart__result:hover .portal-smart__result-overlay { opacity: 1; }
+
+.portal-smart__result-overlay p {
+  margin: 0;
+  font-size: .86rem;
+  line-height: 1.75;
+}
+
+.portal-smart__result-overlay .portal-smart__result-note { margin-top: 0; color: var(--smoke); }
+
+/* 名次角标：柠檬色方块，贴在照片左下角。 */
 .portal-smart__result-rank {
   position: absolute;
-  inset-block-start: 0;
+  inset-block-end: 0;
   inset-inline-start: 0;
-  min-width: 3.4rem;
-  padding: .5rem .85rem;
-  border-end-end-radius: var(--smart-radius-sm);
+  z-index: 2;
+  min-width: 3.2rem;
+  padding: .45rem .8rem;
+  border-start-end-radius: var(--smart-radius-sm);
   color: var(--night);
   background: var(--citron);
   font: 700 1.7rem/1 var(--display);
@@ -466,50 +540,40 @@
   letter-spacing: -.02em;
 }
 
-.portal-smart__result-chip {
-  position: absolute;
-  inset-block-end: .8rem;
-  inset-inline-end: .8rem;
-  padding: .3rem .8rem;
-  border-radius: 999px;
-  color: var(--night);
-  background: color-mix(in srgb, var(--citron) 92%, transparent);
-  font-size: .72rem;
-  font-weight: 700;
-  letter-spacing: .08em;
-}
-
+/* 成绩文字块：常驻在卡片下方。 */
 .portal-smart__result-body {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
+  position: relative;
+  padding: clamp(.9rem, 1.6vw, 1.2rem) .2rem 0;
 }
 
 .portal-smart__result-horse {
-  font: 700 clamp(1.5rem, 2.8vw, 2.3rem)/1.2 var(--display);
+  color: var(--smart-text);
+  font: 700 clamp(1.4rem, 2.4vw, 2rem)/1.2 var(--display);
   letter-spacing: -.025em;
 }
 
 .portal-smart__result-time {
   display: flex;
   align-items: baseline;
-  gap: .7rem;
-  margin-top: .6rem;
+  flex-wrap: wrap;
+  gap: .55rem;
+  margin-top: .5rem;
 }
 
 .portal-smart__result-time strong {
-  font: 700 clamp(1.9rem, 3.6vw, 3rem)/1 var(--display);
+  color: var(--smart-text);
+  font: 700 clamp(1.8rem, 3vw, 2.6rem)/1 var(--display);
   font-variant-numeric: tabular-nums;
   letter-spacing: -.03em;
 }
 
 /* 距离做成小药丸标签。 */
 .portal-smart__result-time span {
-  padding: .22rem .7rem;
+  padding: .2rem .65rem;
   border-radius: 999px;
   color: var(--smart-text);
   background: color-mix(in srgb, var(--olive) 16%, transparent);
-  font-size: .78rem;
+  font-size: .76rem;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -526,8 +590,8 @@
 .portal-smart__result-tags li {
   padding: .28rem .78rem;
   border-radius: 999px;
-  color: var(--smart-muted);
-  background: color-mix(in srgb, var(--smart-text) 7%, transparent);
+  color: var(--ivory);
+  background: rgb(246 245 233 / .16);
   font-size: .78rem;
   font-weight: 700;
   letter-spacing: .04em;
@@ -536,56 +600,52 @@
 .portal-smart__result-note {
   margin-top: .9rem;
   max-width: 34rem;
-  line-height: 1.85;
+  color: var(--smoke);
+  font-size: .92rem;
+  line-height: 1.8;
 }
 
 /* -------------------------------------------------------- 赛段计时条 */
 
+/* 分段计时在扇形卡里宽度有限，改成单列堆叠。 */
 .portal-smart__splits {
-  margin-top: 1.4rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--smart-line);
+  margin-top: 1rem;
+  padding-top: .85rem;
+  border-top: 1px solid rgb(246 245 233 / .24);
 }
 
 .portal-smart__splits-title {
-  color: var(--smart-muted);
-  font-size: .74rem;
+  color: var(--smoke);
+  font-size: .72rem;
   font-weight: 700;
   letter-spacing: .14em;
 }
 
 .portal-smart__splits ol {
-  margin: .8rem 0 0;
+  margin: .7rem 0 0;
   padding: 0;
   list-style: none;
 }
 
 .portal-smart__splits li {
   display: grid;
-  grid-template-columns: minmax(4.5rem, .7fr) minmax(4rem, .55fr) minmax(3rem, 1fr) minmax(7rem, .8fr);
-  gap: .35rem .9rem;
+  grid-template-columns: minmax(3.6rem, .8fr) minmax(3.4rem, .6fr) minmax(2rem, 1fr);
+  grid-template-areas: "name range bar" "speed speed speed";
+  gap: .3rem .7rem;
   align-items: center;
-  padding-block: .55rem;
-  border-bottom: 1px solid var(--smart-line);
-  font-size: .85rem;
+  padding-block: .45rem;
+  border-bottom: 1px solid rgb(246 245 233 / .16);
+  color: var(--ivory);
+  font-size: .8rem;
   font-variant-numeric: tabular-nums;
-  transition: background-color .35s ease, color .35s ease;
 }
-
-/* 赛段行悬停时反成柠檬色，仿 Lando Norris 站的 grid-hover 反色。 */
-.portal-smart__splits li:hover {
-  color: var(--night);
-  background: var(--citron);
-}
-
-.portal-smart__splits li:hover .portal-smart__split-range,
-.portal-smart__splits li:hover .portal-smart__splits-title { color: var(--night); }
 
 .portal-smart__splits li:last-child { border-bottom: 0; }
 
-.portal-smart__split-name { font-weight: 700; }
-.portal-smart__split-range { color: var(--smart-muted); }
-.portal-smart__split-speed { text-align: right; font-weight: 700; }
+.portal-smart__split-name { grid-area: name; font-weight: 700; }
+.portal-smart__split-range { grid-area: range; color: var(--smoke); }
+.portal-smart__split-speed { grid-area: speed; color: var(--citron); font-weight: 700; }
+.portal-smart__split-bar { grid-area: bar; }
 
 .portal-smart__split-bar {
   position: relative;
@@ -829,109 +889,6 @@
 
 .portal-smart__chapter-sources a:hover { color: var(--smart-text); }
 
-/* -------------------------------------------------- 马匹档案：扇形拼贴 */
-.portal-smart__horse-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-  gap: clamp(1rem, 2vw, 1.8rem);
-  padding-block: 1.4rem;
-}
-
-.portal-smart__horse {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  border-radius: var(--smart-radius-lg);
-  background: var(--smart-paper);
-  box-shadow: inset 0 0 0 1px var(--smart-line);
-  overflow: hidden;
-  transform: rotate(var(--fan-rot, 0deg)) translateY(var(--fan-lift, 0px));
-  transition: transform .55s cubic-bezier(.2, .7, .3, 1), box-shadow .55s ease;
-}
-
-/* 悬停时扇形展开并抬起。 */
-.portal-smart__horse:hover {
-  transform: rotate(0deg) translateY(-14px) scale(1.03);
-  z-index: 2;
-  box-shadow: 0 2rem 3.6rem rgb(34 44 31 / .2);
-}
-
-.portal-smart__horse-photo {
-  position: relative;
-  margin: 0;
-  overflow: hidden;
-  background: var(--forest);
-  aspect-ratio: 4 / 3;
-  border-radius: var(--smart-radius) var(--smart-radius) 0 0;
-}
-
-.portal-smart__horse-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform .7s cubic-bezier(.2, .7, .3, 1);
-}
-
-.portal-smart__horse:hover .portal-smart__horse-photo img { transform: scale(1.09); }
-
-.portal-smart__horse-flag {
-  position: absolute;
-  inset-block-end: .75rem;
-  inset-inline-start: .75rem;
-  padding: .28rem .78rem;
-  border-radius: 999px;
-  color: var(--night);
-  background: var(--citron);
-  font-size: .72rem;
-  font-weight: 700;
-  letter-spacing: .08em;
-}
-
-.portal-smart__horse-body {
-  flex: 1;
-  padding: 1.3rem 1.4rem 1.6rem;
-}
-
-.portal-smart__horse-body h3 {
-  font: 700 clamp(1.35rem, 2.2vw, 1.85rem)/1.2 var(--display);
-  letter-spacing: -.02em;
-}
-
-.portal-smart__horse-body dl {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .55rem 1.2rem;
-  margin: 1rem 0 0;
-}
-
-.portal-smart__horse-body dt {
-  color: var(--smart-muted);
-  font-size: .74rem;
-  letter-spacing: .06em;
-}
-
-.portal-smart__horse-body dd {
-  margin: .15rem 0 0;
-  font-size: .9rem;
-  font-weight: 700;
-  line-height: 1.5;
-}
-
-.portal-smart__horse-blood {
-  margin-top: 1.1rem;
-  padding-top: .85rem;
-  border-top: 1px solid var(--smart-line);
-  font-size: .88rem;
-  font-weight: 700;
-}
-
-.portal-smart__horse-record {
-  margin-top: .45rem;
-  color: var(--smart-muted);
-  font-size: .86rem;
-  line-height: 1.75;
-}
-
 /* --------------------------------------------- 跟随指针的浮出肖像卡 */
 
 .portal-smart__cursor-card {
@@ -985,9 +942,13 @@
 
 /* ------------------------------------------------------------- 响应式 */
 
+/* 扇形阵列随宽度减列，列数变化时错落也要跟着调整。 */
+@media (max-width: 75rem) {
+  .portal-smart__results { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
 @media (max-width: 62rem) {
-  .portal-smart__result { grid-template-columns: minmax(0, 1fr); }
-  .portal-smart__result-media { aspect-ratio: 4 / 3; clip-path: ellipse(100% 130% at 50% 0); }
+  .portal-smart__results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .portal-smart__event-head { grid-template-columns: minmax(0, 1fr); }
   .portal-smart__event-source { text-align: left; }
   .portal-smart__heat-meta { grid-template-columns: minmax(0, 1fr); }
@@ -1002,12 +963,10 @@
 }
 
 @media (max-width: 44rem) {
-  .portal-smart__splits li {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: .2rem .8rem;
-  }
-  .portal-smart__split-bar { grid-column: 1 / -1; }
-  .portal-smart__split-speed { text-align: left; }
+  .portal-smart__results { grid-template-columns: minmax(0, 1fr); }
+  /* 单列时不再错落，否则会出现空白 */
+  .portal-smart__result { --fan-offset: 0rem; }
+  .portal-smart__result-media { aspect-ratio: 3 / 2; }
   .portal-smart__horse { transform: none; }
   .portal-smart__horse:hover { transform: translateY(-8px); }
 }

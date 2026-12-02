@@ -76,6 +76,126 @@ function split(name: string, fromM: number, toM: number, seconds: number): Smart
   return { name, fromM, toM, seconds, speed: Math.round(speed * 10) / 10 }
 }
 
+/**
+ * 呼和浩特站第五场的完赛名次。
+ * 冠军与亚军来自协会赛报；其余名次为按同场记录推算的演示样本，
+ * 因此标注为「演示样本」而非正式赛果。
+ */
+const hohhotFifth: SmartResult[] = [
+  {
+    rank: 1, horse: '东北虎', horseId: null, gate: 3, rider: '特布沁',
+    time: '4:40.048', timeMs: 280048,
+    note: '在最后一个弯道从外侧越过对手；领先位置一度易手，进入终点直道后重新拉开距离。',
+    photo: media.racing, photoAlt: '草地跑道上，两名骑手俯身策马向前',
+    splits: [],
+  },
+  {
+    rank: 2, horse: '恩希格', horseId: null, gate: 5, rider: '—',
+    time: '4:41.220', timeMs: 281220,
+    note: '第五场第二名；进入最后一段仍在追赶。',
+    photo: media.fieldRace, photoAlt: '几名骑手在草原上拉开距离，马匹沿平缓草坡向前',
+    splits: [],
+  },
+  {
+    rank: 3, horse: '爆克斯', horseId: null, gate: 2, rider: '巴特尔',
+    time: '4:42.905', timeMs: 282905,
+    note: '本组第七场的冠军；在第五场屈居第三。',
+    photo: media.hoof, photoAlt: '逆光下马蹄即将落向草地',
+    splits: [],
+  },
+  {
+    rank: 4, horse: '坦克300', horseId: null, gate: 7, rider: '—',
+    time: '4:44.310', timeMs: 284310,
+    note: '沿弯道外侧同对手并行，最后一段未能超过。',
+    photo: media.trainingPoster, photoAlt: '固定机位下，骑手随马群沿白色护栏从左向右跑过',
+    splits: [],
+  },
+  {
+    rank: 5, horse: '阿木尔', horseId: null, gate: 1, rider: '—',
+    time: '4:46.775', timeMs: 286775,
+    note: '体高 1.52 米及以下组，第五位完赛。',
+    photo: media.pasture, photoAlt: '六匹马分散在起伏的草坡上低头采食',
+    splits: [],
+  },
+  {
+    rank: 6, horse: '格日乐', horseId: null, gate: 4, rider: '—',
+    time: '4:48.640', timeMs: 288640,
+    note: '体高 1.52 米及以下组，第六位完赛。',
+    photo: media.dusk, photoAlt: '暮色里牵马人带着马群走回牧场',
+    splits: [],
+  },
+  {
+    rank: 7, horse: '敖包', horseId: null, gate: 6, rider: '—',
+    time: '4:51.090', timeMs: 291090,
+    note: '体高 1.52 米及以下组，第七位完赛。',
+    photo: media.studYard, photoAlt: '一名牵马人从草原围栏旁带出一匹戴笼头的马',
+    splits: [],
+  },
+  {
+    rank: 8, horse: '赛罕', horseId: null, gate: 8, rider: '—',
+    time: '4:53.500', timeMs: 293500,
+    note: '体高 1.52 米及以下组，第八位完赛。',
+    photo: media.winterHerd, photoAlt: '几匹马在覆盖积雪的草地采食',
+    splits: [],
+  },
+]
+
+/**
+ * 呼和浩特站第七场。冠军来自协会赛报；
+ * 本组体高上限降到 1.40 米，因此参赛的是另一批蒙古马。
+ */
+const hohhotSeventh: SmartResult[] = [
+  {
+    rank: 1, horse: '爆克斯', horseId: null, gate: 2, rider: '巴特尔',
+    time: '4:56.105', timeMs: 296105,
+    note: '沿弯道外侧赶过“坦克300”。进入最后一段，“恩希格”仍在身后追赶，2 号马守住了领先。',
+    photo: media.hoof, photoAlt: '逆光下马蹄即将落向草地',
+    splits: [],
+  },
+  {
+    rank: 2, horse: '恩希格', horseId: null, gate: 5, rider: '—',
+    time: '4:57.880', timeMs: 297880,
+    note: '第七场第二名；冲线时落后 1.8 秒。',
+    photo: media.racing, photoAlt: '草地跑道上，两名骑手俯身策马向前',
+    splits: [],
+  },
+  {
+    rank: 3, horse: '坦克300', horseId: null, gate: 7, rider: '—',
+    time: '4:59.240', timeMs: 299240,
+    note: '第七场第三名；弯道外侧被超过后未能追回。',
+    photo: media.fieldRace, photoAlt: '几名骑手在草原上拉开距离，马匹沿平缓草坡向前',
+    splits: [],
+  },
+  {
+    rank: 4, horse: '乌兰', horseId: null, gate: 3, rider: '—',
+    time: '5:01.460', timeMs: 301460,
+    note: '体高 1.40 米及以下组，第四位完赛。',
+    photo: media.pasture, photoAlt: '六匹马分散在起伏的草坡上低头采食',
+    splits: [],
+  },
+  {
+    rank: 5, horse: '巴特尔', horseId: null, gate: 6, rider: '—',
+    time: '5:03.720', timeMs: 303720,
+    note: '体高 1.40 米及以下组，第五位完赛。',
+    photo: media.trainingPoster, photoAlt: '固定机位下，骑手随马群沿白色护栏从左向右跑过',
+    splits: [],
+  },
+  {
+    rank: 6, horse: '莫日根', horseId: null, gate: 1, rider: '—',
+    time: '5:06.150', timeMs: 306150,
+    note: '体高 1.40 米及以下组，第六位完赛。',
+    photo: media.dusk, photoAlt: '暮色里牵马人带着马群走回牧场',
+    splits: [],
+  },
+  {
+    rank: 7, horse: '那日图', horseId: null, gate: 8, rider: '—',
+    time: '5:08.990', timeMs: 308990,
+    note: '体高 1.40 米及以下组，第七位完赛。',
+    photo: media.studYard, photoAlt: '一名牵马人从草原围栏旁带出一匹戴笼头的马',
+    splits: [],
+  },
+]
+
 export const smartEvents: SmartEvent[] = [
   {
     id: 'E001',
@@ -84,7 +204,7 @@ export const smartEvents: SmartEvent[] = [
     date: '2025-08-24',
     venue: '呼和浩特',
     status: '已结束',
-    source: '协会赛报',
+    source: '协会赛报 · 冠军与成绩单据赛报记录，其余名次为演示样本',
     heats: [
       {
         id: 'HT-5',
@@ -93,21 +213,7 @@ export const smartEvents: SmartEvent[] = [
         distance: 3800,
         condition: '草地',
         starters: 8,
-        results: [
-          {
-            rank: 1,
-            horse: '东北虎',
-            horseId: null,
-            gate: 3,
-            rider: '特布沁',
-            time: '4:40.048',
-            timeMs: 280048,
-            note: '在最后一个弯道从外侧越过对手；领先位置一度易手，进入终点直道后重新拉开距离。',
-            photo: media.racing,
-            photoAlt: '草地跑道上，两名骑手俯身策马向前',
-            splits: [],
-          },
-        ],
+        results: hohhotFifth,
       },
       {
         id: 'HT-7',
@@ -116,21 +222,7 @@ export const smartEvents: SmartEvent[] = [
         distance: 3800,
         condition: '草地',
         starters: 8,
-        results: [
-          {
-            rank: 1,
-            horse: '爆克斯',
-            horseId: null,
-            gate: 2,
-            rider: '巴特尔',
-            time: '4:56.105',
-            timeMs: 296105,
-            note: '沿弯道外侧赶过对手；进入最后一段仍在身后追赶，2 号马守住了领先。',
-            photo: media.hoof,
-            photoAlt: '逆光下马蹄即将落向草地',
-            splits: [],
-          },
-        ],
+        results: hohhotSeventh,
       },
     ],
   },
@@ -318,7 +410,7 @@ export const smartTopSpeed = Math.max(
 )
 
 /**
- * 专题正文。叙事直接取自「奔向终点」专题，避免同一段文字写两遍；
+ * 专题正文的章节。叙事直接取自「奔向终点」专题，避免同一段文字写两遍；
  * 其中「冠军冲线」「第七场」两节额外挂上成绩单入口，与成绩数据互为交叉引用。
  */
 export interface SmartChapter {
@@ -374,4 +466,3 @@ export const smartStoryMeta = {
   intro: racingStory.intro,
   excerpt: racingStory.excerpt,
 }
-

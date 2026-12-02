@@ -6,6 +6,8 @@ export const media = {
   winterHerd: '/media/winter-herd.webp',
   pasture: '/media/pasture.webp',
   racing: '/media/racing.webp',
+  racingLoop: '/media/racing-loop.mp4' as string | null,
+  racingPoster: '/media/racing-loop.webp',
   championFilm: null as string | null,
   film: '/media/grassland-film.mp4' as string | null,
   filmPoster: '/media/film-poster.webp',

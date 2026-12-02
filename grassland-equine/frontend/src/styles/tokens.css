@@ -17,4 +17,25 @@
   --travel: 118svh;
   --headline: clamp(3.1rem, 7.9vw, 9.7rem);
   --chapter-title: clamp(2.75rem, 5.8vw, 7rem);
+
+  /* ------------------------------------------------------------------
+     参照站（landonorris.com）设计语言。
+     Brier / Mona Sans 两款字体有授权限制，不搬 @font-face，
+     改用系统衬线与无衬线栈逼近同一套排版气质。
+     ------------------------------------------------------------------ */
+  /* 标题衬线体：Brier 的替代栈 */
+  --ref-display: 'Brier', 'Source Han Serif SC', 'Noto Serif CJK SC', 'Songti SC',
+                 'STSong', 'SimSun', Georgia, 'Times New Roman', serif;
+  /* 正文体：Mona Sans 的替代栈 */
+  --ref-body: 'Mona Sans Variable', 'Inter', 'PingFang SC', 'Microsoft YaHei',
+              'Noto Sans CJK SC', Arial, sans-serif;
+
+  /* 参照站强调色：酸性黄绿，只用在按钮与 1px 线条上 */
+  --ref-acid: #d2ff00;
+  /* 参照站的缓动曲线：慢起步、快收尾，是该站「高级感」的来源 */
+  --ref-cubic: cubic-bezier(.65, .05, 0, 1);
+  --ref-duration: .75s;
+  --ref-ease: var(--ref-duration) var(--ref-cubic);
+  /* 参照站的横向滚动节奏 */
+  --ref-marquee: 30s;
 }

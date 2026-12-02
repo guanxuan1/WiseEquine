@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { usePageMetadata } from '../../router/usePageMetadata'
 import { PortalHeader } from '../../features/portal/components/portal-header/PortalHeader'
 import { PortalFooter } from '../../features/portal/components/portal-footer/PortalFooter'
+import { ViewportFilm } from '../../features/portal/components/viewport-film/ViewportFilm'
 import { media } from '../../features/portal/content/home'
 import type { SmartResult } from '../../features/portal/content/smart-racing'
 import {
@@ -16,6 +17,7 @@ import {
   smartTopSpeed,
 } from '../../features/portal/content/smart-racing'
 import './smart-racing.css'
+import './smart-racing-horses.css'
 
 interface Pointer {
   x: number
@@ -76,6 +78,10 @@ export default function PortalSmartRacingPage() {
       {/* 报头：像杂志封面一样，先把赛事名称立住。 */}
       <header className="portal-smart__masthead">
         <img className="portal-smart__masthead-photo" src={media.racing} alt="" width="1200" height="675" fetchPriority="high" />
+        <div className="portal-smart__masthead-film">
+          <ViewportFilm src={media.racingLoop} poster={media.racingPoster} alt="" priority
+            title="赛马实况：骏马在草原赛道上全力奔驰" />
+        </div>
         <div className="portal-smart__masthead-type">
           <p className="portal-smart__kicker">内蒙古马业 · 数据频道</p>
           <h1>智慧赛事</h1>
@@ -152,8 +158,13 @@ export default function PortalSmartRacingPage() {
             </div>
 
             <div className="portal-smart__results">
-              {heat.results.map(result => <figure key={result.horse + result.rank}
+              {heat.results.map((result, index) => <figure key={result.horse + result.rank}
                 className="portal-smart__result"
+                style={{
+                  // 扇形的错落感：奇偶列上下错开，卡片像折扇一样排开。
+                  '--fan-offset': `${(index % 2) * 3.6}rem`,
+                  '--fan-delay': `${(index % 4) * 0.06}s`,
+                } as CSSProperties}
                 onPointerEnter={event => {
                   setActive(result)
                   setPointer({ x: event.clientX, y: event.clientY })
@@ -161,19 +172,25 @@ export default function PortalSmartRacingPage() {
                 onPointerMove={event => setPointer({ x: event.clientX, y: event.clientY })}
                 onPointerLeave={() => setActive(null)}
               >
+                {/* 穹顶照片：椭圆裁切的顶部大圆弧，就是参考站的卡片弧度。
+                    悬停时 clip 从上方打开，像一扇扇展开的折扇。 */}
                 <div className="portal-smart__result-media">
                   <img src={result.photo} alt={result.photoAlt} width="1200" height="675" loading="lazy" />
+                  <div className="portal-smart__result-dome" aria-hidden="true" />
                   <span className="portal-smart__result-rank">{String(result.rank).padStart(2, '0')}</span>
-                  <span className="portal-smart__result-chip">{heat.condition}</span>
+                  <div className="portal-smart__result-overlay" aria-hidden="true">
+                    <ul className="portal-smart__result-tags">
+                      <li>{result.gate} 号门</li>
+                      <li>骑师 {result.rider}</li>
+                      <li>{heat.condition}</li>
+                    </ul>
+                    <p className="portal-smart__result-note">{result.note}</p>
+                  </div>
                 </div>
+
                 <figcaption className="portal-smart__result-body">
                   <p className="portal-smart__result-horse">{result.horse}</p>
                   <p className="portal-smart__result-time"><strong>{result.time}</strong><span>{heat.distance} 米</span></p>
-                  <ul className="portal-smart__result-tags">
-                    <li>{result.gate} 号门</li>
-                    <li>骑师 {result.rider}</li>
-                  </ul>
-                  <p className="portal-smart__result-note">{result.note}</p>
 
                   {result.splits.length > 0 && <div className="portal-smart__splits">
                     <p className="portal-smart__splits-title">赛段分段计时</p>
@@ -192,8 +209,7 @@ export default function PortalSmartRacingPage() {
                     </ol>
                   </div>}
                 </figcaption>
-              </figure>)}
-            </div>
+              </figure>)}            </div>
           </section>)}
         </article>)}
       </section>
@@ -256,36 +272,63 @@ export default function PortalSmartRacingPage() {
         </div>
       </section>
 
-      {/* 四、马匹档案：卡片拼贴 */}
+      {/* 四、马匹档案：四列档案卡 + 血统横滚带 */}
       <section className="portal-smart__horses" id="smart-horses" tabIndex={-1} aria-labelledby="smart-horses-title">
-        <h2 id="smart-horses-title" className="portal-smart__section-title">马匹档案</h2>
+        <header className="portal-smart__horses-head">
+          <div>
+            <p className="portal-smart__horses-kicker">Pedigree Archive</p>
+            <h2 id="smart-horses-title" className="portal-smart__horses-title">马匹档案</h2>
+          </div>
+          <p className="portal-smart__horses-count">
+            <b>{String(horseTotal).padStart(2, '0')}</b> 匹在册
+          </p>
+        </header>
+
         <div className="portal-smart__horse-grid">
-          {smartHorses.map((horse, index) => {
-            const offset = index - (horseTotal - 1) / 2
-            return <article key={horse.name} className="portal-smart__horse" style={{
-              '--fan-rot': `${(offset * 3.4).toFixed(2)}deg`,
-              '--fan-lift': `${(Math.abs(offset) * 9).toFixed(1)}px`,
-              '--fan-delay': `${(index * 0.06).toFixed(2)}s`,
-            } as CSSProperties}>
-              <figure className="portal-smart__horse-photo">
-                <img src={horse.photo} alt={horse.photoAlt} width="1200" height="800" loading="lazy" />
-                <span className="portal-smart__horse-flag">{horse.breed}</span>
-              </figure>
-              <div className="portal-smart__horse-body">
-                <h3>{horse.name}</h3>
-                <dl>
-                  <div><dt>品种</dt><dd>{horse.breed}</dd></div>
-                  <div><dt>性别</dt><dd>{horse.sex}</dd></div>
-                  <div><dt>出生</dt><dd>{horse.birthYear ? `${horse.birthYear} 年` : '—'}</dd></div>
-                  <div><dt>毛色</dt><dd>{horse.coat}</dd></div>
-                  <div><dt>家系</dt><dd>{horse.family}</dd></div>
-                  <div><dt>用途</dt><dd>{horse.use}</dd></div>
-                </dl>
-                <p className="portal-smart__horse-blood">{horse.bloodline}</p>
-                <p className="portal-smart__horse-record">{horse.record}</p>
-              </div>
-            </article>
-          })}
+          {smartHorses.map((horse, index) => <article key={horse.name} className="portal-smart__horse">
+            {/* 底图：常驻 scale(1.05)，hover 放大 */}
+            <figure className="portal-smart__horse-photo">
+              <img src={horse.photo} alt={horse.photoAlt} width="1200" height="1200" loading="lazy" />
+            </figure>
+
+            {/* 揭示层：clip-path 椭圆开口，hover 展开 */}
+            <div className="portal-smart__horse-reveal" aria-hidden="true">
+              <img src={horse.photo} alt="" width="1200" height="1200" loading="lazy" />
+            </div>
+
+            <span className="portal-smart__horse-index" aria-hidden="true">
+              {String(index + 1).padStart(2, '0')}
+            </span>
+            <span className="portal-smart__horse-flag">{horse.breed}</span>
+
+            {/* 常态压字：马名与血统 */}
+            <div className="portal-smart__horse-caption">
+              <h3>{horse.name}</h3>
+              <p className="portal-smart__horse-blood">{horse.bloodline}</p>
+            </div>
+
+            {/* 悬停浮出的档案面板：对应参考站的 is-overlay 框 */}
+            <div className="portal-smart__horse-overlay">
+              <dl>
+                <div><dt>性别</dt><dd>{horse.sex}</dd></div>
+                <div><dt>出生</dt><dd>{horse.birthYear ? `${horse.birthYear}` : '—'}</dd></div>
+                <div><dt>毛色</dt><dd>{horse.coat}</dd></div>
+                <div><dt>用途</dt><dd>{horse.use}</dd></div>
+                <div><dt>家系</dt><dd>{horse.family}</dd></div>
+                <div><dt>记录</dt><dd>{horse.use}</dd></div>
+              </dl>
+              <p className="portal-smart__horse-record">{horse.record}</p>
+            </div>
+          </article>)}
+        </div>
+
+        {/* 血统横滚带：照参考站的 30s linear infinite 节奏 */}
+        <div className="portal-smart__horse-marquee" aria-hidden="true">
+          {[0, 1].map(copy => <div key={copy} className="portal-smart__horse-marquee-track">
+            {smartHorses.map(horse => <span key={`${copy}-${horse.name}`} className="portal-smart__horse-marquee-item">
+              <i>{horse.sex}</i>{horse.name}<em className="portal-smart__horse-marquee-sep">/</em>
+            </span>)}
+          </div>)}
         </div>
       </section>
     </main>
