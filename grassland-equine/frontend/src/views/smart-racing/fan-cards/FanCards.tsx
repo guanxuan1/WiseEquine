@@ -41,6 +41,16 @@ const MAX_CARDS = 6
  *   · 相邻卡中心距 ≈ 卡宽的 47%（叠压约 53%）
  *   · 舞台高度 ≥ 58vh
  *
+ * 悬停时的「邻避让」（照原站实测数据反推）：
+ *   原站在 callout-socials 上悬停第 2 张时，各卡的位移变化是
+ *   左侧 i=1: −49.8px，i=0: 0（已顶到边界）
+ *   右侧 i=3: +149.3px，i=4: +85.3px，i=5: +35.6px，i=6: 0
+ *   悬停卡自身: 放大 +0.075、上浮 33px、角度不变
+ *
+ *   即：位移量随「离悬停卡的距离」逐级衰减，越远让得越少，
+ *   像波浪一样把扇面推开，为焦点卡腾出空间。
+ *   旋转则按距离叠加 0.6°–1.5° 的反向增量，把扇形进一步撑开。
+ *
  * 关键点：扇形是「排列」的结果，不是卡片的形状。
  * 因此这里没有给任何卡片加弧形遮罩或扇形裁切，
  * 卡片一律是带圆角的矩形，姿态完全由 transform 决定。
@@ -103,25 +113,84 @@ export function FanCards({ cards, title, english }: FanCardsProps) {
         const deg = (index - axis) * 8
         // ④ z 序：中心最高，向外递减
         const z = 10 - Math.round(Math.abs(index - axis))
-        // 水平间距：相邻卡中心距 ≈ 卡宽的 52%（落在 40%–55% 区间）
-        const spread = 0.378
+        // 水平间距：原站相邻卡中心距 107–147px，卡宽 267–323px，
+        // 折算成卡宽百分比约 0.45。
+        const spread = 0.42
         const offset = index - axis
         // 抬升：原站每张卡另叠一层 translateY，越靠外抬得越高，
         // 这是折扇顶部散成弧线的原因（纯靠旋转只能得到 31px 的落差）。
         const lift = Math.abs(index - axis) * 40
         // 入场延迟：从中心向外的涟漪
         const delay = Math.abs(index - axis) * 70
+        /*
+         * 透视缩放：原站每张卡宽度不同（中心 267px、最外 323px），
+         * 这是扇形「纵深」的来源 —— 越靠边的卡看起来更大、越近。
+         *
+         * 这里用「调整布局宽度」而不是 scale()：
+         * scale 会让渲染宽度超出布局宽度 63%，导致相邻卡重叠过深、
+         * 外侧卡还会被推出视口。改成 width 后布局宽度 = 渲染宽度，
+         * 几何自洽，transform 的百分比基准也跟着变准。
+         */
+        const perspective = 1 + Math.pow(Math.abs(offset), 1.15) * 0.075
+
+        /* ---------------------------------------------------------------
+         * 邻避让：算出每张卡在「有悬停」时该让开多远、让开多少角度。
+         *
+         * 原站实测（悬停 idx2，各卡的 Δtx / Δdeg）：
+         *   左侧 d=1: −49.8px  Δdeg −1.5°   |  d=2: 0（已抵边界）
+         *   右侧 d=1: +149.3px Δdeg +1.5°   |  d=2: +85.3px Δdeg +1.0°
+         *         d=3: +35.6px  Δdeg +0.75°  |  d=4: 0（已抵边界）
+         *   焦点卡: 上浮 33px、放大 0.075、角度不变、z 置顶
+         *
+         * 避让量直接用原站实测的像素值，桌面端可与原站逐像素对齐。
+         * 左右不对称是原站本来的样子：左侧只让半卡宽，因为左边更挤。
+         * 窄屏由 CSS 的 --fan-dodge-scale 统一缩放（见 fan-cards.css）。
+         * --------------------------------------------------------------- */
+        const active = hovered !== null
+        const dist = hovered === null ? 0 : Math.abs(index - hovered)
+        const isLeft = hovered !== null && index < hovered
+        // 右侧避让曲线（px）：照原站 149→85→36→0 反推
+        const RIGHT_DODGE = [149, 85, 36, 0]
+        // 左侧避让曲线（px）：原站左侧只让到 d=1 就抵到边界
+        const LEFT_DODGE = [50, 0]
+        const dodgeAmount = active && dist > 0
+          ? (isLeft ? (LEFT_DODGE[dist - 1] ?? 0) : (RIGHT_DODGE[dist - 1] ?? 0))
+          : 0
+        // 避让方向：左侧为负（左移），右侧为正（右移）
+        const dodgeX = dodgeAmount === 0 ? 0 : (isLeft ? -dodgeAmount : dodgeAmount)
+        // 额外旋转：左侧逆时针、右侧顺时针，随距离衰减
+        const dodgeDeg = active && dist > 0
+          ? (isLeft ? -1 : 1) * Math.min(1.6, 1.6 / Math.pow(dist, 0.7))
+          : 0
+        // 焦点卡的上浮与放大（照原站：上浮 33px，净放大 0.075）
+        const focusLift = hovered === index ? 33 : 0
+        // 焦点卡的 z 序要压过所有人
+        const zIndex = hovered === index ? 99 : z
+
+        const side = hovered === null
+          ? 'none'
+          : index === hovered
+            ? 'focus'
+            : index < hovered ? 'left' : 'right'
 
         return <article
           key={card.id}
           className="fan-cards__card"
           data-hovered={hovered === index ? 'true' : 'false'}
+          data-side={side}
           style={{
             '--fan-deg': `${deg}deg`,
-            '--fan-z': z,
+            '--fan-z': zIndex,
             '--fan-offset': `${(offset * spread).toFixed(4)}`,
             '--fan-lift': `${lift.toFixed(1)}px`,
             '--fan-delay': `${delay}ms`,
+            // 避让量直接注入自定义属性，CSS 只负责插值
+            '--fan-dodge-x': `${dodgeX.toFixed(1)}px`,
+            '--fan-dodge-deg': `${dodgeDeg.toFixed(2)}deg`,
+            '--fan-focus-lift': `${focusLift}px`,            // 透视：靠调整布局宽度实现纵深，布局宽 = 渲染宽，几何自洽
+            '--fan-card-scale': perspective.toFixed(4),
+            // 焦点卡的交互放大（临时超出布局宽度，与原站一致）
+            '--fan-focus-scale': hovered === index ? '1.075' : '1',
           } as CSSProperties}
           onPointerEnter={() => setHovered(index)}
         >
