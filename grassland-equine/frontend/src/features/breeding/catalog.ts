@@ -1,17 +1,11 @@
 import type { BaseRecord, BreedingSnapshot, Horse, Sex, Verification } from './types'
 
+const portraitCount = 30
 const photos = [
-  '/media/sire-portrait.webp',
-  '/media/dam-portrait.webp',
-  '/media/hero.webp',
-  '/media/mare-foal.webp',
-  '/media/field-study.webp',
-  '/media/stud-yard.webp',
-  '/media/daily-care.webp',
-  '/media/pasture.webp',
-  '/media/pasture-measure.webp',
-  '/media/winter-herd.webp',
-]
+  1, 2, 3, 4, 5, 7, 8, 9, 10, 12, 13, 15, 16, 17, 18, 19, 20, 21, 22, 23, 25, 27, 29, 30, 32, 33, 34, 35, 36, 40,
+  6, 11, 14, 24, 26, 28, 31, 37, 38, 39, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 58, 59, 60,
+  61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80,
+].map(index => `/media/horses/horse-${String(index).padStart(2, '0')}.webp`)
 
 type HorseRow = [
   string,
@@ -36,34 +30,158 @@ const rows: HorseRow[] = [
   ['SHM-0005', '娜仁', 'mare', '2015-04-02', 'base-xilin', 'SHM-0010', 'verified', 'SHM-0011', 'verified', 'active', '骝', '2026-07-18'],
   ['SHM-0006', '巴特尔', 'stallion', '2013-05-11', 'base-hulun', 'SHM-0012', 'verified', 'SHM-0013', 'verified', 'active', '黑', '2026-06-09'],
   ['SHM-0007', '梅花', 'mare', '2016-04-30', 'base-chahar', 'SHM-0008', 'verified', 'SHM-0013', 'verified', 'active', '花', '2026-05-22'],
-  ['SHM-0008', '阿尔斯楞', 'stallion', '2008-05-01', 'base-xilin', null, 'missing', null, 'missing', 'active', '青', '2025-12-01'],
-  ['SHM-0009', '乌兰', 'mare', '2009-06-12', 'base-xilin', null, 'missing', null, 'missing', 'active', '栗', '2025-12-01'],
-  ['SHM-0010', '巴雅尔', 'stallion', '2007-04-08', 'base-hulun', null, 'missing', null, 'missing', 'active', '骝', '2025-11-02'],
-  ['SHM-0011', '其其格', 'mare', '2010-03-19', 'base-hulun', null, 'missing', null, 'missing', 'active', '黑', '2025-11-02'],
-  ['SHM-0012', '诺敏', 'stallion', '2006-05-22', 'base-chahar', null, 'missing', null, 'missing', 'archived', '青', '2024-10-01'],
-  ['SHM-0013', '萨仁', 'mare', '2008-04-14', 'base-chahar', null, 'missing', null, 'missing', 'active', '花', '2025-09-01'],
+  ['SHM-0008', '阿尔斯楞', 'stallion', '2008-05-01', 'base-xilin', 'SHM-0031', 'pending', 'SHM-0032', 'pending', 'active', '青', '2025-12-01'],
+  ['SHM-0009', '乌兰', 'mare', '2009-06-12', 'base-xilin', 'SHM-0033', 'pending', 'SHM-0034', 'pending', 'active', '栗', '2025-12-01'],
+  ['SHM-0010', '巴雅尔', 'stallion', '2007-04-08', 'base-hulun', 'SHM-0037', 'pending', 'SHM-0038', 'pending', 'active', '骝', '2025-11-02'],
+  ['SHM-0011', '其其格', 'mare', '2010-03-19', 'base-hulun', 'SHM-0039', 'pending', 'SHM-0040', 'pending', 'active', '黑', '2025-11-02'],
+  ['SHM-0012', '诺敏', 'stallion', '2006-05-22', 'base-chahar', 'SHM-0041', 'pending', 'SHM-0042', 'pending', 'archived', '青', '2024-10-01'],
+  ['SHM-0013', '萨仁', 'mare', '2008-04-14', 'base-chahar', 'SHM-0035', 'pending', 'SHM-0036', 'pending', 'active', '花', '2025-09-01'],
   ['SHM-0014', '哈达', 'stallion', '2017-07-09', 'base-xilin', 'SHM-0004', 'verified', 'SHM-0011', 'verified', 'active', '骝', '2026-04-12'],
   ['SHM-0015', '托娅', 'mare', '2019-08-21', 'base-chahar', 'SHM-0006', 'verified', 'SHM-0005', 'verified', 'active', '栗', '2026-08-30'],
   ['SHM-0016', '锡林', 'gelding', '2012-02-11', 'base-hulun', 'SHM-0010', 'verified', 'SHM-0009', 'verified', 'transferred', '青', '2025-03-01'],
   ['SHM-0017', '敖云', 'mare', '2021-03-30', 'base-xilin', null, 'missing', 'SHM-0005', 'pending', 'pending_review', '骝', '2026-09-01'],
   ['SHM-0018', '满都', 'stallion', '2011-11-02', 'base-chahar', 'SHM-0012', 'rejected', 'SHM-0009', 'verified', 'active', '黑', '2026-01-16'],
-  ['SHM-0019', '额尔登', 'stallion', null, 'base-hulun', null, 'missing', null, 'missing', 'pending_review', null, '2026-02-02'],
+  ['SHM-0019', '额尔登', 'stallion', null, 'base-hulun', 'SHM-0037', 'pending', 'SHM-0038', 'pending', 'pending_review', null, '2026-02-02'],
   ['SHM-0020', '晨光', 'stallion', '2024-04-02', 'base-xilin', 'SHM-0002', 'pending', 'SHM-0001', 'pending', 'active', '骝', '2026-05-02'],
   ['SHM-0021', '青禾', 'mare', '2023-05-16', 'base-xilin', 'SHM-0002', 'verified', 'SHM-0003', 'verified', 'active', '栗', '2026-06-18'],
   ['SHM-0022', '那日苏', 'stallion', '2016-09-01', 'base-hulun', 'SHM-0008', 'verified', 'SHM-0011', 'verified', 'active', '青', '2026-03-11'],
   ['SHM-0023', '春英', 'mare', '2022-04-18', 'base-xilin', 'SHM-0004', 'verified', 'SHM-0007', 'verified', 'active', '花', '2026-07-07'],
-  ['SHM-0024', '巴图', 'stallion', '2015-12-12', 'base-chahar', null, 'missing', null, 'missing', 'archived', '骝', '2024-08-08'],
+  ['SHM-0024', '巴图', 'stallion', '2015-12-12', 'base-chahar', 'SHM-0041', 'pending', 'SHM-0036', 'pending', 'archived', '骝', '2024-08-08'],
   ['SHM-0025', '乌云', 'mare', '2018-01-20', 'base-hulun', 'SHM-0010', 'verified', 'SHM-0013', 'verified', 'active', '黑', '2026-04-19'],
   ['SHM-0026', '阿尔山', 'gelding', '2014-06-06', 'base-xilin', 'SHM-0006', 'verified', 'SHM-0009', 'verified', 'active', '青', '2025-12-12'],
-  ['SHM-0027', '苏和', 'stallion', null, 'base-chahar', null, 'missing', null, 'missing', 'pending_review', null, '2026-10-28'],
+  ['SHM-0027', '苏和', 'stallion', null, 'base-chahar', 'SHM-0004', 'pending', 'SHM-0007', 'pending', 'pending_review', null, '2026-10-28'],
   ['SHM-0028', '其木格', 'mare', '2021-10-05', 'base-hulun', 'SHM-0002', 'pending', null, 'missing', 'active', '栗', '2026-08-08'],
-  ['SHM-0029', '道尔基', 'stallion', '2009-09-09', 'base-xilin', null, 'missing', null, 'missing', 'transferred', '骝', '2023-05-05'],
+  ['SHM-0029', '道尔基', 'stallion', '2009-09-09', 'base-xilin', 'SHM-0033', 'pending', 'SHM-0034', 'pending', 'transferred', '骝', '2023-05-05'],
   ['SHM-0030', '娜木吉拉', 'mare', '2017-02-28', 'base-chahar', 'SHM-0004', 'verified', 'SHM-0013', 'verified', 'active', '花', '2026-09-30'],
+  ['SHM-0031', '巴根', 'stallion', '1996-04-02', 'base-xilin', 'SHM-0043', 'pending', 'SHM-0044', 'pending', 'active', '青', '2025-12-01'],
+  ['SHM-0032', '塔娜', 'mare', '1998-05-18', 'base-xilin', 'SHM-0045', 'pending', 'SHM-0046', 'pending', 'active', '栗', '2025-12-01'],
+  ['SHM-0033', '哈斯', 'stallion', '1995-03-11', 'base-xilin', 'SHM-0047', 'pending', 'SHM-0048', 'pending', 'active', '骝', '2025-12-01'],
+  ['SHM-0034', '斯琴', 'mare', '1997-06-09', 'base-xilin', 'SHM-0043', 'pending', 'SHM-0049', 'pending', 'active', '黑', '2025-12-01'],
+  ['SHM-0035', '孟克', 'stallion', '1994-04-21', 'base-chahar', 'SHM-0047', 'pending', 'SHM-0050', 'pending', 'active', '青', '2025-12-01'],
+  ['SHM-0036', '敖登', 'mare', '1996-07-14', 'base-chahar', 'SHM-0045', 'pending', 'SHM-0046', 'pending', 'active', '花', '2025-12-01'],
+  ['SHM-0037', '宝音', 'stallion', '1993-02-08', 'base-hulun', 'SHM-0043', 'pending', 'SHM-0048', 'pending', 'active', '骝', '2025-12-01'],
+  ['SHM-0038', '花拉', 'mare', '1995-08-19', 'base-hulun', 'SHM-0045', 'pending', 'SHM-0049', 'pending', 'active', '栗', '2025-12-01'],
+  ['SHM-0039', '吉日嘎拉', 'stallion', '1992-05-03', 'base-hulun', 'SHM-0047', 'pending', 'SHM-0050', 'pending', 'active', '黑', '2025-12-01'],
+  ['SHM-0040', '乌云花', 'mare', '1994-09-27', 'base-hulun', 'SHM-0043', 'pending', 'SHM-0044', 'pending', 'active', '青', '2025-12-01'],
+  ['SHM-0041', '特木尔', 'stallion', '1991-03-16', 'base-chahar', 'SHM-0043', 'pending', 'SHM-0049', 'pending', 'active', '骝', '2025-12-01'],
+  ['SHM-0042', '娜日', 'mare', '1993-11-02', 'base-chahar', 'SHM-0045', 'pending', 'SHM-0050', 'pending', 'active', '栗', '2025-12-01'],
+  ['SHM-0043', '钢苏和', 'stallion', '1984-04-12', 'base-xilin', null, 'missing', null, 'missing', 'active', '青', '2025-12-01'],
+  ['SHM-0044', '白音', 'mare', '1986-06-21', 'base-xilin', null, 'missing', null, 'missing', 'active', '花', '2025-12-01'],
+  ['SHM-0045', '那顺', 'stallion', '1983-03-08', 'base-xilin', null, 'missing', null, 'missing', 'active', '骝', '2025-12-01'],
+  ['SHM-0046', '翠花', 'mare', '1985-08-15', 'base-xilin', null, 'missing', null, 'missing', 'active', '栗', '2025-12-01'],
+  ['SHM-0047', '呼和', 'stallion', '1982-05-19', 'base-hulun', null, 'missing', null, 'missing', 'active', '黑', '2025-12-01'],
+  ['SHM-0048', '金花', 'mare', '1984-09-03', 'base-hulun', null, 'missing', null, 'missing', 'active', '青', '2025-12-01'],
+  ['SHM-0049', '萨日朗', 'mare', '1985-04-28', 'base-chahar', null, 'missing', null, 'missing', 'active', '骝', '2025-12-01'],
+  ['SHM-0050', '阿茹娜', 'mare', '1986-07-11', 'base-chahar', null, 'missing', null, 'missing', 'active', '黑', '2025-12-01'],
 ]
 
 export function sceneBeside(photo: string) {
   const index = photos.indexOf(photo)
-  return photos[(Math.max(0, index) + 4) % photos.length] ?? photo
+  if (index < 0) return photos[portraitCount] ?? photos[0]
+  return photos[(index + portraitCount) % photos.length] ?? photo
+}
+
+export function sparePhoto(seed: string) {
+  const pool = photos.slice(portraitCount)
+  const n = [...seed].reduce((sum, char) => sum + char.charCodeAt(0), 0)
+  return pool[n % pool.length] ?? photos[0]
+}
+
+const stallionNames = ['巴雅尔图', '朝克图', '特古斯', '乌力吉', '宝力道', '青格乐', '额尔敦图', '那木斯来', '满达呼', '阿尤尔', '道布钦', '苏乙拉图', '呼日勒', '那仁朝克', '孟和巴雅尔', '诺尔布', '额日和', '巴图孟和', '乌恩其', '斯日古楞', '哈斯巴根', '特木勒', '阿日嘎', '宝音贺希格', '吉呼郎', '达日玛', '乌日根', '毕力格', '高力套', '额尔德尼', '阿拉坦', '包金钢', '旺楚格', '普日布', '策登', '达木丁', '官布', '扎木苏', '青巴特尔', '呼和巴雅尔']
+const mareNames = ['斯琴高娃', '乌云其其格', '娜仁高娃', '托娅拉', '敖登格日勒', '萨仁其其格', '白音高娃', '金高娃', '花日娜', '其其格玛', '春梅', '苏布达', '格日乐', '其木格玛', '娜日娜', '乌兰其其格', '塔娜其其格', '宝音高娃', '哈斯高娃', '诺敏其其格', '额尔敦其其格', '吉日嘎拉玛', '阿茹罕', '斯琴格日勒', '乌云格日勒', '娜仁托娅', '苏日高娃', '青格勒', '巴达玛', '满达日娃', '道日娜', '乌日罕', '格根塔娜', '苏伦高娃', '扎娜', '米娜', '伊拉图雅', '阿丽玛', '那日斯', '呼和其其格']
+const ancestorCoats = ['青', '骝', '栗', '黑', '花']
+
+function ancestorHash(seed: string) {
+  let n = 0
+  for (const char of seed) n = (n * 33 + char.charCodeAt(0)) >>> 0
+  return n
+}
+
+function ancestorChildId(id: string) {
+  if (!id.startsWith('P')) return null
+  const body = id.slice(1)
+  const sideChar = body.at(-1)
+  if (sideChar !== 'S' && sideChar !== 'D') return null
+  const parent = body.slice(0, -1)
+  if (!/^\d+[SD]*$/.test(parent)) return null
+  return /[SD]/.test(parent) ? `P${parent}` : `SHM-${parent}`
+}
+
+function ancestorId(childId: string, side: 'sire' | 'dam') {
+  const stem = childId.startsWith('SHM-') ? childId.slice(4) : childId.startsWith('P') ? childId.slice(1) : childId
+  return `P${stem}${side === 'sire' ? 'S' : 'D'}`
+}
+
+function yearOf(horse: Horse) {
+  const year = Number(horse.birth_date?.slice(0, 4))
+  return Number.isFinite(year) && year > 1850 ? year : 1990
+}
+
+function makeAncestor(child: Horse, side: 'sire' | 'dam'): Horse {
+  const horse_id = ancestorId(child.horse_id, side)
+  const n = ancestorHash(horse_id)
+  const names = side === 'sire' ? stallionNames : mareNames
+  const year = yearOf(child) - 8 - (n % 5)
+  const month = String((n % 12) + 1).padStart(2, '0')
+  const day = String((n % 27) + 1).padStart(2, '0')
+  return {
+    id: horse_id,
+    horse_id,
+    name: names[n % names.length] ?? names[0],
+    sex: side === 'sire' ? 'stallion' : 'mare',
+    birth_date: `${year}-${month}-${day}`,
+    breed_id: 'sunflower',
+    coat_color: ancestorCoats[n % ancestorCoats.length] ?? '青',
+    photo: sparePhoto(horse_id),
+    base_id: child.base_id,
+    sire_horse_id: null,
+    dam_horse_id: null,
+    sire_verification: 'missing',
+    dam_verification: 'missing',
+    status: 'active',
+    updated_at: '2025-12-01',
+    isDemo: true,
+  }
+}
+
+export function withAncestors(horses: readonly Horse[], centerId: string, depth: number): Horse[] {
+  const byId = new Map(horses.map(horse => [horse.horse_id, horse]))
+
+  function resolve(id: string): Horse | null {
+    const found = byId.get(id)
+    if (found) return found
+    const childId = ancestorChildId(id)
+    if (!childId) return null
+    const child = resolve(childId)
+    if (!child) return null
+    const side = id.endsWith('S') ? 'sire' : 'dam'
+    const horse = makeAncestor(child, side)
+    byId.set(horse.horse_id, horse)
+    return horse
+  }
+
+  function fill(id: string, left: number) {
+    const horse = resolve(id)
+    if (!horse || left <= 1) return
+    let next = horse
+    if (!next.sire_horse_id) {
+      const sire = makeAncestor(next, 'sire')
+      byId.set(sire.horse_id, sire)
+      next = { ...next, sire_horse_id: sire.horse_id, sire_verification: 'pending' }
+    }
+    if (!next.dam_horse_id) {
+      const dam = makeAncestor(next, 'dam')
+      byId.set(dam.horse_id, dam)
+      next = { ...next, dam_horse_id: dam.horse_id, dam_verification: 'pending' }
+    }
+    if (next !== horse) byId.set(next.horse_id, next)
+    if (next.sire_horse_id) fill(next.sire_horse_id, left - 1)
+    if (next.dam_horse_id) fill(next.dam_horse_id, left - 1)
+  }
+
+  if (!resolve(centerId)) return [...horses]
+  fill(centerId, depth)
+  return [...byId.values()]
 }
 
 function horses(): Horse[] {
@@ -75,7 +193,7 @@ function horses(): Horse[] {
     birth_date: row[3],
     breed_id: 'sunflower',
     coat_color: row[10],
-    photo: photos[index % photos.length] ?? photos[0],
+    photo: photos[index] ?? photos[0],
     base_id: row[4],
     sire_horse_id: row[5],
     sire_verification: row[6],

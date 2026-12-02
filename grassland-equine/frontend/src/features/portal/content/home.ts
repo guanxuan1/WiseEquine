@@ -8,6 +8,7 @@ export const media = {
   racing: '/media/racing.webp',
   championFilm: null as string | null,
   film: '/media/grassland-film.mp4' as string | null,
+  filmLoop: '/media/grassland-loop.mp4' as string | null,
   filmPoster: '/media/film-poster.webp',
   mareFoal: '/media/mare-foal.webp',
   sirePortrait: '/media/sire-portrait.webp',
