@@ -1,0 +1,337 @@
+@reference "../../../../styles/global.css";
+
+/* 草原影像手记：一片暮归实景，加一条横向照片带。
+   照片带随页面滚动横向推进，图注的时间码对应门户影片中的位置。
+   暮归这张照片铺成整节共用的场景层，宣言与照片带都浮在它之上，
+   颜色取本项目令牌：浅青柠作强调，与场记首屏同一套色板。 */
+.sunflower-gallery {
+  --sf-gallery-lime: var(--citron);
+  --sf-gallery-paper: var(--parchment);
+  --sf-gallery-ink: var(--ink);
+  position: relative;
+  background: #101a14;
+  color: var(--sf-gallery-ink);
+}
+
+/* 场景层：随滚动钉在视口上，宣言与照片带共用这一片暮归实景。
+   照片本身是逆光剪影，底子已经暗，压暗层只负责把字托住，不遮轮廓。
+   负外边距让这一层不占文流高度，否则宣言标题会被顶到屏幕以下。 */
+.sunflower-gallery__scene {
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  height: 100svh;
+  margin-bottom: -100svh;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sunflower-gallery__cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sunflower-gallery__veil {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, #101a14d6 0%, #101a14a8 30%, #101a1461 54%, #101a1426 76%, #101a141a 100%),
+    linear-gradient(90deg, #101a148c 0%, #101a1400 58%);
+}
+
+/* 宣言：标题落在场景上半幅的净空里。 */
+.sunflower-gallery__manifesto {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(6rem, 11vw, 12rem) 5vw;
+  background: transparent;
+  color: var(--sf-gallery-paper);
+  text-align: center;
+}
+
+.sunflower-gallery__manifesto h2 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  font: 650 clamp(2.7rem, 6.5vw, 8.6rem)/1.06 var(--display);
+  letter-spacing: -.045em;
+  text-transform: none;
+}
+
+.sunflower-gallery__wipe {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  padding: .075em .12em .1em;
+}
+
+.sunflower-gallery__wipe em {
+  color: var(--sf-gallery-lime);
+  font-style: normal;
+}
+
+.sunflower-gallery__manifesto p {
+  max-width: 34em;
+  margin: 1.75rem auto 0;
+  font: 400 clamp(.91rem, 1.1vw, 1.2rem)/1.9 var(--body);
+  letter-spacing: .025em;
+  color: #d4dccd;
+}
+
+/* 逐字擦出：标题滚进视口才播，播完退回原样。 */
+.sunflower-gallery__wipe::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--sf-gallery-lime);
+  pointer-events: none;
+}
+
+/* 未进入视口前不播擦字：色块停在左侧画面外，标题原样可读。 */
+.sunflower-gallery__manifesto h2:not([data-revealed]) .sunflower-gallery__wipe::after {
+  transform: translateX(-102%);
+}
+
+.sunflower-gallery__manifesto h2[data-revealed] .sunflower-gallery__wipe::after {
+  animation: sunflower-gallery-wipe .68s cubic-bezier(.74, 0, .21, 1) both;
+}
+
+.sunflower-gallery__wipe:nth-child(2)::after {
+  animation-delay: .07s;
+}
+
+@keyframes sunflower-gallery-wipe {
+  0% {
+    transform: translateX(-102%);
+  }
+
+  43% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(102%);
+  }
+}
+
+/* 照片带：桌面贴顶，随滚动横向推进。底子透出场景层，照片浮在暮归实景上。 */
+.sunflower-gallery__viewport {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 100svh;
+  overflow: hidden;
+  background: transparent;
+}
+
+.sunflower-gallery__track {
+  display: flex;
+  width: max-content;
+  height: 100%;
+  align-items: center;
+  gap: clamp(1.75rem, 4vw, 6rem);
+  padding: 3rem 8vw;
+  transform: translateX(var(--sf-gallery-shift, 0px));
+}
+
+.sunflower-gallery__photo {
+  display: flex;
+  min-width: 0;
+  flex: none;
+  flex-direction: column;
+  width: min(27vw, 50vh);
+  transform: translateY(-5vh);
+}
+
+.sunflower-gallery__photo--1 {
+  width: min(17vw, 34vh);
+  transform: translateY(18vh);
+}
+
+.sunflower-gallery__photo--2 {
+  width: min(23vw, 34vh);
+  transform: translateY(-13vh);
+}
+
+.sunflower-gallery__photo--3 {
+  width: min(28vw, 48vh);
+  transform: translateY(13vh);
+}
+
+.sunflower-gallery__photo img {
+  width: 100%;
+  height: clamp(9rem, 40vh, 32vw);
+  object-fit: cover;
+  border-radius: 1px;
+}
+
+.sunflower-gallery__photo--1 img {
+  height: clamp(7rem, 23vh, 22vw);
+}
+
+.sunflower-gallery__photo--2 img {
+  height: clamp(10rem, 35vh, 30vw);
+}
+
+.sunflower-gallery__photo figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .55rem 0;
+  border-bottom: 1px solid rgb(246 245 233 / .34);
+  font: 650 clamp(.65rem, .78vw, .85rem)/1.3 var(--body);
+  letter-spacing: .06em;
+  color: #e2e8d8;
+  text-shadow: 0 1px 6px rgb(8 13 8 / .8);
+}
+
+.sunflower-gallery__photo figcaption span:last-child {
+  font-family: ui-monospace, Consolas, monospace;
+  font-weight: 450;
+  color: #b9c2ae;
+}
+
+/* 通栏标题：插在照片带中间，读到才出现。 */
+.sunflower-gallery__note {
+  flex: none;
+  width: 27vw;
+  margin: 0;
+  font: 650 clamp(2.8rem, 5.3vw, 7rem)/1.3 var(--display);
+  letter-spacing: .02em;
+  color: var(--sf-gallery-paper);
+  text-shadow: 0 2px 18px rgb(8 13 8 / .75);
+}
+
+.sunflower-gallery__note span,
+.sunflower-gallery__note em {
+  display: block;
+}
+
+.sunflower-gallery__note em {
+  color: var(--sf-gallery-lime);
+  font-style: normal;
+}
+
+/* 原生滚动时间线可用时，位移交给 CSS，脚本只在布局时量一次行程。 */
+@media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .sunflower-gallery__viewport {
+      view-timeline-name: --sf-gallery;
+      view-timeline-inset: 0;
+    }
+
+    .sunflower-gallery__track {
+      animation: sunflower-gallery-pan linear both;
+      animation-timeline: --sf-gallery;
+      animation-range: contain 0% contain 100%;
+      transform: none;
+    }
+  }
+}
+
+@keyframes sunflower-gallery-pan {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(calc(-1 * var(--sf-gallery-travel, 0px)));
+  }
+}
+
+/* 窄屏与减动效：不横向平移，照片带改成两列网格按顺序排下来。 */
+@media (max-width: 760px), (prefers-reduced-motion: reduce) {
+  /* 场景层改为铺满整节，不再跟随滚动钉住，照片网格直接排在上面。
+     负外边距要一并撤掉，否则整节高度会被抽掉一屏。 */
+  .sunflower-gallery__scene {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    margin-bottom: 0;
+  }
+
+  /* 整节变高，竖向的压暗层不再按一屏的高度排，改为均匀压住。 */
+  .sunflower-gallery__veil {
+    background:
+      linear-gradient(180deg, #101a14e0 0%, #101a14d6 40%, #101a14d9 100%),
+      linear-gradient(90deg, #101a1499 0%, #101a1422 55%);
+  }
+
+  .sunflower-gallery__viewport {
+    position: relative;
+    height: auto;
+    overflow: visible;
+    background: transparent;
+  }
+
+  .sunflower-gallery__track {
+    display: grid;
+    width: auto;
+    height: auto;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: 2.5rem 1rem;
+    padding: 3.5rem 5vw;
+    transform: none;
+  }
+
+  .sunflower-gallery__note {
+    grid-column: 1/-1;
+    width: auto;
+    margin: 1.5rem auto;
+    text-align: center;
+  }
+
+  .sunflower-gallery__photo {
+    width: 100%;
+    transform: none;
+  }
+
+  .sunflower-gallery__photo:nth-of-type(even) {
+    margin-top: 2.5rem;
+  }
+
+  .sunflower-gallery__photo img {
+    height: auto;
+    aspect-ratio: 4/5;
+    object-fit: cover;
+  }
+
+  .sunflower-gallery__photo--1 img,
+  .sunflower-gallery__photo--3 img {
+    aspect-ratio: 1.08;
+  }
+
+  .sunflower-gallery__photo figcaption {
+    display: block;
+    line-height: 1.5;
+  }
+
+  .sunflower-gallery__photo figcaption span:last-child {
+    display: block;
+    opacity: .8;
+  }
+}
+
+@media (max-width: 760px) {
+  .sunflower-gallery__manifesto {
+    padding: 6rem 4vw;
+  }
+
+  .sunflower-gallery__manifesto p {
+    max-width: 22em;
+  }
+}
+
+/* 减动效：不擦字，标题直接可读。 */
+@media (prefers-reduced-motion: reduce) {
+  .sunflower-gallery__wipe::after {
+    display: none;
+  }
+}

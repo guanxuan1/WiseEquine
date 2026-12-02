@@ -43,3 +43,22 @@ Invoke-RestMethod http://127.0.0.1:8080/api/v1/portal/topics | ConvertTo-Json -D
 - 持久化生成器通过 2 项，覆盖精确表范围、生成源码编译和无效输入。检查服务 JAR，确认生成器和模板引擎未进入运行包。
 
 本地回归共 7 项通过、0 项失败、0 项跳过。
+
+## 2026-12-02 本机联机复验
+
+从后端根目录运行 `mvnw.cmd "-Dequine.build.dir=target/verify" clean verify`，五个模块全部构建成功。随后用 JDK 21 启动构建产物 `equine-bootstrap/target/verify/grassland-equine-service-0.1.0-SNAPSHOT.jar`，绑定 `127.0.0.1:8080`，Spring Boot 4.0.9 / Tomcat 11.0.27 启动耗时 3.4 秒，启动日志无错误。
+
+HTTP 入口实测结果：
+
+| 请求 | 响应 |
+| --- | --- |
+| `GET /api/v1/portal/topics` | 200，返回四个公开专题的中文标题 |
+| `POST /api/v1/portal/topics` | 405 |
+| `GET /api/v1/portal/topics/` | 403 |
+| `GET /actuator/health` | 403 |
+| `GET /api/v1/admin/topics` | 403 |
+| `GET /api/v2/portal/topics` | 403 |
+
+前端以 Vite 代理 `/api` 指向该服务，浏览器经代理读取目录返回 200。
+
+本次未连接 MySQL 实例，未调用 DashScope 推理。仓库内不含测试源码目录，`mvnw verify` 的 surefire 阶段显示 “No tests to run”，因此上一节记录的 7 项回归无法在当前工作区重跑；上节数据来自 2026-12-01 的本地测试源码。
