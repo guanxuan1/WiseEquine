@@ -146,7 +146,7 @@
 /* 主标题：巨标，负字距。参照站的 -2.5 ~ -3.3px 是「高级感」来源 */
 .portal-smart__masthead h1 {
   margin-top: .9rem;
-  font: 700 clamp(3.4rem, 8.4vw, 8.2rem)/.94 var(--display);
+  font: 700 clamp(2.1rem, 4vw, 3.5rem)/1 var(--display);
   letter-spacing: -.045em;
   text-wrap: balance;
 }
@@ -155,7 +155,7 @@
 .portal-smart__english {
   margin-top: .5rem;
   color: var(--smoke);
-  font: 400 clamp(1.4rem, 3vw, 2.6rem)/1.1 var(--ref-display);
+  font: 400 clamp(1rem, 1.9vw, 1.5rem)/1.15 var(--ref-display);
   letter-spacing: .02em;
 }
 
@@ -181,7 +181,7 @@
   margin-bottom: clamp(1.8rem, 3.6vw, 3rem);
   padding-top: 1rem;
   border-top: 3px solid var(--citron);
-  font: 700 clamp(1.9rem, 3.6vw, 3.2rem)/1.1 var(--display);
+  font: 700 clamp(1.45rem, 2.1vw, 2rem)/1.2 var(--display);
   letter-spacing: -.035em;
 }
 
@@ -308,7 +308,7 @@
 /* 大标题：负字距是这一层「高级感」的来源 */
 .portal-smart__overview-title {
   margin-top: .5rem;
-  font: 700 clamp(2.4rem, 5.4vw, 4.6rem)/1.04 var(--display);
+  font: 700 clamp(1.6rem, 3.1vw, 2.75rem)/1.1 var(--display);
   letter-spacing: -.035em;
 }
 
@@ -380,7 +380,7 @@
 
 /* 巨号数字：参照站的字号阶用 700 字重 + 紧字距 */
 .portal-smart__figure-value b {
-  font: 700 clamp(3.4rem, 6.4vw, 5.4rem)/.86 var(--display);
+  font: 700 clamp(2rem, 3.7vw, 3.1rem)/1 var(--display);
   font-variant-numeric: tabular-nums;
   letter-spacing: -.055em;
 }
@@ -453,7 +453,7 @@
 
 /* 年份：数字用等宽字形，超大字号压在左侧成一列刻度 */
 .portal-smart__timeline-year {
-  font: 700 clamp(2rem, 3.4vw, 3rem)/1 var(--display);
+  font: 700 clamp(1.3rem, 2.1vw, 1.9rem)/1 var(--display);
   font-variant-numeric: tabular-nums;
   letter-spacing: -.045em;
 }
@@ -562,7 +562,7 @@
 
 .portal-smart__event h3 {
   margin-top: .55rem;
-  font: 700 clamp(1.4rem, 2.9vw, 2.5rem)/1.28 var(--display);
+  font: 700 clamp(1.05rem, 1.75vw, 1.6rem)/1.3 var(--display);
   letter-spacing: -.025em;
 }
 
@@ -600,7 +600,7 @@
 }
 
 .portal-smart__heat-label {
-  font: 700 clamp(1.25rem, 2.1vw, 1.8rem)/1.2 var(--display);
+  font: 700 clamp(1rem, 1.5vw, 1.35rem)/1.25 var(--display);
   letter-spacing: -.02em;
 }
 
@@ -663,14 +663,14 @@
 
 .portal-smart__story-english {
   color: var(--smart-muted);
-  font: 400 clamp(1.5rem, 3vw, 2.6rem)/1.1 var(--body);
+  font: 400 clamp(1rem, 1.9vw, 1.5rem)/1.15 var(--body);
   letter-spacing: .02em;
 }
 
 .portal-smart__story-head h2 {
   margin-top: .3rem;
   color: var(--ivory);
-  font: 700 clamp(2.6rem, 6vw, 5rem)/1.08 var(--display);
+  font: 700 clamp(1.7rem, 3.4vw, 3rem)/1.1 var(--display);
   letter-spacing: -.035em;
 }
 
@@ -779,7 +779,7 @@
 .portal-smart__chapter h3 {
   margin: 0 0 1.1rem;
   color: var(--smart-text);
-  font: 700 clamp(1.7rem, 3.1vw, 2.9rem)/1.28 var(--ref-display);
+  font: 700 clamp(1.2rem, 1.9vw, 1.75rem)/1.3 var(--ref-display);
   letter-spacing: -.02em;
   text-wrap: balance;
 }
@@ -794,7 +794,7 @@
   float: inline-start;
   margin-inline-end: .12em;
   color: var(--olive);
-  font: 700 3.1em/.82 var(--ref-display);
+  font: 700 2.1em/.9 var(--ref-display);
   letter-spacing: -.04em;
 }
 

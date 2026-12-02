@@ -165,7 +165,7 @@ export function FanCards({ cards, title, english }: FanCardsProps) {
         // 转角与间距都随视口收窄（degStep / spreadScale），
         // 否则窄屏最外卡会被挤出视口。
         const deg = (index - axis) * 6.5 * degStep
-        const spread = 0.42 * spreadScale
+        const spread = 0.52 * spreadScale
         // ④ z 序：中心最高，向外递减
         const z = 10 - Math.round(Math.abs(index - axis))
         const offset = index - axis
@@ -197,16 +197,16 @@ export function FanCards({ cards, title, english }: FanCardsProps) {
         // 入场延迟：从中心向外的涟漪
         const delay = Math.abs(index - axis) * 70
         /*
-         * 扇片的形状（照原站实测的「更宽更扁」）：
+         * 扇片的形状（照原站实测）：
          *   原站各卡高宽比 = 1.749 / 1.538 / 1.392 / 1.276（中心→最外）
-         *   外侧卡更宽、但更矮 —— 这才是扇片该有的样子。
-         *   之前把外侧卡整体等比放大是错的：卡变高后底边掉出框架，
-         *   而底边出框又与「中心最高」的凸形互相矛盾，无解。
+         *   渲染宽度 267 / 301 / 316 / 323px —— 都是细长款。
          *
-         * perspective 控制宽度（外侧更宽），ratio 控制高宽比（外侧更扁）。
+         * ratio 给的是「高宽比」，中心 1.75、最外 1.28：
+         *   中心窄而高、最外宽而扁，跟真折扇一样。
+         *   之前用 1.283 起头（接近方形），看着就太宽了。
          */
-        const perspective = 1 + Math.pow(Math.abs(offset), 1.15) * 0.06
-        const ratio = 1.283 - Math.pow(Math.abs(offset), 1.1) * 0.075
+        const perspective = 1 + Math.pow(Math.abs(offset), 1.15) * 0.032
+        const ratio = 1.75 - Math.pow(Math.abs(offset), 1.1) * 0.115
 
         /* ---------------------------------------------------------------
          * 邻避让：算出每张卡在「有悬停」时该让开多远、让开多少角度。
@@ -216,6 +216,8 @@ export function FanCards({ cards, title, english }: FanCardsProps) {
          *   右侧 d=1: +149.3px Δdeg +1.5°   |  d=2: +85.3px Δdeg +1.0°
          *         d=3: +35.6px  Δdeg +0.75°  |  d=4: 0（已抵边界）
          *   焦点卡: 上浮 33px、放大 0.075、角度不变、z 置顶
+         *   （原站的 0.075 太小、焦点卡几乎看不出来，
+         *     这里放大到 0.18 + 上浮 56px，让它完整浮出扇面）
          *
          * 避让量直接用原站实测的像素值，桌面端可与原站逐像素对齐。
          * 左右不对称是原站本来的样子：左侧只让半卡宽，因为左边更挤。
@@ -237,8 +239,13 @@ export function FanCards({ cards, title, english }: FanCardsProps) {
         const dodgeDeg = active && dist > 0
           ? (isLeft ? -1 : 1) * Math.min(1.6, 1.6 / Math.pow(dist, 0.7))
           : 0
-        // 焦点卡的上浮与放大（照原站：上浮 33px，净放大 0.075）
-        const focusLift = hovered === index ? 33 : 0
+        /*
+         * 焦点卡的上浮与放大。
+         * 原站是上浮 33px、净放大 0.075，视觉上几乎看不出来 ——
+         * 卡片被邻居压着，焦点卡露出的那一小块辨识度不够。
+         * 这里放大到 0.18、上浮 56px，让焦点卡完整地浮出扇面。
+         */
+        const focusLift = hovered === index ? 56 : 0
 
         const side = hovered === null
           ? 'none'
@@ -270,7 +277,7 @@ export function FanCards({ cards, title, english }: FanCardsProps) {
             // 高宽比：外侧卡更扁（照原站 1.749 → 1.276）
             '--fan-card-ratio': ratio.toFixed(4),
             // 焦点卡的交互放大（临时超出布局宽度，与原站一致）
-            '--fan-focus-scale': hovered === index ? '1.075' : '1',
+            '--fan-focus-scale': hovered === index ? '1.18' : '1',
           } as CSSProperties}
         >
           <figure className="fan-cards__media">

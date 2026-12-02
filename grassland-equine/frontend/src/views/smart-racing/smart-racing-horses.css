@@ -54,7 +54,7 @@
 }
 
 .portal-smart__horses-title {
-  font: 700 clamp(2.9rem, 6.4vw, 6.1rem)/.88 var(--ref-body, sans-serif);
+  font: 700 clamp(1.9rem, 3.5vw, 3.05rem)/1 var(--ref-body, sans-serif);
   letter-spacing: -.05em;
   text-wrap: balance;
 }
@@ -71,7 +71,7 @@
 }
 
 .portal-smart__horses-count b {
-  font-size: 1.5rem;
+  font-size: 1.1rem;
   font-variant-numeric: tabular-nums;
   letter-spacing: -.04em;
 }
@@ -207,7 +207,7 @@
 }
 
 .portal-smart__horse-body h3 {
-  font: 700 clamp(1.35rem, 1.7vw, 1.75rem)/1.05 var(--ref-body, sans-serif);
+  font: 700 clamp(1.05rem, 1.35vw, 1.3rem)/1.1 var(--ref-body, sans-serif);
   letter-spacing: -.04em;
 }
 
@@ -229,7 +229,7 @@
   inset-inline-start: 1rem;
   z-index: 4;
   color: var(--ref-paper, #fcfcfa);
-  font: 700 clamp(2rem, 3.4vw, 3.1rem)/1 var(--ref-body, sans-serif);
+  font: 700 clamp(1.3rem, 2.1vw, 1.9rem)/1 var(--ref-body, sans-serif);
   letter-spacing: -.05em;
   font-variant-numeric: tabular-nums;
   mix-blend-mode: difference;
