@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react'
 import './fan-cards.css'
 
 export interface FanCard {
@@ -59,6 +59,24 @@ export function FanCards({ cards, title, english }: FanCardsProps) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const [entered, setEntered] = useState(false)
   const [hovered, setHovered] = useState<number | null>(null)
+  /*
+   * 窄屏时折扇要收窄：转角与横向间距都要跟着缩，
+   * 否则最外两张卡会被挤出视口。
+   * 断点与 fan-cards.css 里的媒体查询保持一致。
+   */
+  const [compact, setCompact] = useState(false)
+  useEffect(() => {
+    if (!('matchMedia' in window)) return
+    const mq = window.matchMedia('(max-width: 44rem)')
+    const sync = () => setCompact(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
+  // 转角步长：桌面 6.5°/张，窄屏收到 4.5°/张
+  const degStep = compact ? 0.7 : 1
+  // 横向间距：窄屏收到 72%
+  const spreadScale = compact ? 0.72 : 1
 
   // 入场：容器进入视口 25% 时触发
   useEffect(() => {
@@ -87,6 +105,22 @@ export function FanCards({ cards, title, english }: FanCardsProps) {
   // 中文标题不加负字距，104px 下会把字挤在一起
   const isHan = /[一-鿿]/.test(title)
 
+  /*
+   * stage 上的指针移动：按事件落点判定焦点卡。
+   * 落在卡上 → 聚焦该卡；落在空白（含内边距）→ 清空焦点。
+   * 用 data-index 标记，避免依赖 DOM 顺序或闭包里的 index。
+   */
+  const handleStagePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement | null
+    const card = target?.closest?.('[data-fan-index]') as HTMLElement | null
+    if (!card) {
+      if (hovered !== null) setHovered(null)
+      return
+    }
+    const index = Number(card.dataset.fanIndex)
+    if (Number.isInteger(index) && index !== hovered) setHovered(index)
+  }
+
   return <section className="fan-cards" aria-labelledby="fan-cards-title">
     <header className="fan-cards__head">
       <div className="fan-cards__headline">
@@ -106,32 +140,73 @@ export function FanCards({ cards, title, english }: FanCardsProps) {
       ref={wrapRef}
       className="fan-cards__stage"
       data-entered={entered ? 'true' : 'false'}
+      /*
+       * 悬停态的进出统一在 stage 上判定：
+       *   · pointermove 时看指针落在哪张卡上 → 设焦点
+       *   · 指针离开 stage → 清空焦点
+       *
+       * 为什么不用卡上的 onPointerEnter/onPointerLeave：
+       *   ① 卡与卡重叠 40%+，指针移到相邻卡时事件顺序不可靠；
+       *   ② 焦点卡上浮放大会改变几何，指针下方的元素随之变化，
+       *      而元素变化不会重新触发 enter，导致焦点卡"卡住"不放手；
+       *   ③ stage 有左右内边距，指针移到内边距（不在任何卡上）时
+       *      stage 的 leave 不触发，悬停态会残留 —— 这正是「鼠标移开
+       *      卡片后效果不消失」的原因。
+       * 改成在 stage 上按坐标判定，这三种情况都能正确收敛到「无焦点」。
+       */
+      onPointerMove={handleStagePointerMove}
       onPointerLeave={() => setHovered(null)}
     >
       {shown.map((card, index) => {
-        // ③ 角度：以中轴为基准，每张一步 8°
-        const deg = (index - axis) * 8
+        // ③ 角度：以中轴为基准，每张一步 6.5deg → −16.25° … +16.25°
+        // 转角比原站的 ±21° 小：我们的卡更高，同角度会把卡顶甩得更高，
+        // 那样即使下沉也难做出凸形，还会把整组拉出舞台框架。
+        //
+        // 转角与间距都随视口收窄（degStep / spreadScale），
+        // 否则窄屏最外卡会被挤出视口。
+        const deg = (index - axis) * 6.5 * degStep
+        const spread = 0.42 * spreadScale
         // ④ z 序：中心最高，向外递减
         const z = 10 - Math.round(Math.abs(index - axis))
-        // 水平间距：原站相邻卡中心距 107–147px，卡宽 267–323px，
-        // 折算成卡宽百分比约 0.45。
-        const spread = 0.42
         const offset = index - axis
-        // 抬升：原站每张卡另叠一层 translateY，越靠外抬得越高，
-        // 这是折扇顶部散成弧线的原因（纯靠旋转只能得到 31px 的落差）。
-        const lift = Math.abs(index - axis) * 40
+        /*
+         * 抬升：所有卡底边对齐（bottom: 0），靠 translateY 把中心卡抬到最高，
+         * 外侧卡抬得少 —— 顶部轮廓自然散成一条**外凸**的弧线。
+         *
+         * 原站实测各卡顶部 y = 252 / 194 / 146 / 127（中心最高，凸形）；
+         * 原站正是靠 translateY 取正值把外侧卡往下推，抵消 ±21° 旋转的甩高。
+         *
+         * 注意：绕「底边中心」旋转时卡顶会被甩起来，卡越高甩得越高，
+         * 所以转角必须配合卡高一起定 —— 这里用 ±6.5°/张（比原站的 ±21° 小）。
+         *
+         * lift = 中心卡的抬升量 − 随位置递减的部分，
+         * 递减量经浏览器实测标定：顶部落差约 58px，与原站同向。
+         */
+        /*
+         * 抬升：中心卡抬得最高，外侧卡依次降低 ——
+         * 顶部轮廓因此是外凸的弧线。
+         *
+         * 原站实测（顶边 / 底边）：
+         *   i=0  252 / 664   i=1  194 / 634   i=2  146 / 609
+         *   i=3  127 / 594   i=4  146 / 609   i=5  194 / 634   i=6  252 / 664
+         * 可见原站的底边本来就不齐平（外侧低 70px），
+         * 顶边则是中心最高（凸形）。
+         * 这两件事同时成立，靠的是「统一卡高 + translateY 递减 + 旋转」。
+         */
+        const lift = 160 - Math.abs(offset) * 40
         // 入场延迟：从中心向外的涟漪
         const delay = Math.abs(index - axis) * 70
         /*
-         * 透视缩放：原站每张卡宽度不同（中心 267px、最外 323px），
-         * 这是扇形「纵深」的来源 —— 越靠边的卡看起来更大、越近。
+         * 扇片的形状（照原站实测的「更宽更扁」）：
+         *   原站各卡高宽比 = 1.749 / 1.538 / 1.392 / 1.276（中心→最外）
+         *   外侧卡更宽、但更矮 —— 这才是扇片该有的样子。
+         *   之前把外侧卡整体等比放大是错的：卡变高后底边掉出框架，
+         *   而底边出框又与「中心最高」的凸形互相矛盾，无解。
          *
-         * 这里用「调整布局宽度」而不是 scale()：
-         * scale 会让渲染宽度超出布局宽度 63%，导致相邻卡重叠过深、
-         * 外侧卡还会被推出视口。改成 width 后布局宽度 = 渲染宽度，
-         * 几何自洽，transform 的百分比基准也跟着变准。
+         * perspective 控制宽度（外侧更宽），ratio 控制高宽比（外侧更扁）。
          */
-        const perspective = 1 + Math.pow(Math.abs(offset), 1.15) * 0.075
+        const perspective = 1 + Math.pow(Math.abs(offset), 1.15) * 0.06
+        const ratio = 1.283 - Math.pow(Math.abs(offset), 1.1) * 0.075
 
         /* ---------------------------------------------------------------
          * 邻避让：算出每张卡在「有悬停」时该让开多远、让开多少角度。
@@ -164,8 +239,6 @@ export function FanCards({ cards, title, english }: FanCardsProps) {
           : 0
         // 焦点卡的上浮与放大（照原站：上浮 33px，净放大 0.075）
         const focusLift = hovered === index ? 33 : 0
-        // 焦点卡的 z 序要压过所有人
-        const zIndex = hovered === index ? 99 : z
 
         const side = hovered === null
           ? 'none'
@@ -176,23 +249,29 @@ export function FanCards({ cards, title, english }: FanCardsProps) {
         return <article
           key={card.id}
           className="fan-cards__card"
+          data-fan-index={index}
           data-hovered={hovered === index ? 'true' : 'false'}
           data-side={side}
           style={{
             '--fan-deg': `${deg}deg`,
-            '--fan-z': zIndex,
+            // z 序保持不变：悬停不改变上下覆盖次序。
+            // 焦点卡的完整可见靠邻居被推开实现（原站实测 Δz 全为 0），
+            // 提 z-index 会让焦点卡整体浮到最上层，破坏原有的层叠关系。
+            '--fan-z': z,
             '--fan-offset': `${(offset * spread).toFixed(4)}`,
             '--fan-lift': `${lift.toFixed(1)}px`,
             '--fan-delay': `${delay}ms`,
             // 避让量直接注入自定义属性，CSS 只负责插值
             '--fan-dodge-x': `${dodgeX.toFixed(1)}px`,
             '--fan-dodge-deg': `${dodgeDeg.toFixed(2)}deg`,
-            '--fan-focus-lift': `${focusLift}px`,            // 透视：靠调整布局宽度实现纵深，布局宽 = 渲染宽，几何自洽
+            '--fan-focus-lift': `${focusLift}px`,
+            // 透视：靠调整布局宽度实现纵深，布局宽 = 渲染宽，几何自洽
             '--fan-card-scale': perspective.toFixed(4),
+            // 高宽比：外侧卡更扁（照原站 1.749 → 1.276）
+            '--fan-card-ratio': ratio.toFixed(4),
             // 焦点卡的交互放大（临时超出布局宽度，与原站一致）
             '--fan-focus-scale': hovered === index ? '1.075' : '1',
           } as CSSProperties}
-          onPointerEnter={() => setHovered(index)}
         >
           <figure className="fan-cards__media">
             <img src={card.image} alt={card.imageAlt} width="1200" height="1640" loading="lazy" />

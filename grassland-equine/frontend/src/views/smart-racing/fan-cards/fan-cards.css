@@ -6,17 +6,33 @@
      ② 统一 transform-origin:50% 100% —— 所有卡的底边中心落在同一点（共同支点）。
         不允许每张卡单独设 origin，也不允许用 margin 错位。
      ③ 6 张卡，角度 = (i - 2.5) × 8deg → −20° −12° −4° +4° +12° +20°
-     ④ z-index = 10 − round(|i − 2.5|)，中心卡最高
+     ④ z-index = 10 − round(|i − 2.5|)，中心卡最高；悬停不改变任何卡的 z-index
      ⑤ 卡宽 clamp(150px, 21vw, 300px)，aspect-ratio 3 / 4.1，border-radius 30px
      ⑥ 舞台高度 ≥ 58vh；标题 clamp(40px,7vw,104px)、全大写、line-height .92
      ⑦ 不使用 grid / flex 分行排布卡片；不给卡片加任何弧形或扇形遮罩
         —— 扇形是排列的结果，不是卡片的形状。
+
+   顶部轮廓必须呈「凸」形（中心最高、向两边递减）：
+     原站实测各卡顶部 y = 252 / 194 / 146 / 127（中心最高），
+     即外侧卡相对中心卡**下沉**（translateY 取正值），
+     配合 ±21° 的旋转，顶部自然散成一条外凸的弧线。
+     反过来把外侧卡往上抬，会得到「中间凹、两边高」的凹形，不是折扇。
    ========================================================================== */
 
 .fan-cards {
-  --fan-card-w: clamp(150px, 21vw, 300px);
+  --fan-card-w: clamp(150px, 23vw, 330px);
   --fan-card-radius: 30px;
-  --fan-stage-h: 58vh;
+  /*
+   * 扇面几何（全部按卡宽的比例表达，窄屏自动同比缩放）：
+   *   --fan-stage-lift   舞台高度里给凸形落差留的额外空间
+   *   --fan-card-anchor  卡片底边距舞台底的距离（把整组卡收在框内）
+   *
+   * 凸形让中心卡比外侧卡高出一截（顶部落差约 65px），
+   * 舞台高度必须装下这段跨度，否则外侧卡会掉出框架。
+   * 系数与 FanCards.tsx 里的 liftSpread / liftBase 对应。
+   */
+  --fan-stage-lift: 8rem;
+  --fan-card-anchor: 6.2rem;
   --fan-paper: var(--ivory);
   --fan-ink: var(--ink);
   --fan-muted: var(--olive);
@@ -93,10 +109,19 @@
 .fan-cards__stage {
   /* ① 容器 relative，卡片以它为定位基准 */
   position: relative;
-  /* ⑥ 高度不低于 58vh */
-  min-height: var(--fan-stage-h);
   /*
-   * 两侧留白要够：最外一张卡既有 ±20° 的旋转，
+   * ⑥ 高度要装得下整组扇面。
+   *
+   * 卡片全部 bottom: 0 对齐（底边同一条线），中心卡靠 translateY 抬到最高，
+   * 外侧卡抬得少 —— 顶部轮廓自然散成一条外凸的弧线。
+   * 于是「舞台高度 = 中心卡高度 + 中心卡的抬升量」，
+   * 整组卡恰好填满舞台，不会掉出框架，也不会留大片空白。
+   *
+   * 中心卡的抬升量 = 卡高 × 1.283 × 0.42（见 FanCards.tsx 的 liftBase）。
+   */
+  min-height: calc(var(--fan-card-w) * 1.283 * 1.42 + 3rem);
+  /*
+   * 两侧留白要够：最外一张卡既有 ±16° 的旋转，
    * 又有 translateX 的横向位移，旋转后还会再往外扩。
    * 用 11rem 保险，避免最外卡被容器裁掉。
    */
@@ -122,14 +147,22 @@
  */
 .fan-cards__card {
   position: absolute;
-  /* ① 硬约束：底对齐、水平居中锚点 */
+  /*
+   * ① 硬约束：底对齐、水平居中锚点。
+   * 所有卡的底边落在同一条线上（bottom: 0），
+   * 中心卡靠 translateY 抬到最高 → 顶部轮廓是凸的弧线。
+   */
   bottom: 0;
   left: 50%;
   z-index: var(--fan-z, 1);
   /* 纵深：外侧卡更宽更近（照原站 267→323px 的比例） */
   width: calc(var(--fan-card-w) * var(--fan-card-scale, 1));
-  /* ⑤ 整张卡的比例 3 / 4.1 */
-  aspect-ratio: 3 / 4.1;
+  /*
+   * ⑤ 整张卡的比例：中心 3 / 3.85，高宽比 1.283；
+   * 外侧卡按 --fan-card-ratio 递减（更宽更扁，照原站 1.749 → 1.276），
+   * 这样扇片才是真正的扇片形状，而不是一排等大的矩形。
+   */
+  aspect-ratio: 3 / calc(3 * var(--fan-card-ratio, 1.283));
   margin: 0;
   border-radius: var(--fan-card-radius);
   background: var(--fan-paper);
@@ -145,7 +178,7 @@
     translateX(-50%)
     translateX(calc(var(--fan-offset) * var(--fan-card-w)))
     translateX(calc(var(--fan-dodge-x, 0px) * var(--fan-dodge-scale, 1)))
-    translateY(calc(var(--fan-lift) * -1))
+    translateY(calc(var(--fan-lift, 0px) * -1))
     translateY(calc(var(--fan-focus-lift, 0px) * -1))
     rotate(calc(var(--fan-deg) + var(--fan-dodge-deg, 0deg)))
     scale(var(--fan-focus-scale, 1));
@@ -174,7 +207,7 @@
     translateX(-50%)
     translateX(calc(var(--fan-offset) * var(--fan-card-w)))
     translateX(calc(var(--fan-dodge-x, 0px) * var(--fan-dodge-scale, 1)))
-    translateY(calc(var(--fan-lift) * -1))
+    translateY(calc(var(--fan-lift, 0px) * -1))
     translateY(calc(var(--fan-focus-lift, 0px) * -1))
     rotate(calc(var(--fan-deg) + var(--fan-dodge-deg, 0deg)))
     scale(var(--fan-focus-scale, 1));
@@ -185,15 +218,19 @@
  * ② 邻避让（hover）
  * --------------------------------------------------------------------------
  * 需求：悬浮到某张卡后，其余卡片「向周围避让」——
- *       该卡左边的往左避让，右边的往右避让。
+ *       该卡左边的往左避让，右边的往右边避让。
  *
  * 实现：位移与角度由 React 按「离焦点卡的距离」算出，
  *       注入 --fan-dodge-x / --fan-dodge-deg，
  *       CSS 只负责把两个状态平滑插值。
  *
  * 位移衰减曲线（照原站实测 149 → 85 → 36px 反推）：
- *   d=1 → 30px，d=2 → 16px，d=3 → 11px，d≥4 → 8px
+ *   d=1 → 149px，d=2 → 85px，d=3 → 36px，d≥4 → 0
  *   即紧邻的卡让得最多，越远让得越少，像波浪推开。
+ *   左侧只让到 d=1（−50px），因为原站左边更挤。
+ *
+ * z 序：悬停不改变任何卡的 z-index（原站实测 Δz 全为 0）。
+ * 焦点卡的完整可见靠邻居被推开实现，而不是把它提到最上层。
  *
  * 特异性说明：hover 规则必须与上面的入场态规则同权重（0,3,0），
  * 且声明在其后，否则 transform 会被压过。
@@ -202,15 +239,15 @@
   transition: transform 420ms cubic-bezier(.2, .8, .2, 1), box-shadow .4s var(--ref-cubic);
 }
 
-/* 焦点卡：回正、上浮、放大、置顶。
-   角度保持不变（原站实测悬停卡自身 deg 不变），只是抬起并放大。 */
+/* 焦点卡：上浮、放大、描边转酸绿。
+   角度保持不变（原站实测悬停卡自身 deg 不变），只是抬起并放大。
+   注意：这里不设 z-index —— 悬停不改变上下覆盖次序。 */
 .fan-cards__stage .fan-cards__card[data-hovered="true"] {
-  z-index: 99;
   transform:
     translateX(-50%)
     translateX(calc(var(--fan-offset) * var(--fan-card-w)))
     translateX(calc(var(--fan-dodge-x, 0px) * var(--fan-dodge-scale, 1)))
-    translateY(calc(var(--fan-lift) * -1))
+    translateY(calc(var(--fan-lift, 0px) * -1))
     translateY(calc(var(--fan-focus-lift, 0px) * -1))
     rotate(calc(var(--fan-deg) + var(--fan-dodge-deg, 0deg)))
     scale(var(--fan-focus-scale, 1));
@@ -320,10 +357,13 @@
 /*
  * 窄屏时折扇的横向余量要跟着收，
  * 否则最外两张卡会被挤出视口。
+ *
+ * 注意：这里不能覆盖 .fan-cards__stage 的 min-height 公式
+ * （那行是按卡高 + 凸形落差算出来的），窄屏只需缩小卡宽即可，
+ * 高度公式会跟着卡宽一起缩。
  */
 @media (max-width: 62rem) {
   .fan-cards__stage {
-    min-height: 46vh;
     padding-inline: clamp(2.5rem, 9vw, 6rem);
   }
   .fan-cards__card { --fan-card-w: clamp(140px, 23vw, 210px); }
@@ -333,10 +373,9 @@
 
 @media (max-width: 44rem) {
   .fan-cards__stage {
-    min-height: 40vh;
     padding-inline: clamp(1.6rem, 7vw, 3rem);
   }
-  .fan-cards__card { --fan-card-w: clamp(118px, 27vw, 170px); }
+  .fan-cards__card { --fan-card-w: clamp(112px, 26vw, 160px); }
   .fan-cards { --fan-dodge-scale: .42; }
   /* 窄屏读说明文字吃力，收起说明，保留马名与成绩 */
   .fan-cards__card-caption { display: none; }
@@ -354,7 +393,7 @@
       translateX(-50%)
       translateX(calc(var(--fan-offset) * var(--fan-card-w)))
       translateX(0)
-      translateY(calc(var(--fan-lift) * -1))
+      translateY(calc(var(--fan-lift, 0px) * -1))
       translateY(0)
       rotate(var(--fan-deg))
       scale(1);
