@@ -1,4 +1,11 @@
-import { galleryFocus, galleryPhoto, sunflowerGalleryNote, sunflowerGalleryPlates } from './sunflower-gallery.data'
+import {
+  galleryFocus,
+  galleryPhoto,
+  sunflowerGalleryCover,
+  sunflowerGalleryCoverFocus,
+  sunflowerGalleryNote,
+  sunflowerGalleryPlates,
+} from './sunflower-gallery.data'
 import { useSunflowerGallery } from './useSunflowerGallery'
 import './sunflower-gallery.css'
 
@@ -11,6 +18,8 @@ export function SunflowerGallery() {
 
   return <section className="sunflower-gallery" ref={sectionRef} aria-labelledby="sunflower-gallery-title">
     <header className="sunflower-gallery__manifesto">
+      <img className="sunflower-gallery__cover" src={sunflowerGalleryCover.src} alt={sunflowerGalleryCover.alt}
+        loading="eager" decoding="async" style={{ objectPosition: sunflowerGalleryCoverFocus }} />
       <h2 id="sunflower-gallery-title">
         <span className="sunflower-gallery__wipe">一匹马的成长，</span>
         <span className="sunflower-gallery__wipe">从<em>草原</em>开始。</span>

@@ -13,12 +13,37 @@
   color: var(--sf-gallery-ink);
 }
 
-/* 宣言：整块橄榄绿底，居中大字。 */
+/* 宣言：满幅背景照片压在下半幅，标题落在上半幅的净空里。
+   这一张原先作影像档案的封面，档案一节撤下后转作宣言的背景。 */
 .sunflower-gallery__manifesto {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   padding: clamp(6rem, 11vw, 12rem) 5vw;
   background: var(--sf-gallery-olive);
   color: var(--sf-gallery-paper);
   text-align: center;
+}
+
+.sunflower-gallery__cover {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 压暗层：上半幅保持干净，主体压在下缘，标题与副题不被照片干扰。
+   暮归这一张本身是逆光剪影，底子已经暗，压暗层不必太重， horse 与草线的轮廓要能看出来。 */
+.sunflower-gallery__manifesto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, #101a14d6 0%, #101a14a8 30%, #101a1461 54%, #101a1426 76%, #101a141a 100%),
+    linear-gradient(90deg, #101a148c 0%, #101a1400 58%);
 }
 
 .sunflower-gallery__manifesto h2 {

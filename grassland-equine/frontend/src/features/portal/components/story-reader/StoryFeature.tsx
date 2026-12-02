@@ -4,7 +4,6 @@ import { PortalHeader } from '../portal-header/PortalHeader'
 import { PortalFooter } from '../portal-footer/PortalFooter'
 import { SunflowerChat } from '../sunflower-chat/SunflowerChat'
 import { SunflowerContents } from '../sunflower-contents/SunflowerContents'
-import { SunflowerArchiveGrid } from '../sunflower-archive-grid/SunflowerArchiveGrid'
 import { SunflowerFieldNote } from '../sunflower-field-note/SunflowerFieldNote'
 import { SunflowerGallery } from '../sunflower-gallery/SunflowerGallery'
 import { SunflowerHero } from '../sunflower-hero/SunflowerHero'
@@ -37,7 +36,6 @@ export function StoryFeature({ story, next }: { story: PortalStory; next: Portal
               <SunflowerFieldNote />
               <SunflowerHero />
               <SunflowerGallery />
-              <SunflowerArchiveGrid />
             </>
           : <header className="story-cover">
               <div className="story-cover__type">
