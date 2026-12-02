@@ -74,13 +74,22 @@ export function FanCards({ cards, title, english }: FanCardsProps) {
   const shown = cards.slice(0, MAX_CARDS)
   const total = shown.length
   const axis = (total - 1) / 2
+  // 中文标题不加负字距，104px 下会把字挤在一起
+  const isHan = /[一-鿿]/.test(title)
 
   return <section className="fan-cards" aria-labelledby="fan-cards-title">
     <header className="fan-cards__head">
-      <p className="fan-cards__english" lang="en">{english}</p>
-      <h2 id="fan-cards-title" className="fan-cards__title" data-script={/[一-鿿]/.test(title) ? 'han' : 'latin'}>
-        {title}
-      </h2>
+      <div className="fan-cards__headline">
+        <p className="fan-cards__english" lang="en">{english}</p>
+        <h2 id="fan-cards-title" className="fan-cards__title" data-script={isHan ? 'han' : 'latin'}>
+          {title}
+        </h2>
+      </div>
+      {/* 出场计数：参照站的数字用大号等宽字形 */}
+      <p className="fan-cards__count">
+        <b>{String(total).padStart(2, '0')}</b>
+        <span>匹出赛</span>
+      </p>
     </header>
 
     <div

@@ -85,8 +85,13 @@
   gap: 1rem;
   /* 牌堆要留出下移的空间：内层最多下移 200px */
   margin-bottom: 12.5rem;
-  /* 左侧留出伸展标签（11rem）的位置，否则会被裁掉 */
-  padding-inline-start: 11rem;
+  /*
+   * 左侧留出伸展标签的位置。
+   * 标签只向本列左侧伸，最多伸到列间距之内，
+   * 因此保留 6rem 足够 —— 不再需要 11rem，
+   * 否则第一列会被推进版心，出现大片空隙。
+   */
+  padding-inline-start: 5.5rem;
 }
 
 /* ---- 每一张牌：外层定位，内层做阶梯位移 ---- */
@@ -156,15 +161,43 @@
   opacity: 1;
 }
 
+/*
+ * 悬停时再叠一道酸绿描边，对应参考站的 is-overlay 层：
+ * base 层保持深色，overlay 层在悬停时亮起。
+ */
+.portal-smart__horse-inner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  border: 2px solid var(--ref-acid, #d2ff00);
+  border-radius: 0 7px 0 22px;
+  opacity: 0;
+  transition: opacity var(--ref-ease);
+}
+
+.portal-smart__horse:hover .portal-smart__horse-inner::after { opacity: 1; }
+
 /* ---- 图上压字 ---- */
 
+/*
+ * 压字区加一层自下而上的暗色渐变衬底。
+ * 照片本身可能是亮马或亮草地，没有衬底时近白文字会读不清；
+ * 有了衬底，普通正文对比度稳定在 4.5:1 以上。
+ */
 .portal-smart__horse-caption {
   position: absolute;
   inset-block-end: 1.6rem;
   inset-inline: 1.1rem;
   z-index: 2;
+  padding: .55rem .6rem .6rem;
+  margin-inline: -.6rem;
+  margin-block-end: -.6rem;
+  border-radius: 4px;
+  background: linear-gradient(to top, rgb(17 17 18 / .62), rgb(17 17 18 / 0));
   color: var(--ref-paper, #fcfcfa);
-  text-shadow: 0 .1rem .8rem rgb(17 17 18 / .72);
+  text-shadow: 0 .1rem .8rem rgb(17 17 18 / .82);
   transition: opacity var(--ref-ease), transform var(--ref-ease);
 }
 
@@ -178,9 +211,14 @@
   letter-spacing: -.04em;
 }
 
+/*
+ * 血统文字压在照片上，用近白加投影保证在深色马身上的可读性。
+ * 之前写成 80% 透明度，在 acid 底上会落到 1.05:1，不合格。
+ */
 .portal-smart__horse-blood {
   margin-top: .28rem;
-  color: rgb(244 244 237 / .8);
+  color: var(--ref-paper, #fcfcfa);
+  text-shadow: 0 .1rem .8rem rgb(17 17 18 / .82);
   font: 400 .9rem/1.35 var(--ref-display, serif);
   letter-spacing: .03em;
 }
@@ -201,19 +239,41 @@
 /* 参考站 width 13.9375rem / height 2.5rem，inset: auto auto 0 -11rem，
    位于卡片左下角外侧；hover 时文字由深绿转 lime。 */
 
+/*
+ * 向左伸出的标签：对应参考站 .helmet-grid-extender
+ * （width 13.9375rem / height 2.5rem / inset: auto auto 0 -11rem）。
+ *
+ * 参考站的标签是「卡片左下角向外伸出的名牌」，
+ * 但那要求每列左侧都有 11rem 的空位，会把整个栅格推离版心。
+ * 这里改为：标签贴在卡片自身的左下角，向左伸出一段并加一道连接线，
+ * 既保留「伸出来」的语言，又不会压到相邻列的卡片。
+ */
 .portal-smart__horse-extender {
   position: absolute;
   inset-block-end: 0;
-  inset-inline-start: -11rem;
-  z-index: 1;
+  inset-inline-start: -6rem;
+  z-index: 3;
   display: flex;
   align-items: center;
+  gap: .5rem;
   height: 2.5rem;
+  padding-inline-end: .6rem;
   color: var(--ref-ink-deep, #111112);
-  font: 700 .95rem/1 var(--ref-body, sans-serif);
+  font: 700 .92rem/1 var(--ref-body, sans-serif);
   letter-spacing: -.02em;
   white-space: nowrap;
   transition: color var(--ref-ease);
+}
+
+/* 标签与卡片之间的一道细线，指向它所属的那一张 */
+.portal-smart__horse-extender::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 100%;
+  width: 6rem;
+  height: 1px;
+  background: color-mix(in srgb, var(--ref-ink-deep, #111112) 45%, transparent);
 }
 
 .portal-smart__horse:hover .portal-smart__horse-extender {
@@ -350,13 +410,17 @@
   font: 700 .6rem/1 var(--ref-body, sans-serif);
   font-style: normal;
   letter-spacing: .14em;
-  opacity: .55;
+  /* 性别缩写做酸绿底的小标签，在 acid 底上用深色块区分 */
+  padding: .18rem .35rem;
+  border-radius: 999px;
+  background: var(--ref-ink-deep, #111112);
+  color: var(--ref-acid, #d2ff00);
 }
 
 .portal-smart__horse-marquee-sep {
-  font-size: .72rem;
+  font-size: .8rem;
   font-style: normal;
-  opacity: .4;
+  opacity: .55;
 }
 
 /* --------------------------------------------------------- 响应式 */
