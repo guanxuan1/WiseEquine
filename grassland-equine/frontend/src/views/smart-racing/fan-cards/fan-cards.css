@@ -111,6 +111,26 @@
 
 .fan-cards__count span { font-size: .78rem; }
 
+/* 提示行：说明卡片可以点开 */
+.fan-cards__hint {
+  max-width: 100rem;
+  margin: 0;
+  padding: 0 var(--margin) .6rem;
+  color: var(--fan-muted);
+  font-size: .8rem;
+  letter-spacing: .02em;
+}
+
+.fan-cards__hint::before {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: .8em;
+  margin-right: .55rem;
+  vertical-align: -.05em;
+  background: var(--citron);
+}
+
 /* ------------------------------------------------------------- 折扇舞台 */
 
 .fan-cards__stage {
@@ -283,6 +303,16 @@
 
 .fan-cards__stage .fan-cards__card[data-hovered="true"] {
   filter: none;
+}
+
+/* 可点的卡：悬停时描边转酸绿，指针变手型 */
+.fan-cards__card[data-actionable="true"] {
+  cursor: pointer;
+}
+
+.fan-cards__card[data-actionable="true"]:focus-visible {
+  outline: 2px solid var(--citron);
+  outline-offset: 3px;
 }
 
 .fan-cards__media {

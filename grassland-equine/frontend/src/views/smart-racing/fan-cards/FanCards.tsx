@@ -24,6 +24,16 @@ interface FanCardsProps {
   /** 标题，全大写衬线 */
   title: string
   english?: string
+  /**
+   * 点开某张卡时调用。
+   *
+   * 给了这个回调，卡片就变成可点的（role=button + 键盘可达），
+   * 用来把成绩档案接到跑姿分析弹框上；
+   * 不给就还是纯展示。
+   */
+  onSelect?: (card: FanCard, index: number) => void
+  /** 卡片右上角的一行小字，比如「点开看跑姿」 */
+  hint?: string
 }
 
 /** 折扇最多摆 6 张卡，与参考站一致。 */
@@ -55,7 +65,7 @@ const MAX_CARDS = 6
  * 因此这里没有给任何卡片加弧形遮罩或扇形裁切，
  * 卡片一律是带圆角的矩形，姿态完全由 transform 决定。
  */
-export function FanCards({ cards, title, english }: FanCardsProps) {
+export function FanCards({ cards, title, english, onSelect, hint }: FanCardsProps) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const [entered, setEntered] = useState(false)
   const [hovered, setHovered] = useState<number | null>(null)
@@ -135,6 +145,8 @@ export function FanCards({ cards, title, english }: FanCardsProps) {
         <span>匹出赛</span>
       </p>
     </header>
+
+    {hint && <p className="fan-cards__hint">{hint}</p>}
 
     <div
       ref={wrapRef}
@@ -269,6 +281,17 @@ export function FanCards({ cards, title, english }: FanCardsProps) {
           data-fan-index={index}
           data-hovered={hovered === index ? 'true' : 'false'}
           data-side={side}
+          data-actionable={onSelect ? 'true' : 'false'}
+          role={onSelect ? 'button' : undefined}
+          tabIndex={onSelect ? 0 : undefined}
+          aria-label={onSelect ? `${card.title}，点开查看跑姿分析` : undefined}
+          onClick={onSelect ? () => onSelect(card, index) : undefined}
+          onKeyDown={onSelect ? event => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault()
+              onSelect(card, index)
+            }
+          } : undefined}
           style={{
             '--fan-deg': `${deg}deg`,
             // z 序保持不变：悬停不改变上下覆盖次序。

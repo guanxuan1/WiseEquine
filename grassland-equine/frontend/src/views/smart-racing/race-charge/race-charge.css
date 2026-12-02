@@ -1,0 +1,263 @@
+@reference "../../../styles/global.css";
+
+/*
+ * 报头的「双马对冲」开场。
+ *
+ * 画面：左右两块半屏，各铺满一半、整幅高（100dvh）。
+ *   左边 = 左边马.jpg → 整幅向右平移，向着中缝冲
+ *   右边 = 右边马.jpg → 整幅向左平移，向着中缝冲
+ *
+ * 动效分两段，语言跟首页（views/home/chapter-transitions.css）一致：
+ *
+ *   第一段 --race-dash 0 → 1
+ *     两块画面**真的横向平移** —— 左边那张向右推、右边那张向左推，
+ *     两匹马迎着对方跑到中缝上撞出一道光，镜头同时推近。
+ *     这里刻意不用 clip-path 挤压：挤压像剪刀剪裁，读不出「在对冲」。
+ *
+ *   第二段 --race-reveal 0 → 1
+ *     下面那节赛事概览从视口底**漫上来**（首页「牧场手记」那套光圈语言），
+ *     两匹马的画面被一道柔边光圈从下往上吃掉，纸面内容随之显形。
+ *     实现：画面层套一个 radial-gradient 遮罩，遮罩中心（下方）镂空。
+ *
+ * 三个变量都由滚动驱动（见 RaceCharge.tsx）：
+ *   --race-dash    对冲进度 0 → 1：两块画面向中缝平移、镜头推近
+ *   --race-reveal  揭示进度 0 → 1：柔边光圈从下往上张开
+ */
+
+.race-charge {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--night);
+  isolation: isolate;
+
+  /* 首页同款缓动：起步慢、中段快、收尾稳 */
+  --ease: calc(var(--race-dash, 0) * var(--race-dash, 0) * (3 - 2 * var(--race-dash, 0)));
+  /* 揭示段的缓动（首页 --ease-in 同款） */
+  --open: calc(var(--race-reveal, 0) * var(--race-reveal, 0) * (3 - 2 * var(--race-reveal, 0)));
+  /* 镜头推近：马在加速，摄影机跟着走 */
+  --lunge: calc(1.04 + var(--ease) * .14);
+  /* 光圈的半径 */
+  --iris-x: calc(96% * var(--open));
+  --iris-y: calc(120% * var(--open));
+}
+
+/* ---------------------------------------------------------------- 画面层 */
+
+/*
+ * 画面层：两块半屏 + 压暗。
+ *
+ * 遮罩把**下方**那一块镂空 —— 光圈随 --race-reveal 从视口底往上张开，
+ * 圈里露出下面那节正升上来的纸面内容，圈外还是两匹马的画面。
+ * 边缘留了一段渐变，揭开处是柔的，不是剪刀剪的硬边。
+ */
+.race-charge__stage {
+  position: absolute;
+  inset: 0;
+  mask-image: radial-gradient(
+    ellipse var(--iris-x) var(--iris-y) at 50% 118%,
+    transparent 0 76%,
+    #000 100%
+  );
+}
+
+/* ---------------------------------------------------------------- 面板 */
+
+.race-charge__panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  overflow: hidden;
+  background: var(--night);
+  will-change: transform;
+}
+
+.race-charge__panel--left { left: 0; }
+.race-charge__panel--right { right: 0; }
+
+/*
+ * 图比面板宽 150%：
+ *   左边这块 —— 图整体向右平移，马头（朝右）因此推向中缝
+ *   右边这块 —— 图整体向左平移，马头（朝左）因此推向中缝
+ * 平移量 16.6%（相对图自身宽度 = 面板宽的 25%），
+ * 图宽留了 50% 余量，所以平移过程中不会在窗口里露出底色 ——
+ * 读起来是「马在跑」，不是「图在滑」。
+ */
+.race-charge__shot {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 150%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 50% 50%;
+  display: block;
+  will-change: transform, filter;
+  /* 提亮：素材是低调子逆光，直接铺底会闷成一片黑 */
+  filter: saturate(1.18) contrast(1.1) brightness(calc(1.14 + var(--ease) * .24));
+}
+
+.race-charge__panel--left .race-charge__shot {
+  left: -50%;
+  transform-origin: 62% 50%;
+  transform: translate3d(calc(var(--ease) * 16.6%), 0, 0) scale(var(--lunge));
+}
+
+.race-charge__panel--right .race-charge__shot {
+  right: -50%;
+  transform-origin: 38% 50%;
+  transform: translate3d(calc(var(--ease) * -16.6%), 0, 0) scale(var(--lunge));
+}
+
+/* ---------------------------------------------------------------- 中缝 */
+
+/*
+ * 撞线：两块画面在中缝交接的那道光。
+ * 它是「对撞」的视觉焦点，也是往下面那节过渡的引子。
+ */
+.race-charge__seam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  z-index: 4;
+  width: 2px;
+  transform: translateX(-50%) scaleY(var(--ease));
+  transform-origin: center top;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--citron, #d2ff00) 0%, transparent 18%),
+    color-mix(in srgb, var(--citron, #d2ff00) 86%, transparent) 58%,
+    transparent 100%
+  );
+  opacity: calc(var(--ease) * (1 - var(--open)));
+  pointer-events: none;
+}
+
+/* 缝两侧的柔光，让「撞线」更有能量 */
+.race-charge__seam::before {
+  content: "";
+  position: absolute;
+  inset: -20px -70px;
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--citron, #d2ff00) 30%, transparent) 0%, transparent 70%);
+  opacity: calc(var(--ease) * (1 - var(--open)));
+}
+
+/*
+ * 光圈边缘的辉光：光圈张开时沿着边沿漏出一圈暖光，
+ * 读起来像「画面被撞开一道口子，里面透着光」。
+ */
+.race-charge__iris {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse var(--iris-x) var(--iris-y) at 50% 118%,
+    transparent 0 72%,
+    color-mix(in srgb, var(--citron, #d2ff00) 46%, transparent) 86%,
+    transparent 100%
+  );
+  opacity: calc(var(--open) * (1 - var(--open) * .5));
+}
+
+/* ---------------------------------------------------------------- 压暗 */
+
+/*
+ * 画面压暗：主要压**下方**（标题压在这一带），
+ * 中缝方向保持通透，让视线自然落在对撞点上。
+ */
+.race-charge__shade {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    linear-gradient(0deg, rgb(11 15 9 / .9) 0%, rgb(11 15 9 / .55) 26%, rgb(11 15 9 / .12) 52%, transparent 74%),
+    linear-gradient(90deg, rgb(11 15 9 / .5) 0%, rgb(11 15 9 / .16) 34%, transparent 62%);
+}
+
+/* ---------------------------------------------------------------- 窄屏 */
+
+/*
+ * 窄屏：改成上下对冲更符合竖屏阅读 ——
+ * 上半屏是左边那张图向下冲，下半屏是右边那张图向上冲。
+ */
+@media (max-width: 48rem) {
+  .race-charge__panel {
+    width: 100%;
+    height: 50%;
+  }
+
+  .race-charge__panel--left { top: 0; bottom: auto; }
+  .race-charge__panel--right { top: auto; bottom: 0; }
+
+  .race-charge__shot {
+    width: 100%;
+    height: 150%;
+  }
+
+  .race-charge__panel--left .race-charge__shot {
+    left: 0;
+    top: -50%;
+    transform-origin: 50% 70%;
+    transform: translate3d(0, calc(var(--ease) * 16.6%), 0) scale(var(--lunge));
+  }
+
+  .race-charge__panel--right .race-charge__shot {
+    right: 0;
+    top: auto;
+    bottom: -50%;
+    transform-origin: 50% 30%;
+    transform: translate3d(0, calc(var(--ease) * -16.6%), 0) scale(var(--lunge));
+  }
+
+  .race-charge__seam {
+    top: 50%;
+    bottom: auto;
+    left: 0;
+    right: 0;
+    width: auto;
+    height: 2px;
+    transform: translateY(-50%) scaleX(var(--ease));
+    transform-origin: center left;
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--citron, #d2ff00) 0%, transparent 18%),
+      color-mix(in srgb, var(--citron, #d2ff00) 86%, transparent) 58%,
+      transparent 100%
+    );
+  }
+
+  .race-charge__seam::before { inset: -70px -20px; }
+
+  /* 窄屏光圈改成纵向张开 */
+  .race-charge__stage {
+    mask-image: radial-gradient(
+      ellipse calc(120% * var(--open)) calc(92% * var(--open)) at 50% 116%,
+      transparent 0 76%,
+      #000 100%
+    );
+  }
+
+  .race-charge__iris {
+    background: radial-gradient(
+      ellipse calc(120% * var(--open)) calc(92% * var(--open)) at 50% 116%,
+      transparent 0 72%,
+      color-mix(in srgb, var(--citron, #d2ff00) 46%, transparent) 86%,
+      transparent 100%
+    );
+  }
+}
+
+/* 尊重减弱动效：静态呈现两块画面对冲的姿态 */
+@media (prefers-reduced-motion: reduce) {
+  .race-charge__panel--left .race-charge__shot,
+  .race-charge__panel--right .race-charge__shot { transform: scale(1.06); }
+  .race-charge__seam { opacity: .5; }
+  .race-charge__stage { mask-image: none; }
+  .race-charge__iris { opacity: 0; }
+}

@@ -1,11 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { usePageMetadata } from '../../router/usePageMetadata'
 import { PortalHeader } from '../../features/portal/components/portal-header/PortalHeader'
 import { PortalFooter } from '../../features/portal/components/portal-footer/PortalFooter'
-import { ViewportFilm } from '../../features/portal/components/viewport-film/ViewportFilm'
-import { media } from '../../features/portal/content/home'
 import {
   smartChapters,
   smartEvents,
@@ -16,110 +14,73 @@ import {
   smartStoryMeta,
   smartYears,
 } from '../../features/portal/content/smart-racing'
+import { gaitProfileOf } from '../../features/portal/content/smart-gait'
 import { FanCards } from './fan-cards/FanCards'
+import { GaitDialog } from './gait-dialog/GaitDialog'
+import { GaitAnalysis } from './gait-dialog/GaitAnalysis'
+import { RaceCharge } from './race-charge/RaceCharge'
+import { RaceSceneReel } from './race-scene/RaceSceneReel'
 import './smart-racing.css'
 import './smart-racing-horses.css'
 
-/** 页内四个板块。成绩、专题、档案一次读完，不再互相遮挡。 */
-const sections = [
-  { id: 'smart-overview', num: '01', label: '赛事概览' },
-  { id: 'smart-results', num: '02', label: '赛事成绩' },
-  { id: 'smart-story', num: '03', label: '赛事专题' },
-  { id: 'smart-horses', num: '04', label: '马匹档案' },
-]
-
-/** 滚动到哪一块，顶部导航就亮哪一块。 */
-function useActiveSection() {
-  const [active, setActive] = useState(sections[0].id)
-  useEffect(() => {
-    let frame: number | null = null
-    function update() {
-      frame = null
-      const line = Math.max(120, window.innerHeight * .3)
-      let current = sections[0].id
-      for (const section of sections) {
-        const node = document.getElementById(section.id)
-        if (node && node.getBoundingClientRect().top <= line) current = section.id
-      }
-      setActive(current)
-    }
-    function queue() {
-      if (frame === null) frame = requestAnimationFrame(update)
-    }
-    update()
-    window.addEventListener('scroll', queue, { passive: true })
-    window.addEventListener('resize', queue)
-    return () => {
-      if (frame !== null) cancelAnimationFrame(frame)
-      window.removeEventListener('scroll', queue)
-      window.removeEventListener('resize', queue)
-    }
-  }, [])
-  return active
-}
-
-/**
- * 把吸顶导航条的实际高度写进 --smart-rail-h。
- *
- * 导航条在窄屏会折成两行，高度不是常量；用 JS 量出来的真实值，
- * 篇内目录和锚点才能准确让位，不会被盖住或穿模。
- */
-function useRailHeight() {
-  useEffect(() => {
-    const rail = document.querySelector<HTMLElement>('.portal-smart__rail')
-    const root = document.querySelector<HTMLElement>('.portal-smart')
-    if (!rail || !root) return
-    const apply = () => {
-      const height = Math.ceil(rail.getBoundingClientRect().height)
-      if (height > 0) root.style.setProperty('--smart-rail-h', `${height}px`)
-    }
-    apply()
-    const observer = new ResizeObserver(apply)
-    observer.observe(rail)
-    window.addEventListener('resize', apply)
-    return () => {
-      observer.disconnect()
-      window.removeEventListener('resize', apply)
-    }
-  }, [])
+/** 被点开的成绩档案：哪一场、哪个场次、哪一匹马。 */
+interface OpenDossier {
+  eventId: string
+  eventName: string
+  heatLabel: string
+  horse: string
 }
 
 export default function PortalSmartRacingPage() {
   usePageMetadata('智慧赛事｜内蒙古马业', '马匹成绩、赛段计时、赛事专题与马匹档案。')
 
-  const activeSection = useActiveSection()
-  useRailHeight()
-
   const horseTotal = smartHorses.length
+
+  // 跑姿分析弹框：点开哪张成绩档案，就看哪匹马的跑姿。
+  const [open, setOpen] = useState<OpenDossier | null>(null)
+
+  // 弹框要拿到「名次 / 完赛成绩 / 赛段计时」这些字段，
+  // 所以从事件表里把那条结果找出来。
+  const dossier = useMemo(() => {
+    if (!open) return null
+    for (const event of smartEvents) {
+      for (const heat of event.heats) {
+        if (heat.label !== open.heatLabel) continue
+        const result = heat.results.find(item => item.horse === open.horse)
+        if (result) return { event, heat, result }
+      }
+    }
+    return null
+  }, [open])
+
+  const gaitProfile = open ? gaitProfileOf(open.horse) : null
 
   return <>
     <a className="skip" href="#smart-results">跳至赛事成绩</a>
     <PortalHeader />
     <main className="portal-smart">
-      {/* 报头：像杂志封面一样，先把赛事名称立住。 */}
-      <header className="portal-smart__masthead">
-        <img className="portal-smart__masthead-photo" src={media.racing} alt="" width="1200" height="675" fetchPriority="high" />
-        <div className="portal-smart__masthead-film">
-          <ViewportFilm src={media.racingLoop} poster={media.racingPoster} alt="" priority
-            title="赛马实况：骏马在草原赛道上全力奔驰" />
-        </div>
-        <div className="portal-smart__masthead-type">
-          <p className="portal-smart__kicker">内蒙古马业 · 数据频道</p>
-          <h1>智慧赛事</h1>
-          <p className="portal-smart__english" lang="en">{smartStoryMeta.english}</p>
-          <p className="portal-smart__subtitle">{smartStoryMeta.subtitle}，把每一场的分组、距离、赛段用时和冲线成绩放在同一页上。</p>
-        </div>
-      </header>
+      {/*
+        报头：像杂志封面一样，先把赛事名称立住。
+        外面套一层壳，是为了把 sticky 的报头「关」住 ——
+        否则报头会永远钉在视口顶，后面的赛事管理内容就再也上不来了。
+        壳滚走时，报头被推上去、对冲画面随之退场，
+        赛事管理区从下面「刷」上来。
+      */}
+      <div className="portal-smart__masthead-shell">
+        <header className="portal-smart__masthead">
+          {/* 双马对冲开场：左马向左冲、右马向右冲，滚动时相向逼近。 */}
+          <RaceCharge />
+          <div className="portal-smart__masthead-type">
+            <p className="portal-smart__kicker">内蒙古马业 · 数据频道</p>
+            <h1>智慧赛事</h1>
+            <p className="portal-smart__english" lang="en">{smartStoryMeta.english}</p>
+            <p className="portal-smart__subtitle">{smartStoryMeta.subtitle}，把每一场的分组、距离、赛段用时和冲线成绩放在同一页上。</p>
+          </div>
+        </header>
 
-      {/* 顶部导航：四个板块一页读完，滚动时自动高亮。 */}
-      <nav className="portal-smart__rail" aria-label="智慧赛事板块导航">
-        {sections.map(section => <a key={section.id} href={`#${section.id}`}
-          className="portal-smart__rail-item"
-          aria-current={activeSection === section.id ? 'true' : undefined}>
-          <span className="portal-smart__rail-num">{section.num}</span>
-          <span className="portal-smart__rail-label">{section.label}</span>
-        </a>)}
-      </nav>
+        {/* 跑道：双马对冲动画播完所需的滚动量 */}
+        <div className="portal-smart__masthead-runway" aria-hidden="true" />
+      </div>
 
       {/* 一、赛事概览：数字用编辑式排版，赛季用时间线；不再堆圆角卡片。 */}
       <section className="portal-smart__overview" id="smart-overview" tabIndex={-1} aria-labelledby="smart-overview-title">
@@ -228,12 +189,38 @@ export default function PortalSmartRacingPage() {
               }))}
               title={heat.label}
               english={`${heat.className} · ${heat.distance}m`}
+              hint="点开任意一张成绩档案，看这匹马在本场的跑姿分析。"
+              onSelect={card => setOpen({
+                eventId: event.id,
+                eventName: event.name,
+                heatLabel: heat.label,
+                horse: card.title,
+              })}
             />
           </section>)}
         </article>)}
       </section>
 
-      {/* 三、赛事专题：完整的「奔向终点」正文，一节不少。 */}
+      {/* 三、赛事现场：横向流动的现场图带 */}
+      <section className="portal-smart__scene" id="smart-scene" tabIndex={-1} aria-labelledby="smart-scene-title">
+        <header className="portal-smart__scene-head">
+          <div>
+            <p className="portal-smart__overview-kicker">
+              <span aria-hidden="true">03</span>
+              <span lang="en">On Track</span>
+            </p>
+            <h2 id="smart-scene-title" className="portal-smart__overview-title">赛事现场</h2>
+          </div>
+          <p className="portal-smart__overview-lead">
+            从备赛区到冲线后的归场，把一场比赛前后真正发生过的画面排成一条带。
+            图是示意图，不对应某一场的实拍。
+          </p>
+        </header>
+
+        <RaceSceneReel />
+      </section>
+
+      {/* 四、赛事专题：完整的「奔向终点」正文，一节不少。 */}
       <section className="portal-smart__story" id="smart-story" tabIndex={-1} aria-labelledby="smart-story-title">
         <header className="portal-smart__story-head">
           <p className="portal-smart__story-english" lang="en">{smartStoryMeta.english}</p>
@@ -291,7 +278,7 @@ export default function PortalSmartRacingPage() {
         </div>
       </section>
 
-      {/* 四、马匹档案：四列档案卡 + 血统横滚带 */}
+      {/* 五、马匹档案：四列档案卡 + 血统横滚带 */}
       <section className="portal-smart__horses" id="smart-horses" tabIndex={-1} aria-labelledby="smart-horses-title">
         <header className="portal-smart__horses-head">
           <div>
@@ -363,6 +350,15 @@ export default function PortalSmartRacingPage() {
         </div>
       </section>
     </main>
+
+    {/* 跑姿分析弹框：点开成绩档案时浮出来 */}
+    <GaitDialog
+      open={open !== null && dossier !== null && gaitProfile !== null}
+      title={open?.horse ?? ''}
+      english={open ? `${open.eventName} · ${open.heatLabel}` : undefined}
+      onClose={() => setOpen(null)}>
+      {dossier && gaitProfile && <GaitAnalysis result={dossier.result} profile={gaitProfile} />}
+    </GaitDialog>
 
     <PortalFooter />
   </>

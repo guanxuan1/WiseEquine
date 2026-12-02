@@ -1,0 +1,132 @@
+@reference "../../../styles/global.css";
+
+/*
+ * 赛事现场：横向流动的图片带。
+ *
+ * 做法照「数字育种 → 全部演示马」的骑卷：
+ *   · 一排图排成一条长轨，轨道整体平移；
+ *   · 轨道末尾接一份完全相同的副本，平移半个轨道宽度即无缝循环；
+ *   · 上下两排方向相反，上排向左、下排向右。
+ *
+ * 这里用 translateX(-50%) 做循环，所以两份副本必须完全等宽 ——
+ * 宽度靠 .race-scene__set 的固定项数与固定项宽保证。
+ */
+
+.race-scene {
+  display: grid;
+  gap: .7rem;
+  /* 骑卷要通栏，不能被版心的留白卡住 */
+  margin-inline: calc(-1 * var(--margin));
+}
+
+.race-scene__row {
+  overflow: hidden;
+}
+
+.race-scene__track {
+  display: flex;
+  width: max-content;
+}
+
+.race-scene__set {
+  display: flex;
+  gap: .7rem;
+  margin: 0;
+  padding: 0 .7rem 0 0;
+  list-style: none;
+}
+
+.race-scene__set figure {
+  position: relative;
+  width: 13.5rem;
+  aspect-ratio: 3 / 4;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--forest);
+}
+
+.race-scene__set img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .6s ease;
+}
+
+.race-scene__set li:hover img,
+.race-scene__set li:focus-within img {
+  transform: scale(1.06);
+}
+
+/* 说明压在图的下缘 */
+.race-scene__set figcaption {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  gap: .28rem;
+  padding: 3rem .8rem .8rem;
+  background: linear-gradient(to top, rgb(17 22 15 / .88), rgb(17 22 15 / .28) 68%, transparent);
+  color: var(--ivory);
+}
+
+/* 角标：酸绿小签 */
+.race-scene__tag {
+  justify-self: start;
+  padding: .16rem .5rem;
+  border-radius: 999px;
+  color: var(--night);
+  background: var(--citron);
+  font: 700 .66rem/1.4 var(--display);
+  letter-spacing: .06em;
+}
+
+.race-scene__note {
+  font-size: .74rem;
+  line-height: 1.5;
+  opacity: .84;
+}
+
+/* 窄屏：图幅收窄，轨道仍然连续 */
+@media (max-width: 44rem) {
+  .race-scene__set figure { width: 10.5rem; }
+}
+
+/* ---------------------------------------------------------------- 动效 */
+
+@media (prefers-reduced-motion: no-preference) {
+  .race-scene__track {
+    animation: race-scene-left 68s linear infinite;
+  }
+
+  .race-scene__row--back .race-scene__track {
+    animation-name: race-scene-right;
+  }
+
+  /* 悬停暂停，方便看清某一张 */
+  .race-scene__row:hover .race-scene__track,
+  .race-scene__row:focus-within .race-scene__track {
+    animation-play-state: paused;
+  }
+}
+
+/* 减弱动效：改成可横向滚动的静态带 */
+@media (prefers-reduced-motion: reduce) {
+  .race-scene__row {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  .race-scene__set[aria-hidden='true'] { display: none; }
+}
+
+@keyframes race-scene-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes race-scene-right {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
