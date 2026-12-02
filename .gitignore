@@ -6,3 +6,9 @@ Thumbs.db
 logs/
 .cache/
 .env*.local
+
+# JetBrains IDE project state (local to each developer).
+.idea/
+*.iml
+*.ipr
+*.iws
