@@ -9,6 +9,7 @@ const abilities = [
   { title: '基因与生理', text: '保留检测原文、体尺单位和健康记录，不自行解释遗传能力。', to: '/breeding/health-genetics', image: '/media/pasture-measure.webp' },
   { title: '繁育管理', text: '登记配种、检查、产驹，并为幼驹建立待核验的父母关系。', to: '/breeding/management', image: '/media/mare-foal.webp' },
   { title: '育种辅助分析', text: '对照双方已录入资料，列出已知、缺失和需要复核的事项。', to: '/breeding/analysis', image: '/media/stud-yard.webp' },
+  { title: '跑姿分析', text: '分清常步、快步、跑步、顺马与袭步的拍数和蹄序。', to: '/breeding/gait', image: '/media/hoof-in-grass.webp' },
 ]
 
 export default function BreedingHomePage() {

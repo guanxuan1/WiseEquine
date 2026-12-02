@@ -13,6 +13,7 @@ const links = [
   { to: '/breeding/health-genetics', label: '基因与生理', end: false },
   { to: '/breeding/management', label: '繁育管理', end: false },
   { to: '/breeding/analysis', label: '育种辅助分析', end: false },
+  { to: '/breeding/gait', label: '跑姿分析', end: false },
 ]
 
 export function BreedingFrame({

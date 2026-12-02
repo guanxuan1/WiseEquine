@@ -61,6 +61,10 @@ export const router = createBrowserRouter([{
         path: 'breeding/analysis',
         lazy: async () => ({ Component: (await import('../views/breeding/AnalysisPage')).default }),
       },
+      {
+        path: 'breeding/gait',
+        lazy: async () => ({ Component: (await import('../views/breeding/GaitPage')).default }),
+      },
       { path: '*', Component: NotFound },
     ],
   }],
