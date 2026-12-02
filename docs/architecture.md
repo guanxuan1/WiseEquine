@@ -20,7 +20,7 @@ flowchart TD
 ```
 
 - 访客打开专题时，路由根据 `slug` 载入阅读页，文章从已发布内容按稳定标识选择。未知专题与模块加载失败有各自的恢复路径。内容资料不依赖数据库或模型服务。[前端路由](../grassland-equine/frontend/src/router/routes.ts)
-- 首页、四篇专题、系统公告与联系我们共用公开导航，页头与页脚首帧即可显示同一份发布目录。启用 `VITE_PORTAL_API_ENABLED` 时，目录 store 调用功能 API，经共享客户端读取并校验四条公开主题。API 中断保留可访问链接。该降级方式适用于已公开、能独立核对版本的资料。未来内部库存、登记或成交操作需要服务端确认和授权。[专题 store](../grassland-equine/frontend/src/features/portal/stores/portal-topics.ts) · [接口规范](frontend/http-client.md)
+- 首页、四篇专题、系统公告与联系我们共用公开导航，页头与页脚首帧即可显示同一份导航配置。`GET /api/v1/portal/topics` 与共享 Axios 客户端已具备读取能力，本期导航菜单读随版本发布的配置，接口目录未接入页面渲染，两者差异见[前端接入](frontend/system-integration.md#专题目录接口)。启用 `VITE_PORTAL_API_ENABLED` 时 store 会调用功能 API，读取并校验四条公开主题；API 中断保留可访问链接。该降级方式适用于已公开、能独立核对版本的资料。未来内部库存、登记或成交操作需要服务端确认和授权。[专题 store](../grassland-equine/frontend/src/features/portal/stores/portal-topics.ts) · [接口规范](frontend/http-client.md)
 - 服务端由 `equine-bootstrap` 装配，`equine-portal` 持有主题目录业务，`equine-contracts` 定义公开响应信封。控制器把查询结果映射为响应 DTO，领域模型和仓储端口表达业务含义，基础设施提供具体实现。数据库、模型配置和生成器的运行方式以[后端规范](backend/README.md)和[启动说明](../grassland-equine/backend/README.md)为准。
 
 ## 独立产业系统与统一账户

@@ -4,9 +4,9 @@ import { PortalHeader } from '../portal-header/PortalHeader'
 import { PortalFooter } from '../portal-footer/PortalFooter'
 import { SunflowerChat } from '../sunflower-chat/SunflowerChat'
 import { SunflowerContents } from '../sunflower-contents/SunflowerContents'
-import { SunflowerFieldNote } from '../sunflower-field-note/SunflowerFieldNote'
 import { SunflowerGallery } from '../sunflower-gallery/SunflowerGallery'
 import { SunflowerHero } from '../sunflower-hero/SunflowerHero'
+import { SunflowerStage } from '../sunflower-stage/SunflowerStage'
 import type { PortalStory } from '../../content/stories'
 import type { Photograph } from '../../content/story-illustrations'
 import { StoryContents } from './StoryContents'
@@ -33,9 +33,9 @@ export function StoryFeature({ story, next }: { story: PortalStory; next: Portal
       <article aria-labelledby={story.id === 'sunflower' ? undefined : 'story-title'}>
         {story.id === 'sunflower'
           ? <>
-              <SunflowerFieldNote />
-              <SunflowerHero />
+              <SunflowerStage />
               <SunflowerGallery />
+              <SunflowerHero />
             </>
           : <header className="story-cover">
               <div className="story-cover__type">
