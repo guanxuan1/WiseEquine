@@ -387,7 +387,7 @@ export interface SmartStat {
 }
 
 export const smartStats: SmartStat[] = [
-  { label: '已记录场次', value: '4', unit: '场', note: '覆盖 2025 至 2026 年的速度赛记录。' },
+  { label: '已记录场次', value: '4', unit: '个场次', note: '4 场公开赛事拆分出的场次记录，覆盖 2025 至 2026 年。' },
   { label: '冠军马匹', value: '2', unit: '匹', note: '东北虎、爆克斯，各自在体高组夺冠。' },
   { label: '最快赛段均速', value: '58.1', unit: '千米/小时', note: '追风 · 直道冲刺 · 200 米。' },
   { label: '建档马匹', value: '9', unit: '匹', note: '太阳花马联合演示样本的登记个体。' },
@@ -408,6 +408,17 @@ export const smartSeasons: SmartSeason[] = [
 export const smartTopSpeed = Math.max(
   ...smartEvents.flatMap(event => event.heats.flatMap(heat => heat.results.flatMap(result => result.splits.map(s => s.speed)))),
 )
+
+/** 全页场次总数：赛事概览的导语直接读这个数，避免手写。 */
+export const smartHeatTotal = smartEvents.reduce(
+  (sum, event) => sum + event.heats.length,
+  0,
+)
+
+/** 赛事年份序列，由赛事日期倒序推导，概览导语不写死年份。 */
+export const smartYears = Array.from(
+  new Set(smartEvents.map(event => event.date.slice(0, 4))),
+).sort((a, b) => Number(b) - Number(a))
 
 /**
  * 专题正文的章节。叙事直接取自「奔向终点」专题，避免同一段文字写两遍；

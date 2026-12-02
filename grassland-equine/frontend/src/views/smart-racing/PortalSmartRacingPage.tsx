@@ -9,10 +9,12 @@ import { media } from '../../features/portal/content/home'
 import {
   smartChapters,
   smartEvents,
+  smartHeatTotal,
   smartHorses,
   smartSeasons,
   smartStats,
   smartStoryMeta,
+  smartYears,
 } from '../../features/portal/content/smart-racing'
 import { FanCards } from './fan-cards/FanCards'
 import './smart-racing.css'
@@ -92,32 +94,69 @@ export default function PortalSmartRacingPage() {
         </a>)}
       </nav>
 
-      {/* 一、赛事概览：统计卡与赛季索引。 */}
+      {/* 一、赛事概览：数字用编辑式排版，赛季用时间线；不再堆圆角卡片。 */}
       <section className="portal-smart__overview" id="smart-overview" tabIndex={-1} aria-labelledby="smart-overview-title">
-        <h2 id="smart-overview-title" className="portal-smart__section-title">赛事概览</h2>
-        <div className="portal-smart__stats" aria-label="赛事数据概览">
-          {smartStats.map(stat => <div key={stat.label} className="portal-smart__stat">
-            <p className="portal-smart__stat-label">{stat.label}</p>
-            <p className="portal-smart__stat-value"><strong>{stat.value}</strong><span>{stat.unit}</span></p>
-            <p className="portal-smart__stat-note">{stat.note}</p>
-          </div>)}
-        </div>
+        <header className="portal-smart__overview-head">
+          <div className="portal-smart__overview-heading">
+            <p className="portal-smart__overview-kicker">
+              <span aria-hidden="true">01</span>
+              <span lang="en">Race Overview</span>
+            </p>
+            <h2 id="smart-overview-title" className="portal-smart__overview-title">赛事概览</h2>
+          </div>
+          <p className="portal-smart__overview-lead">
+            {smartEvents.length} 场公开速度赛拆成 {smartHeatTotal} 个场次，
+            覆盖 {smartYears[smartYears.length - 1]} 至 {smartYears[0]} 年。
+            下面每个数字都能在「赛事成绩」里逐条核对。
+          </p>
+        </header>
 
-        <div className="portal-smart__season-grid">
-          {smartSeasons.map(season => {
-            const events = smartEvents.filter(event => season.eventIds.includes(event.id))
-            return <article key={season.year} className="portal-smart__season">
-              <p className="portal-smart__season-year">{season.year}</p>
-              <p className="portal-smart__season-note">{season.note}</p>
-              <ul>
-                {events.map(event => <li key={event.id}>
-                  <Link to={`#event-${event.id}`}>{event.name}</Link>
-                  <span>{event.venue} · {event.heats.length} 场</span>
-                </li>)}
-              </ul>
-            </article>
-          })}
-        </div>
+        {/* 指标条：细线分区，不做卡片 */}
+        <dl className="portal-smart__figures">
+          {smartStats.map(stat => <div key={stat.label} className="portal-smart__figure">
+            <dt className="portal-smart__figure-label">{stat.label}</dt>
+            <dd className="portal-smart__figure-body">
+              <span className="portal-smart__figure-value">
+                <b>{stat.value}</b>
+                <i>{stat.unit}</i>
+              </span>
+              <span className="portal-smart__figure-note">{stat.note}</span>
+            </dd>
+          </div>)}
+        </dl>
+
+        {/* 赛季时间线：一条横线串起年份与场次 */}
+        <section className="portal-smart__timeline" aria-labelledby="smart-overview-seasons-title">
+          <div className="portal-smart__timeline-head">
+            <h3 id="smart-overview-seasons-title">赛季索引</h3>
+            <span lang="en">Season Index</span>
+          </div>
+
+          <ol className="portal-smart__timeline-list">
+            {smartSeasons.map(season => {
+              const events = smartEvents.filter(event => season.eventIds.includes(event.id))
+              const heatTotal = events.reduce((sum, event) => sum + event.heats.length, 0)
+              return <li key={season.year} className="portal-smart__timeline-item">
+                <p className="portal-smart__timeline-year">{season.year}</p>
+                <div className="portal-smart__timeline-body">
+                  <p className="portal-smart__timeline-note">
+                    {season.note}
+                    <span>{events.length} 场赛事 · {heatTotal} 个场次</span>
+                  </p>
+                  <ul className="portal-smart__timeline-events">
+                    {events.map(event => <li key={event.id}>
+                      <Link to={`#event-${event.id}`} className="portal-smart__timeline-link">
+                        {event.name}
+                      </Link>
+                      <span className="portal-smart__timeline-meta">{event.date} · {event.venue}</span>
+                      <span className="portal-smart__timeline-heats">{event.heats.length} 个场次</span>
+                    </li>)}
+                  </ul>
+                </div>
+              </li>
+            })}
+          </ol>
+        </section>
       </section>
 
       {/* 二、赛事成绩 */}
