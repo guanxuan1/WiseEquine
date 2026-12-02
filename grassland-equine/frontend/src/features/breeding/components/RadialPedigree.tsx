@@ -225,51 +225,54 @@ export function RadialPedigree({
           onPointerEnter={() => setHoldFan(true)}
           onPointerLeave={() => setHoldFan(false)}
         >
-          {fanCards.filter(card => card.slot !== 2).map(card => <button
-            key={card.node.key}
-            type="button"
-            className="radial-pedigree__fan-card"
-            data-slot={card.slot}
-            aria-label={`${card.node.name}，${card.node.pathLabel}`}
-            onClick={() => choose(card.node.key)}
-          >
-            <img src={card.horse.photo} alt="" />
-            <span>{card.node.name}</span>
-          </button>)}
-          <article className="radial-pedigree__sheet" data-slot="2">
-            {selectedHorse ? <img key={selectedHorse.horse_id} src={selectedHorse.photo} alt="" /> : null}
-            <h3>节点档案</h3>
-            <div className="radial-pedigree__sheet-copy" key={selected.key}>
-              {selectedHorse ? <>
-                <p className="radial-pedigree__note">示意图，编号 {selectedHorse.horse_id}</p>
-                <p className="radial-pedigree__code">{selectedHorse.horse_id}</p>
-                <h4>{selectedHorse.name}</h4>
-                {selected.repeated ? <p>同一档案在这棵树里出现多次。</p> : null}
-                <dl>
-                  <div><dt>档案类别</dt><dd>{statusLabel[selectedHorse.status]} · {dossierLabel[dossierOf(selectedHorse)]}</dd></div>
-                  <div><dt>性别</dt><dd>{sexLabel[selectedHorse.sex]}</dd></div>
-                  <div><dt>出生登记</dt><dd>{selectedHorse.birth_date ?? '待补充'}</dd></div>
-                  <div><dt>基地</dt><dd>{base?.name ?? '待补充'}</dd></div>
-                  <div><dt>所选血缘路径</dt><dd>{selected.pathLabel}</dd></div>
-                  {selected.link === 'self' ? null : <div><dt>这条关系</dt><dd>{verificationLabel[selected.verification]}</dd></div>}
-                </dl>
-                <div className="radial-pedigree__actions">
-                  {/^SHM-\d{4}$/.test(selectedHorse.horse_id)
-                    ? <Link ref={archiveRef} to={`/breeding/horses/${selectedHorse.horse_id}`}>查看完整档案</Link>
-                    : null}
-                  {onHorseChange && selectedHorse.horse_id !== horseId
-                    ? <button type="button" onClick={() => onHorseChange(selectedHorse.horse_id)}>以此为中心</button>
-                    : null}
-                </div>
-              </> : <>
-                <h4>未录入</h4>
-                <p>这一代的这个位置没有档案。</p>
-                <p>{selected.pathLabel}</p>
-                <p>虚线只表示关系尚未核验或未通过。这里是空位。</p>
-              </>}
-              {pedigreeHref ? <Link className="radial-pedigree__expand" to={pedigreeHref}>展开完整血统树</Link> : null}
+          {fanCards.map(card => {
+            const front = card.slot === 2
+            return <div
+              key={card.node.key}
+              className="radial-pedigree__fan-card"
+              data-slot={card.slot}
+              data-front={front ? 'true' : 'false'}
+              role={front ? 'article' : undefined}
+              aria-label={front ? `${card.node.name}的档案` : undefined}
+            >
+              <div className="radial-pedigree__fan-face">
+                <img src={card.horse.photo} alt="" />
+                {front ? <>
+                  <h3>节点档案</h3>
+                  <div className="radial-pedigree__sheet-copy">
+                    <p className="radial-pedigree__note">示意图，编号 {card.horse.horse_id}</p>
+                    <p className="radial-pedigree__code">{card.horse.horse_id}</p>
+                    <h4>{card.horse.name}</h4>
+                    {card.node.repeated ? <p>同一档案在这棵树里出现多次。</p> : null}
+                    <dl>
+                      <div><dt>档案类别</dt><dd>{statusLabel[card.horse.status]} · {dossierLabel[dossierOf(card.horse)]}</dd></div>
+                      <div><dt>性别</dt><dd>{sexLabel[card.horse.sex]}</dd></div>
+                      <div><dt>出生登记</dt><dd>{card.horse.birth_date ?? '待补充'}</dd></div>
+                      <div><dt>基地</dt><dd>{base?.name ?? '待补充'}</dd></div>
+                      <div><dt>所选血缘路径</dt><dd>{card.node.pathLabel}</dd></div>
+                      {card.node.link === 'self' ? null : <div><dt>这条关系</dt><dd>{verificationLabel[card.node.verification]}</dd></div>}
+                    </dl>
+                    <div className="radial-pedigree__actions">
+                      {/^SHM-\d{4}$/.test(card.horse.horse_id)
+                        ? <Link ref={archiveRef} to={`/breeding/horses/${card.horse.horse_id}`}>查看完整档案</Link>
+                        : null}
+                      {onHorseChange && card.horse.horse_id !== horseId
+                        ? <button type="button" onClick={() => onHorseChange(card.horse.horse_id)}>以此为中心</button>
+                        : null}
+                    </div>
+                    {pedigreeHref ? <Link className="radial-pedigree__expand" to={pedigreeHref}>展开完整血统树</Link> : null}
+                  </div>
+                </> : <button
+                  type="button"
+                  className="radial-pedigree__fan-hit"
+                  aria-label={`${card.node.name}，${card.node.pathLabel}`}
+                  onClick={() => choose(card.node.key)}
+                >
+                  <span>{card.node.name}</span>
+                </button>}
+              </div>
             </div>
-          </article>
+          })}
         </div>
       </aside>
     </div>

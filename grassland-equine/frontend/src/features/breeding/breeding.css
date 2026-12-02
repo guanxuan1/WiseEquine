@@ -1011,3 +1011,87 @@
   .breed-deck__nav { position: static; width: auto; max-width: none; transform: none; }
   .breed-deck__cursor { display: none; }
 }
+
+.breed-deck__card--photo img,
+.hall-card__media img,
+.breed-reel__set img,
+.radial-pedigree__fan-card img { object-position: 50% 36%; }
+img[src$="horse-01.webp"] { object-position: 22% 34%; }
+img[src$="horse-02.webp"] { object-position: 52% 32%; }
+img[src$="horse-03.webp"] { object-position: 68% 38%; }
+img[src$="horse-04.webp"] { object-position: 30% 40%; }
+img[src$="horse-05.webp"] { object-position: 48% 38%; }
+img[src$="horse-06.webp"] { object-position: 50% 55%; }
+img[src$="horse-07.webp"] { object-position: 82% 36%; }
+img[src$="horse-08.webp"] { object-position: 55% 38%; }
+img[src$="horse-09.webp"] { object-position: 48% 28%; }
+img[src$="horse-10.webp"] { object-position: 35% 40%; }
+img[src$="horse-11.webp"] { object-position: 58% 42%; }
+img[src$="horse-12.webp"] { object-position: 62% 42%; }
+img[src$="horse-13.webp"] { object-position: 50% 52%; }
+img[src$="horse-14.webp"] { object-position: 50% 40%; }
+img[src$="horse-15.webp"] { object-position: 78% 32%; }
+img[src$="horse-16.webp"] { object-position: 18% 42%; }
+img[src$="horse-17.webp"] { object-position: 58% 40%; }
+img[src$="horse-18.webp"] { object-position: 50% 36%; }
+img[src$="horse-19.webp"] { object-position: 55% 40%; }
+img[src$="horse-20.webp"] { object-position: 42% 22%; }
+img[src$="horse-21.webp"] { object-position: 50% 40%; }
+img[src$="horse-22.webp"] { object-position: 78% 40%; }
+img[src$="horse-23.webp"] { object-position: 22% 32%; }
+img[src$="horse-24.webp"] { object-position: 50% 58%; }
+img[src$="horse-25.webp"] { object-position: 48% 58%; }
+img[src$="horse-26.webp"] { object-position: 50% 32%; }
+img[src$="horse-27.webp"] { object-position: 50% 38%; }
+img[src$="horse-28.webp"] { object-position: 45% 46%; }
+img[src$="horse-29.webp"] { object-position: 42% 38%; }
+img[src$="horse-30.webp"] { object-position: 72% 28%; }
+img[src$="horse-31.webp"] { object-position: 18% 42%; }
+img[src$="horse-32.webp"] { object-position: 28% 40%; }
+img[src$="horse-33.webp"] { object-position: 30% 55%; }
+img[src$="horse-34.webp"] { object-position: 58% 40%; }
+img[src$="horse-35.webp"] { object-position: 92% 42%; }
+img[src$="horse-36.webp"] { object-position: 28% 40%; }
+img[src$="horse-37.webp"] { object-position: 48% 55%; }
+img[src$="horse-38.webp"] { object-position: 38% 48%; }
+img[src$="horse-39.webp"] { object-position: 72% 45%; }
+img[src$="horse-40.webp"] { object-position: 55% 42%; }
+img[src$="horse-41.webp"] { object-position: 22% 32%; }
+img[src$="horse-42.webp"] { object-position: 28% 28%; }
+img[src$="horse-43.webp"] { object-position: 75% 38%; }
+img[src$="horse-44.webp"] { object-position: 52% 28%; }
+img[src$="horse-45.webp"] { object-position: 50% 48%; }
+img[src$="horse-46.webp"] { object-position: 22% 38%; }
+img[src$="horse-47.webp"] { object-position: 55% 42%; }
+img[src$="horse-48.webp"] { object-position: 32% 40%; }
+img[src$="horse-49.webp"] { object-position: 48% 35%; }
+img[src$="horse-50.webp"] { object-position: 50% 38%; }
+img[src$="horse-51.webp"] { object-position: 50% 42%; }
+img[src$="horse-52.webp"] { object-position: 50% 38%; }
+img[src$="horse-53.webp"] { object-position: 18% 45%; }
+img[src$="horse-54.webp"] { object-position: 48% 55%; }
+img[src$="horse-55.webp"] { object-position: 45% 48%; }
+img[src$="horse-56.webp"] { object-position: 35% 40%; }
+img[src$="horse-58.webp"] { object-position: 48% 48%; }
+img[src$="horse-59.webp"] { object-position: 22% 42%; }
+img[src$="horse-60.webp"] { object-position: 50% 62%; }
+img[src$="horse-61.webp"] { object-position: 55% 40%; }
+img[src$="horse-62.webp"] { object-position: 35% 32%; }
+img[src$="horse-63.webp"] { object-position: 50% 18%; }
+img[src$="horse-64.webp"] { object-position: 50% 32%; }
+img[src$="horse-65.webp"] { object-position: 50% 45%; }
+img[src$="horse-66.webp"] { object-position: 35% 45%; }
+img[src$="horse-67.webp"] { object-position: 50% 42%; }
+img[src$="horse-68.webp"] { object-position: 58% 32%; }
+img[src$="horse-69.webp"] { object-position: 72% 40%; }
+img[src$="horse-70.webp"] { object-position: 50% 45%; }
+img[src$="horse-71.webp"] { object-position: 30% 48%; }
+img[src$="horse-72.webp"] { object-position: 70% 45%; }
+img[src$="horse-73.webp"] { object-position: 50% 42%; }
+img[src$="horse-74.webp"] { object-position: 78% 40%; }
+img[src$="horse-75.webp"] { object-position: 22% 42%; }
+img[src$="horse-76.webp"] { object-position: 50% 35%; }
+img[src$="horse-77.webp"] { object-position: 75% 35%; }
+img[src$="horse-78.webp"] { object-position: 50% 32%; }
+img[src$="horse-79.webp"] { object-position: 25% 35%; }
+img[src$="horse-80.webp"] { object-position: 72% 42%; }

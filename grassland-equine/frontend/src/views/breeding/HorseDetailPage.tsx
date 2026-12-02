@@ -3,7 +3,7 @@ import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { BreedingFrame } from '../../features/breeding/components/BreedingFrame'
 import { Drawer } from '../../features/breeding/components/Drawer'
 import { RadialPedigree } from '../../features/breeding/components/RadialPedigree'
-import { breedingStatusLabel, dossierLabel, dossierOf, metricLabel, reviewLabel, sexLabel, statusLabel, verificationLabel } from '../../features/breeding/labels'
+import { dossierLabel, dossierOf, metricLabel, sexLabel, statusLabel, verificationLabel } from '../../features/breeding/labels'
 import { withAncestors } from '../../features/breeding/catalog'
 import { demoDossier } from '../../features/breeding/dossierDemo'
 import { type RadialDepth } from '../../features/breeding/pedigree-layout'
@@ -13,19 +13,14 @@ import type { MetricCode } from '../../features/breeding/types'
 
 const GrowthChart = lazy(() => import('../../features/breeding/components/GrowthChart'))
 
-const cardTitles = ['主体', '体尺', '血统', '检测', '繁育', '流转'] as const
+const cardTitles = ['主体', '体尺', '血统'] as const
 
-const cardTabKeys = ['subject', 'overview', 'pedigree', 'genetics', 'breeding', 'trade'] as const
+const cardTabKeys = ['subject', 'overview', 'pedigree'] as const
 
 const tabCard: Record<string, number> = {
   subject: 0,
   overview: 1,
   pedigree: 2,
-  genetics: 3,
-  health: 3,
-  breeding: 4,
-  racing: 4,
-  trade: 5,
 }
 
 function deckScroll(node: HTMLElement) {
@@ -43,14 +38,7 @@ export default function HorseDetailPage() {
   const list = typeof location.state === 'object' && location.state && 'list' in location.state && typeof location.state.list === 'string' ? location.state.list : ''
   const horses = useBreeding(state => state.horses)
   const bases = useBreeding(state => state.bases)
-  const tests = useBreeding(state => state.tests)
   const growth = useBreeding(state => state.growth)
-  const health = useBreeding(state => state.health)
-  const breedings = useBreeding(state => state.breedings)
-  const foalings = useBreeding(state => state.foalings)
-  const competitions = useBreeding(state => state.competitions)
-  const trades = useBreeding(state => state.trades)
-  const audits = useBreeding(state => state.audits)
   const saveHorse = useBreeding(state => state.saveHorse)
   const horse = horses.find(item => item.horse_id === horseId)
   const [editing, setEditing] = useState(false)
@@ -254,19 +242,8 @@ export default function HorseDetailPage() {
   const sire = horses.find(item => item.horse_id === horse.sire_horse_id)
   const dam = horses.find(item => item.horse_id === horse.dam_horse_id)
   const mine = {
-    tests: tests.filter(item => item.horse_id === horse.horse_id),
     growth: growth.filter(item => item.horse_id === horse.horse_id),
-    health: health.filter(item => item.horse_id === horse.horse_id),
-    breedings: breedings.filter(item => item.sire_id === horse.horse_id || item.dam_id === horse.horse_id),
-    offspring: horses.filter(item => item.sire_horse_id === horse.horse_id || item.dam_horse_id === horse.horse_id),
-    races: competitions.filter(item => item.horse_id === horse.horse_id),
-    trades: trades.filter(item => item.horse_id === horse.horse_id),
   }
-  const events = [
-    ...mine.growth.map(item => ({ date: item.record_date, summary: `${metricLabel[item.metric_code].label} ${item.value} ${item.unit}`, source: item.recorder })),
-    ...mine.health.map(item => ({ date: item.record_date, summary: item.item, source: item.recorder })),
-    ...mine.tests.map(item => ({ date: item.sample_date, summary: `检测 ${item.report_id}`, source: item.institution })),
-  ].sort((a, b) => b.date.localeCompare(a.date))
   const latestGrowth = [...mine.growth].sort((a, b) => a.record_date.localeCompare(b.record_date)).at(-1)
 
   const onSave = (form: FormData) => {
@@ -304,10 +281,6 @@ export default function HorseDetailPage() {
     ...mine.growth.slice(0, 4).map(item => ({ date: item.record_date, item: metricLabel[item.metric_code].label, result: `${item.value} ${item.unit}`, source: '档案' })),
     ...demo.measures.filter(item => item.metric === 'height').map(item => ({ date: item.date, item: '体高', result: `${item.value} ${item.unit}`, source: '演示模拟' })),
   ].slice(0, 4)
-  const others = [
-    ...horses.filter(item => item.horse_id !== horse.horse_id && item.base_id === horse.base_id),
-    ...horses.filter(item => item.horse_id !== horse.horse_id && item.base_id !== horse.base_id),
-  ].slice(0, 8)
 
   const showCard = (index: number) => {
     const node = deckRef.current
@@ -394,32 +367,6 @@ export default function HorseDetailPage() {
               pedigreeHref={`/breeding/pedigree?horseId=${pedigreeCenter || horse.horse_id}&generations=${pedigreeDepth}`}
               active={activeCard === 2}
             />
-          </article>
-          <article className="breed-deck__card" id="horse-card-3">
-            <p className="breed-kicker">检测</p>
-            <h2>基因与健康</h2>
-            <ul className="breed-stack">{mine.tests.length ? mine.tests.map(test => <li key={test.test_id}><Link to={`/breeding/health-genetics?horseId=${horse.horse_id}&test=${test.test_id}`}>{test.sample_date} · {test.institution} · {test.report_id} · {reviewLabel[test.review_status]}</Link></li>) : <li>演示检测室 · 报告 DEMO-{horse.horse_id} · 原始结果待核验。不是基因优势。</li>}</ul>
-            <ul className="breed-stack">{mine.health.length ? mine.health.map(item => <li key={item.record_id}>{item.record_date} · {item.record_type} · {item.result} · {reviewLabel[item.review_status]}</li>) : <li>2026-05-06 · 演示观察 · 步态记录 · 不是诊疗结论</li>}</ul>
-            {events.length ? <ol className="breed-timeline">{events.slice(0, 4).map(event => <li key={`${event.date}-${event.summary}`}><time>{event.date}</time><span>{event.summary}</span><small>{event.source}</small></li>)}</ol> : null}
-            {audits.filter(item => item.horse_id === horse.horse_id).map(item => <p key={item.id}>{item.at} {item.summary}</p>)}
-          </article>
-          <article className="breed-deck__card" id="horse-card-4">
-            <p className="breed-kicker">繁育</p>
-            <h2>繁育与赛事</h2>
-            <ul className="breed-stack">
-              {mine.breedings.length ? mine.breedings.map(item => <li key={item.breeding_id}><Link to={`/breeding/management?record=${item.breeding_id}`}>{item.breeding_id} · {item.date} · {breedingStatusLabel[item.status]}</Link></li>) : <li>演示配种意向 · 2026-04-18 · 未形成后代</li>}
-              {mine.offspring.map(child => <li key={child.horse_id}>后代 <Link to={`/breeding/horses/${child.horse_id}`}>{child.name} {child.horse_id}</Link> · 父 {verificationLabel[child.sire_verification]} / 母 {verificationLabel[child.dam_verification]}</li>)}
-              {foalings.filter(item => item.offspring_horse_id === horse.horse_id).map(item => <li key={item.foaling_id}>产驹记录 {item.foaling_id}：{item.notes}</li>)}
-            </ul>
-            <ul className="breed-stack">{mine.races.length ? mine.races.map(item => <li key={item.record_id}>{item.date} · {item.event_name} · {item.class_name} · {item.result_summary} · {item.rank} · {item.status === 'pending' ? '待发布' : '演示摘录'}</li>) : <li>2026-08-02 · 演示那达慕速度赛 · 完赛摘录 · 名次未核验</li>}</ul>
-          </article>
-          <article className="breed-deck__card" id="horse-card-5">
-            <p className="breed-kicker">流转</p>
-            <h2>交易与其他档案</h2>
-            <ul className="breed-stack">{mine.trades.length ? mine.trades.map(item => <li key={item.transaction_id}>{item.date} · {item.trade_type} · {item.region} · {item.authorization_status === 'granted' ? item.price_summary : '交易信息受权限保护'}</li>) : <li>暂无授权展示的交易摘要。</li>}</ul>
-            <ul className="breed-deck__others">
-              {others.slice(0, 4).map(item => <li key={item.horse_id}><Link to={`/breeding/horses/${item.horse_id}`}><img src={item.photo} alt="" /><span>{item.name}</span><small>{item.horse_id} · 示意图</small></Link></li>)}
-            </ul>
           </article>
         </div>
         <div className="breed-deck__cursor" aria-hidden="true"><span></span></div>
