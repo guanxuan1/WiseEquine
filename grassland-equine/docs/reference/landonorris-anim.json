@@ -1,0 +1,143 @@
+{
+ "animations": [],
+ "declarations": [
+  {
+   "selector": "pre.w-code-block code",
+   "transition": "inherit",
+   "animation": "inherit",
+   "timingFunction": null
+  },
+  {
+   "selector": ".w-webflow-badge, .w-webflow-badge > img",
+   "transition": "unset",
+   "animation": null,
+   "timingFunction": null
+  },
+  {
+   "selector": ".w-slider-dot",
+   "transition": "background-color 0.1s, color 0.1s",
+   "animation": null,
+   "timingFunction": null
+  },
+  {
+   "selector": ".w-lightbox-control",
+   "transition": "0.3s",
+   "animation": null,
+   "timingFunction": null
+  },
+  {
+   "selector": ".w-lightbox-spinner",
+   "transition": null,
+   "animation": "0.8s linear 0s infinite normal none running spin",
+   "timingFunction": null
+  },
+  {
+   "selector": ".dg.main",
+   "transition": "opacity 0.1s linear",
+   "animation": null,
+   "timingFunction": null
+  },
+  {
+   "selector": ".dg.main .close-button",
+   "transition": "opacity 0.1s linear",
+   "animation": null,
+   "timingFunction": null
+  },
+  {
+   "selector": ".dg li",
+   "transition": "overflow 0.1s linear",
+   "animation": null,
+   "timingFunction": null
+  },
+  {
+   "selector": ".dg.main",
+   "transition": "opacity 0.1s linear",
+   "animation": null,
+   "timingFunction": null
+  },
+  {
+   "selector": ".dg.main .close-button",
+   "transition": "opacity 0.1s linear",
+   "animation": null,
+   "timingFunction": null
+  },
+  {
+   "selector": ".dg li",
+   "transition": "overflow 0.1s linear",
+   "animation": null,
+   "timingFunction": null
+  },
+  {
+   "selector": "[data-nav-theme] .nav-brand path",
+   "transition": "fill var(--animation-default)",
+   "animation": null,
+   "timingFunction": null
+  },
+  {
+   "selector": ".nav-middle",
+   "transition": "color var(--animation-default)",
+   "animation": null,
+   "timingFunction": null
+  },
+  {
+   "selector": ".nav-ham",
+   "transition": "border-color var(--animation-default), \n      background-color var(--animation-default)",
+   "animation": null,
+   "timingFunction": null
+  },
+  {
+   "selector": ".home-hero-next-race-w",
+   "transition": "clip-path var(--animation-default)",
+   "animation": null,
+   "timingFunction": null
+  },
+  {
+   "selector": ".helmet-grid-item-reveal-img",
+   "transition": "clip-path var(--animation-default),\n      transform var(--animation-default)",
+   "animation": null,
+   "timingFunction": null
+  },
+  {
+   "selector": ".helmet-grid-item-img-helmet",
+   "transition": "transform var(--animation-default)",
+   "animation": null,
+   "timingFunction": null
+  },
+  {
+   "selector": ".helmet-grid-frame.is-overlay, .helmet-grid-extender-img.is-overlay",
+   "transition": "opacity var(--animation-default)",
+   "animation": null,
+   "timingFunction": null
+  },
+  {
+   "selector": ".helmet-grid-extender-img",
+   "transition": "color var(--animation-default)",
+   "animation": null,
+   "timingFunction": null
+  },
+  {
+   "selector": "[data-css-marquee-list=\"left\"]",
+   "transition": null,
+   "animation": "30s linear 0s infinite normal none paused translateXLeft",
+   "timingFunction": null
+  },
+  {
+   "selector": "[data-css-marquee-list=\"right\"]",
+   "transition": null,
+   "animation": "30s linear 0s infinite normal none paused translateXRight",
+   "timingFunction": null
+  },
+  {
+   "selector": ".part-i-video-w",
+   "transition": "clip-path var(--animation-default)",
+   "animation": null,
+   "timingFunction": null
+  },
+  {
+   "selector": ".part-i-video-w:hover",
+   "transition": "clip-path var(--animation-default)",
+   "animation": null,
+   "timingFunction": null
+  }
+ ]
+}
