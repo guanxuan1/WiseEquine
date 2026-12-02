@@ -25,6 +25,14 @@ export const router = createBrowserRouter([{
         lazy: async () => ({ Component: (await import('../views/contact/PortalContactPage')).default }),
       },
       {
+        path: 'market',
+        lazy: async () => ({ Component: (await import('../views/market/MarketBoardPage')).default }),
+      },
+      {
+        path: 'market/:horseId',
+        lazy: async () => ({ Component: (await import('../views/market/MarketHorsePage')).default }),
+      },
+      {
         path: 'breeding',
         lazy: async () => ({ Component: (await import('../views/breeding/BreedingHomePage')).default }),
       },
