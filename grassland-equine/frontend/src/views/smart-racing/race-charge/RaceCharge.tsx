@@ -15,14 +15,19 @@ import './race-charge.css'
  *     两块画面**真的横向平移** —— 左边那张向右推、右边那张向左推，
  *     两匹马迎着对方跑到中缝上撞出一道光；镜头同时推近。
  *     这里刻意不用 clip-path 挤压：挤压像剪刀剪裁，读不出「在对冲」。
- *   第二段（--race-reveal 0 → 1）
- *     下面那节赛事概览从底部**漫上来**（首页「牧场手记」那套光圈语言），
- *     两匹马的画面被一道柔边光圈从下往上吃掉，纸面内容随之显形。
  *
- * 滚动驱动：报头是 sticky 的，进度要按壳的跑道长度算（见下面的 update）。
+ *   第二段（--race-reveal 0 → 1）
+ *     下面那节赛事概览的纸面从视口底升上来，
+ *     报头里那层画面被一道**柔边穹顶**从下往上吃掉 ——
+ *     与首页「给草原上的白马建档」那页的 iris 揭示同源：
+ *     一枚很宽很扁的椭圆，弧边从画面下沿长上来。
+ *
+ * 遮罩边缘不写死，而是每帧量一次纸面顶边的位置（--race-edge），
+ * 这样揭开的地方与升上来的纸面严丝合缝：不会露缝，也不会提前吃掉画面。
+ *
  * 为什么用 JS 而不是 CSS scroll-timeline：
  *   scroll-timeline 在 Safari 上支持不完整，而且这里要同时驱动
- *   面板位移、镜头缩放、缝的亮度、遮罩半径，JS 更可控也更好降级。
+ *   面板位移、镜头缩放、缝的亮度、遮罩边缘，JS 更可控也更好降级。
  */
 
 interface RaceChargeProps {
@@ -31,6 +36,8 @@ interface RaceChargeProps {
   rightSrc?: string
 }
 
+const clamp01 = (value: number) => Math.max(0, Math.min(1, value))
+
 export function RaceCharge({
   leftSrc = media.chargeHorseLeft,
   rightSrc = media.chargeHorseRight,
@@ -38,14 +45,11 @@ export function RaceCharge({
   const frameRef = useRef<HTMLDivElement>(null)
   const [progress, setProgress] = useState({ dash: 0, reveal: 0 })
 
-  // 滚动进度 → 对冲进度 + 揭示进度。
+  // 滚动进度 → 对冲进度 + 揭示进度 + 纸面顶边的位置。
   //
   // 报头是 sticky 的：页面滚过「跑道」之前，它一直钉在视口顶。
-  // 所以进度要按跑道长度来算，而不是按元素自身的位置 ——
+  // 所以进度要按实测坐标算，而不是按元素自身的位置 ——
   // 否则 sticky 一钉住，rect.top 永远是 0，进度就不动了。
-  //
-  // 跑道 = 壳的高度 − 报头的高度（壳底部多出来的那一截）。
-  // 跑道末尾那一屏留给「揭示」：赛事概览正好从底部升上来填满视口。
   useEffect(() => {
     const root = frameRef.current
     if (!root) return
@@ -53,33 +57,31 @@ export function RaceCharge({
 
     function update() {
       raf = null
-      const masthead = root!.closest('.portal-smart__masthead')
-      const shell = root!.closest('.portal-smart__masthead-shell')
-      const shellH = shell ? shell.getBoundingClientRect().height : 0
-      const mastH = masthead ? masthead.getBoundingClientRect().height : 0
-      /*
-       * 报头 sticky 在壳里：从壳顶一路钉到壳底。
-       * 钉住的那段行程长度 = 壳高 − 报头高。
-       * 进度 = 壳已经滚走多少 / 行程长度。
-       */
-      const travel = Math.max(1, shellH - mastH)
-      const shellTop = shell ? shell.getBoundingClientRect().top : 0
-      const mastTop = masthead ? masthead.getBoundingClientRect().top : 0
-      /*
-       * 壳向上滚走多少，报头就相对壳移动了多少。
-       * shell.top 会变成负数（壳滚出视口顶），mast.top 被钉在 0，
-       * 所以「壳已走的距离」= mast.top − shell.top。
-       */
-      const moved = Math.max(0, mastTop - shellTop)
+      const shell = root!.closest<HTMLElement>('.portal-smart__masthead-shell')
+      const overview = root!.closest<HTMLElement>('.portal-smart')
+        ?.querySelector<HTMLElement>('.portal-smart__overview')
+      if (!shell || !overview) return
+
+      const viewport = Math.max(1, window.innerHeight)
+      const scrollY = window.scrollY
+
+      // 壳的顶边：报头开始被钉住的那一点。
+      const shellTop = shell.getBoundingClientRect().top + scrollY
+      // 概览的顶边：纸面开始升上来的那一点。
+      const overviewTop = overview.getBoundingClientRect().top + scrollY
 
       /*
-       * 揭示段 = 一整屏：赛事概览从视口底升到视口顶，正好一屏的行程。
-       * 对冲段占剩下的跑道 —— 两匹马先撞上，撞完之后才开始揭示。
+       * 跑道是两屏（.portal-smart__masthead-runway 高 200dvh）：
+       *   第一屏 —— 对冲：两匹马从中缝两头跑到一起；
+       *   第二屏 —— 揭示：光圈从画面中间长出来，把画面盖成纸面。
+       *
+       * 两段的分界就是「概览顶边抵达视口底」那一刻，
+       * 也就是纸面开始往视口里升的那一刻。
+       * 两段都从实测坐标推导，改了布局也不用回来改数字。
        */
-      const revealTravel = Math.max(1, window.innerHeight)
-      const dashTravel = Math.max(1, travel - revealTravel)
-      const dash = Math.min(1, moved / dashTravel)
-      const reveal = Math.min(1, Math.max(0, (moved - dashTravel) / revealTravel))
+      const dashEnd = overviewTop - viewport
+      const dash = clamp01((scrollY - shellTop) / Math.max(1, dashEnd - shellTop))
+      const reveal = clamp01((scrollY - dashEnd) / viewport)
 
       setProgress(prev =>
         Math.abs(prev.dash - dash) < 0.002 && Math.abs(prev.reveal - reveal) < 0.002
@@ -101,12 +103,15 @@ export function RaceCharge({
     }
   }, [])
 
-  // 把进度写到整页的根上：下面那节（光圈揭示）也要用同一个进度。
+  // 把进度写到整页的根上：下面那节（纸面显影）也要用同一个进度。
   useEffect(() => {
-    const host = frameRef.current?.closest('.portal-smart')
+    const host = frameRef.current?.closest<HTMLElement>('.portal-smart')
     if (!host) return
     host.style.setProperty('--race-dash', progress.dash.toFixed(4))
     host.style.setProperty('--race-reveal', progress.reveal.toFixed(4))
+    // 缓动（首页 --ease-in 同款：smoothstep）
+    const t = progress.reveal
+    host.style.setProperty('--race-open', (t * t * (3 - 2 * t)).toFixed(4))
   }, [progress])
 
   const style = {
@@ -116,9 +121,9 @@ export function RaceCharge({
 
   return <div className="race-charge" ref={frameRef} style={style} aria-hidden="true">
     {/*
-      画面层：外面套一层，柔边光圈从这里往上张开，
-      圈外还是两匹马的画面，圈里露出下面那节升上来的纸面内容
-      （首页「牧场手记」那套揭示语言）。
+      画面层：两块半屏 + 压暗 + 撞线。
+      这一层带柔边光圈遮罩，揭示段里被挖开的地方
+      露出下面那层纸面（.portal-smart__iris）。
     */}
     <div className="race-charge__stage">
       {/*
@@ -140,7 +145,5 @@ export function RaceCharge({
       <div className="race-charge__seam" />
     </div>
 
-    {/* 光圈边缘的辉光：揭示段从下往上漫开时漏出的一圈暖光 */}
-    <div className="race-charge__iris" />
   </div>
 }

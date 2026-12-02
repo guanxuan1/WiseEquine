@@ -68,7 +68,7 @@ export default function PortalSmartRacingPage() {
       */}
       <div className="portal-smart__masthead-shell">
         <header className="portal-smart__masthead">
-          {/* 双马对冲开场：左马向左冲、右马向右冲，滚动时相向逼近。 */}
+          {/* 双马对冲开场：左马向右冲、右马向左冲，滚动时相向逼近。 */}
           <RaceCharge />
           <div className="portal-smart__masthead-type">
             <p className="portal-smart__kicker">内蒙古马业 · 数据频道</p>
@@ -77,6 +77,14 @@ export default function PortalSmartRacingPage() {
             <p className="portal-smart__subtitle">{smartStoryMeta.subtitle}，把每一场的分组、距离、赛段用时和冲线成绩放在同一页上。</p>
           </div>
         </header>
+
+        {/*
+          揭示段的「门」：一枚柔边光圈从画面中间长出来，盖住对冲画面。
+          与首页「给草原上的白马建档」那页的 iris 揭示同源
+          （views/home/chapter-transitions.css 的 clip-path ellipse）。
+          它压在报头之上、概览之下，所以光圈长满时纸面就接管了画面。
+        */}
+        <div className="portal-smart__iris" aria-hidden="true" />
 
         {/* 跑道：双马对冲动画播完所需的滚动量 */}
         <div className="portal-smart__masthead-runway" aria-hidden="true" />
@@ -201,19 +209,19 @@ export default function PortalSmartRacingPage() {
         </article>)}
       </section>
 
-      {/* 三、赛事现场：横向流动的现场图带 */}
+      {/* 三、赛事超现场：横向流动的 AIGC 影像带 */}
       <section className="portal-smart__scene" id="smart-scene" tabIndex={-1} aria-labelledby="smart-scene-title">
         <header className="portal-smart__scene-head">
           <div>
             <p className="portal-smart__overview-kicker">
               <span aria-hidden="true">03</span>
-              <span lang="en">On Track</span>
+              <span lang="en">Super Scene</span>
             </p>
-            <h2 id="smart-scene-title" className="portal-smart__overview-title">赛事现场</h2>
+            <h2 id="smart-scene-title" className="portal-smart__overview-title">赛事超现场</h2>
           </div>
           <p className="portal-smart__overview-lead">
             从备赛区到冲线后的归场，把一场比赛前后真正发生过的画面排成一条带。
-            图是示意图，不对应某一场的实拍。
+            带「AIGC」角标的是 AI 生成的动态影像，会自动循环播放；其余为示意图，不对应某一场的实拍。
           </p>
         </header>
 

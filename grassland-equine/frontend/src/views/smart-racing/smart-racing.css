@@ -60,14 +60,45 @@
 .portal-smart__masthead {
   position: sticky;
   top: 0;
+  /*
+   * 层级低于下面那节赛事概览（z-index 2）：
+   * 报头钉在视口顶，直到跑道走完才被壳推走。
+   */
   z-index: 1;
   isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  /* 报头高度：让对冲画面有足够呼吸，标题不压死画面 */
-  min-height: min(78svh, 46rem);
+  /* 报头高度：整幅高，让对冲画面有足够呼吸，标题不压死画面 */
+  height: 100dvh;
   color: var(--ivory);
-  background: var(--night);
+  /*
+   * 底色是**透明**的：夜景底色压在 race-charge 的画面层上，
+   * 而那一层带光圈遮罩，挖掉的地方要能透出下面那层纸面。
+   * 报头自己若是实底，就会把纸面整块盖住，揭示就看不见了。
+   */
+  background: transparent;
+  /*
+   * 报头钉在视口里，会整块压住下面那节，
+   * 所以这里不接事件，免得挡住下面那节的点击。
+   */
+  pointer-events: none;
+}
+
+/*
+ * 标题随光圈张开而退场：
+ * 揭示段里纸面正从画面中间漫出来，标题就该像墨迹一样淡掉。
+ */
+.portal-smart__masthead-type {
+  opacity: clamp(0, calc(1 - var(--race-open, 0) * 1.8), 1);
+}
+
+/*
+ * 标题随揭示淡出：
+ * 揭示段里概览正从视口底升上来，标题就该像墨迹一样退掉。
+ */
+.portal-smart__masthead-type {
+  opacity: clamp(0, calc(1 - var(--race-reveal, 0) * 2.2), 1);
+  pointer-events: auto;
 }
 
 /*
@@ -83,30 +114,37 @@
  */
 .portal-smart__masthead-shell {
   position: relative;
+  /*
+   * 层级要**低于**下面那节赛事概览（z-index 2）：
+   * 概览的纸面靠这层的 z-index 差从中间长出来盖住画面。
+   */
   z-index: 1;
 }
 
 /*
  * 跑道：壳的底部留出一段空白。
- * 这段高度就是对冲动画播完所需的滚动量。
+ * 这段高度就是对冲动画播完所需的滚动量：
+ *   前段 = 两匹马对冲（--race-dash）
+ *   末段 = 一整屏的揭示行程，赛事概览正好从视口底升到视口顶
  */
 .portal-smart__masthead-runway {
-  height: min(58svh, 30rem);
+  /*
+   * 跑道 = 两屏：
+   *   第一屏（对冲段）—— 两匹马从中缝两头跑到一起；
+   *   第二屏（揭示段）—— 光圈从画面中间长出来，把画面盖成纸面。
+   *
+   * 跑道走完时，报头正好被壳推走，
+   * 下面那节赛事概览紧跟着从视口底升上来 —— 纸面接纸面，无缝。
+   */
+  height: 200dvh;
 }
 
 /*
- * 对冲画面的压暗层：左下压深，让标题区读得清；
- * 右上是两匹马相遇的方向，保持通透。
+ * 报头自己不再压暗：暗调交给 race-charge 画面层里的压暗层，
+ * 那一层带光圈遮罩，压暗只留在没被揭开的地方。
  */
 .portal-smart__masthead::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    linear-gradient(90deg, rgb(17 22 15 / .92) 0%, rgb(17 22 15 / .72) 42%, rgb(17 22 15 / .24) 76%, transparent 100%),
-    linear-gradient(0deg, rgb(17 22 15 / .82) 0%, rgb(17 22 15 / .2) 46%, transparent 100%);
+  content: none;
 }
 
 /* 报头标题区：贴左下，巨大字号压住画面一角 */
@@ -199,8 +237,14 @@
  */
 
 /*
- * 报头下方的内容：整块抬到报头之上，
- * 随滚动从报头上方「刷」过去 —— 这就是从对冲画面切到赛事管理的过渡。
+ * 报头下方的内容：整块粘在视口里，随滚动从报头下方「升」上来。
+ *
+ * 揭示语言跟首页「牧场手记」一致（views/home/chapter-transitions.css）：
+ *   报头里那层画面被一道柔边光圈从下往上吃掉，
+ *   纸面内容同时从视口底升上来，两者叠在一起就是「撞开一道门」。
+ *
+ * 层级：概览 z-index 2，报头 z-index 3 ——
+ *   报头里那层画面（带遮罩）在上面，被遮罩镂空的地方就露出概览。
  */
 .portal-smart__overview {
   position: relative;
@@ -209,6 +253,94 @@
   max-width: 100rem;
   margin-inline: auto;
   padding: clamp(3rem, 6.4vw, 6.4rem) var(--margin) clamp(2.6rem, 5vw, 4.6rem);
+}
+
+/*
+ * 揭示段里纸面内容的显影（首页那套「墨迹随进度显形」）：
+ * 光圈张开一点，纸面上的字才慢慢浮出来。
+ *
+ * 同时把内容抬到光圈层之上：光圈只负责吃掉画面，
+ * 纸面内容始终压在它上面，两层合起来才是「揭开」。
+ */
+.portal-smart__overview > * {
+  position: relative;
+}
+
+
+/*
+ * 揭示段的「门」。
+ *
+ * 一枚柔边光圈从画面中间长出来，把报头里那层对冲画面盖住，
+ * 纸面内容顺着它漫上来 —— 与首页「给草原上的白马建档」那页的
+ * iris 揭示同源（views/home/chapter-transitions.css）：
+ *     clip-path: ellipse(Rx% Ry% at X% Y%)
+ *
+ * 层级：报头 z-index 1，这一层 z-index 2，概览内容 z-index 3 ——
+ * 光圈在画面上盖住两匹马，纸面内容压在光圈之上字才读得到。
+ *
+ * 椭圆很宽、纵向半径略大于横向，所以边沿在视口里是一道**很扁的弧** ——
+ * 中间高、两侧略低，正是首页那道 iris 的读法。
+ */
+.portal-smart__iris {
+  /*
+   * fixed：这一层要始终贴着视口，光圈的圆心才在画面正中。
+   * 层级在报头壳里最低（z-index 0，报头 z-index 1）：
+   * 对冲画面（race-charge）压在上面，而画面自己带一层遮罩，
+   * 遮罩挖掉的地方就露出这一层纸面。
+   * 这样「揭开」是画面被擦开，而不是拿纸盖上去 ——
+   * 与首页那套 iris 揭示同一套做法。
+   */
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--smart-paper);
+  /*
+   * 圆心在画面正中间，半径随 --race-open 长大：
+   *   0 的时候一点都看不见（对冲画面完整）；
+   *   1 的时候整块铺满（纸面完整）。
+   *
+   * 纵向半径略大于横向，所以边沿在视口里是一道**很扁的弧** ——
+   * 中间高、两侧略低，正是首页那道 iris 的读法。
+   */
+  clip-path: ellipse(
+    calc(132% * var(--race-open, 0)) calc(124% * var(--race-open, 0)) at 50% 50%
+  );
+}
+
+/*
+ * 弧边上的暖光：光圈张开时沿着边沿漏出的一圈光，
+ * 读起来像「画面被撞开一道口子，里面透着光」。
+ */
+.portal-smart__iris::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse calc(132% * var(--race-open, 0)) calc(124% * var(--race-open, 0)) at 50% 50%,
+    transparent 0 96%,
+    color-mix(in srgb, var(--citron, #d2ff00) 55%, transparent) 99.2%,
+    transparent 100%
+  );
+  opacity: calc(var(--race-open, 0) * (1 - var(--race-open, 0) * .55));
+}
+
+/*
+ * 光圈边沿再罩一层柔光：揭开处是「软」的，
+ * 不是一道剪出来的硬边 —— 首页那套 iris 的质感就在这儿。
+ */
+.portal-smart__iris::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse calc(132% * var(--race-open, 0)) calc(124% * var(--race-open, 0)) at 50% 50%,
+    transparent 0 88%,
+    rgb(246 245 233 / .55) 97%,
+    transparent 100%
+  );
 }
 
 /* ------------------------------------------------------------ 概览抬头 */
@@ -354,13 +486,13 @@
   padding: clamp(2.8rem, 6vw, 6rem) var(--margin);
 }
 
-/* ============================================================ 赛事现场 */
+/* ============================================================ 赛事超现场 */
 
 /*
- * 赛事现场：横向流动的现场图带。
+ * 赛事超现场：横向流动的 AIGC 影像带。
  *
  * 抬头沿用概览那套编辑式排版（编号 + 标题 + 导语），
- * 图带本身通栏 —— 骑卷要能探出版心，不然两侧的留白会把节奏切碎。
+ * 影像带本身通栏 —— 骑卷要能探出版心，不然两侧的留白会把节奏切碎。
  */
 .portal-smart__scene {
   position: relative;

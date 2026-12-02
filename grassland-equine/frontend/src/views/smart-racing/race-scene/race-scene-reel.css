@@ -1,10 +1,10 @@
 @reference "../../../styles/global.css";
 
 /*
- * 赛事现场：横向流动的图片带。
+ * 赛事超现场：横向流动的影像带。
  *
  * 做法照「数字育种 → 全部演示马」的骑卷：
- *   · 一排图排成一条长轨，轨道整体平移；
+ *   · 一排卡片排成一条长轨，轨道整体平移；
  *   · 轨道末尾接一份完全相同的副本，平移半个轨道宽度即无缝循环；
  *   · 上下两排方向相反，上排向左、下排向右。
  *
@@ -46,19 +46,28 @@
   background: var(--forest);
 }
 
-.race-scene__set img {
+.race-scene__set img,
+.race-scene__video {
   width: 100%;
   height: 100%;
   object-fit: cover;
   transition: transform .6s ease;
 }
 
+/* 视频层：铺满卡片，播放时不描边 */
+.race-scene__video {
+  display: block;
+  background: var(--forest);
+}
+
 .race-scene__set li:hover img,
-.race-scene__set li:focus-within img {
+.race-scene__set li:hover .race-scene__video,
+.race-scene__set li:focus-within img,
+.race-scene__set li:focus-within .race-scene__video {
   transform: scale(1.06);
 }
 
-/* 说明压在图的下缘 */
+/* 说明压在画面下缘 */
 .race-scene__set figcaption {
   position: absolute;
   right: 0;
@@ -82,13 +91,14 @@
   letter-spacing: .06em;
 }
 
-.race-scene__note {
-  font-size: .74rem;
-  line-height: 1.5;
-  opacity: .84;
+/* AIGC 角标：与普通角标区分开，一眼看出是生成影像 */
+.race-scene__tag--aigc {
+  color: var(--ivory);
+  background: rgb(196 122 44 / .92);
+  box-shadow: inset 0 0 0 1px rgb(245 220 170 / .45);
 }
 
-/* 窄屏：图幅收窄，轨道仍然连续 */
+/* 窄屏：卡片收窄，轨道仍然连续 */
 @media (max-width: 44rem) {
   .race-scene__set figure { width: 10.5rem; }
 }
