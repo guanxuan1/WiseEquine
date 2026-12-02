@@ -89,61 +89,48 @@
   letter-spacing: -.02em;
 }
 
-/* ------------------------------------------------ 切换板：两种读法 */
+/* ---------------------------------------- 板块导航：一页读完，随滚动高亮 */
 
-.portal-smart__switch {
+.portal-smart__rail {
+  position: sticky;
+  top: 0;
+  z-index: 6;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1px;
   background: var(--smart-line);
   border-block: 1px solid var(--smart-line);
+  backdrop-filter: blur(8px);
 }
 
-.portal-smart__switch-tab {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-areas: "num label" "num hint";
-  column-gap: 1.1rem;
-  align-items: center;
-  padding: clamp(1.2rem, 2.4vw, 2rem) clamp(1.3rem, 3vw, 3rem);
-  background: var(--smart-paper);
-  text-align: start;
-  transition: background-color .4s ease, color .4s ease;
+.portal-smart__rail-item {
+  display: flex;
+  align-items: baseline;
+  gap: .6rem;
+  min-height: 52px;
+  padding: .8rem clamp(.7rem, 1.6vw, 1.4rem);
+  background: color-mix(in srgb, var(--smart-paper) 92%, transparent);
+  font: 700 clamp(.82rem, 1.1vw, .95rem)/1.3 var(--display);
+  letter-spacing: -.01em;
+  transition: background-color .35s ease, color .35s ease;
 }
 
-.portal-smart__switch-num {
-  grid-area: num;
+.portal-smart__rail-num {
   color: var(--smart-muted);
-  font: 700 .82rem/1 var(--display);
+  font-size: .74rem;
   font-variant-numeric: tabular-nums;
-  letter-spacing: .08em;
-  transition: color .4s ease;
+  letter-spacing: .1em;
+  transition: color .35s ease;
 }
 
-.portal-smart__switch-label {
-  grid-area: label;
-  font: 700 clamp(1.15rem, 2vw, 1.6rem)/1.2 var(--display);
-  letter-spacing: -.02em;
-}
+.portal-smart__rail-item:hover { background: color-mix(in srgb, var(--citron) 34%, var(--smart-paper)); }
 
-.portal-smart__switch-hint {
-  grid-area: hint;
-  margin-top: .2rem;
-  color: var(--smart-muted);
-  font-size: .82rem;
-  transition: color .4s ease;
-}
-
-/* 选中的一块翻成柠檬黄，与站点 grid-hover 反色语言一致。 */
-.portal-smart__switch-tab:hover { background: color-mix(in srgb, var(--citron) 30%, var(--smart-paper)); }
-
-.portal-smart__switch-tab[aria-current="true"] {
+.portal-smart__rail-item[aria-current="true"] {
   background: var(--citron);
   color: var(--night);
 }
 
-.portal-smart__switch-tab[aria-current="true"] .portal-smart__switch-num,
-.portal-smart__switch-tab[aria-current="true"] .portal-smart__switch-hint { color: var(--night); }
+.portal-smart__rail-item[aria-current="true"] .portal-smart__rail-num { color: var(--night); }
 
 /* ------------------------------------------------------- 统计卡：圆角 */
 
@@ -625,10 +612,17 @@
 
 /* ---------------------------------------------------------- 赛事专题 */
 
+/* 专题原本是暗色版面。合并后仍保留这块暗底，让数据页与叙事页在同一页里分得出层次。 */
 .portal-smart__story {
-  max-width: 83rem;
-  margin-inline: auto;
+  --smart-paper: var(--night);
+  --smart-text: var(--ivory);
+  --smart-muted: var(--smoke);
+  color-scheme: dark;
+  max-width: none;
+  margin-inline: 0;
   padding: clamp(2.8rem, 6vw, 6rem) var(--margin);
+  background: var(--night);
+  color: var(--ivory);
 }
 
 .portal-smart__story-head {
@@ -644,6 +638,7 @@
 
 .portal-smart__story-head h2 {
   margin-top: .3rem;
+  color: var(--ivory);
   font: 700 clamp(2.6rem, 6vw, 5rem)/1.08 var(--display);
   letter-spacing: -.035em;
 }
@@ -665,6 +660,8 @@
   grid-template-columns: minmax(11rem, .5fr) minmax(0, 1fr);
   gap: clamp(2.5rem, 7vw, 7rem);
   align-items: start;
+  max-width: 83rem;
+  margin-inline: auto;
 }
 
 /* 篇内目录 */
@@ -733,6 +730,7 @@
 
 .portal-smart__chapter h3 {
   margin: 0 0 1rem;
+  color: var(--citron);
   font: 700 clamp(1.5rem, 2.7vw, 2.5rem)/1.35 var(--display);
   letter-spacing: -.025em;
   text-wrap: balance;
@@ -751,7 +749,7 @@
   gap: .3rem;
   padding: clamp(1rem, 1.8vw, 1.4rem) clamp(1.1rem, 2vw, 1.6rem);
   border-radius: var(--smart-radius);
-  background: color-mix(in srgb, var(--forest) 6%, var(--smart-paper));
+  background: color-mix(in srgb, var(--ivory) 7%, var(--night));
   box-shadow: inset 0 0 0 1px var(--smart-line);
   transition: transform .4s cubic-bezier(.2, .7, .3, 1), background-color .4s ease, color .4s ease;
 }
@@ -997,7 +995,7 @@
 }
 
 @media (max-width: 48rem) {
-  .portal-smart__switch { grid-template-columns: minmax(0, 1fr); }
+  .portal-smart__rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .portal-smart__story-body { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
   .portal-smart__story-toc { position: static; }
   .portal-smart__story-toc ol { max-height: none; }

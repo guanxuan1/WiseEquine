@@ -13,9 +13,9 @@ export const router = createBrowserRouter([{
         lazy: async () => ({ Component: (await import('../views/home/PortalHomePage')).default }),
       },
       {
-        // 智慧赛事已合并成绩数据与赛事专题，统一走 /smart-racing。
+        // 专题正文已并入 /smart-racing 的「赛事专题」板块，旧链接锚到那一节。
         path: 'stories/racing',
-        loader: () => redirect('/smart-racing'),
+        loader: () => redirect('/smart-racing#smart-story'),
       },
       {
         path: 'stories/:slug',
