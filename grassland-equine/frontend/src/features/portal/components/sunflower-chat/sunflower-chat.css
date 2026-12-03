@@ -499,13 +499,20 @@
 }
 
 @media (min-width: 900px) {
+  /* 中间一列固定为手机的宽度。
+     原本这一列是 auto，列宽随内容走：空手机时只有 235 像素，
+     回答逐条填进屏幕后列宽被撑到 536 像素，手机跟着一起变大。
+     问问题时手机大小必须保持不变，故把列宽钉死为 22.5rem
+     （360 像素，与媒体交付单登记的手机尺寸一致），
+     屏幕里的内容由 .sunflower-chat__body 自己滚动。 */
   .sunflower-chat__stage {
-    grid-template-columns: minmax(0, 18.75rem) auto minmax(0, 18.75rem);
+    grid-template-columns: minmax(0, 18.75rem) 22.5rem minmax(0, 18.75rem);
     grid-template-rows: repeat(var(--chat-rows), auto);
   }
 
   .sunflower-chat__device {
     grid-area: 1 / 2 / -1;
+    width: 100%;
   }
 
   .sunflower-chat__boxes {
