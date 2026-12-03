@@ -24,6 +24,13 @@ const TRAIL_LIFE = 1160
 const PENS = [{ y: 0, w: 1 }, { y: .014, w: .35 }, { y: -.017, w: .24 }]
 /** 素材原图的比例，取景框里的裁切与笔迹画布共用。 */
 const RATIO = 1942 / 809
+/**
+ * 滚动停手后画面不立刻定住：进度每帧朝目标靠拢一小步，
+ * 剩下的那一小段按时间常数走完。常数越大，收敛越慢。
+ */
+const SMOOTH_TAU = .22
+/** 与目标的差小于这个值就认为已经到位，不再继续推进。 */
+const SETTLED = .0004
 
 export interface SunflowerStageRefs {
   /** 滚动行程的外层容器。 */
@@ -88,6 +95,10 @@ export function useSunflowerStage(reduced: boolean) {
 
   const progress = useRef(0)
   const previousProgress = useRef(-1)
+  /** 滚动给出的目标进度；画面朝它靠拢，而不是一步跳到。 */
+  const targetProgress = useRef(0)
+  /** 上一帧的时刻，用来按真实时间算收敛速度。 */
+  const lastFrame = useRef(0)
   const width = useRef(1)
   const height = useRef(1)
   const rootTop = useRef(0)
@@ -370,9 +381,21 @@ export function useSunflowerStage(reduced: boolean) {
     context.globalAlpha = 1
   }, [reduced])
 
-  /** 每一帧：推进滚动进度，画笔迹，必要时安排下一帧。 */
+  /** 每一帧：把进度朝目标靠拢，画笔迹，必要时安排下一帧。 */
   const tick = useCallback((now: number) => {
     raf.current = 0
+    // 画面不跟着滚动立刻到位，而是每帧朝目标进度靠拢一小步，
+    // 停手后余下的那一小段由阻尼慢慢走完，画面才会继续动一会儿。
+    const gap = targetProgress.current - progress.current
+    if (Math.abs(gap) > SETTLED) {
+      // 按真实时间衰减，不受帧率影响：每秒收敛到目标的 (1 - e^(-1/TAU))。
+      const elapsed = lastFrame.current ? Math.min(.1, (now - lastFrame.current) / 1000) : 1 / 60
+      lastFrame.current = now
+      progress.current += gap * (1 - Math.exp(-elapsed / SMOOTH_TAU))
+    } else {
+      progress.current = targetProgress.current
+      lastFrame.current = now
+    }
     if (previousProgress.current !== progress.current) compose()
     const idleAllowed = !reduced && progress.current < .14 && !locked.current
     const elapsed = now - lastInput.current - SWEEP_DELAY
@@ -386,7 +409,8 @@ export function useSunflowerStage(reduced: boolean) {
       lastAuto.current = now
     }
     if (trails.current.length || oldPaintRect.current) drawTrails(now)
-    if (!reduced && (sweeping || (trails.current.length && progress.current <= .28))) {
+    const settling = Math.abs(targetProgress.current - progress.current) > SETTLED
+    if (!reduced && (settling || sweeping || (trails.current.length && progress.current <= .28))) {
       raf.current = requestAnimationFrame(tick)
     } else if (idleAllowed) {
       idleTimer.current = window.setTimeout(() => {
@@ -425,9 +449,12 @@ export function useSunflowerStage(reduced: boolean) {
     // 贴顶之后舞台停在顶部，向上滚时行程倒着走。
     stageTop.current = reduced ? -scroll : Math.max(-scroll, 0) + Math.min(scrollRange.current - scroll, 0)
     const nextProgress = reduced ? 0 : clamp(scroll / scrollRange.current)
-    if (scroll !== lastScrollPosition.current || nextProgress !== progress.current) stopRowDrift()
+    if (scroll !== lastScrollPosition.current || nextProgress !== targetProgress.current) stopRowDrift()
     lastScrollPosition.current = scroll
-    progress.current = nextProgress
+    // 这里只记下目标，真正的画面推进交给每帧的阻尼：
+    // 滚动停手后画面还会继续朝目标走一小段，不会立刻定住。
+    targetProgress.current = nextProgress
+    if (reduced) progress.current = nextProgress
     if (progress.current > .12 && locked.current) setLock(false)
     queueRowDrift()
     wake()

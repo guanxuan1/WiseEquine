@@ -3,10 +3,19 @@ import { useLayoutEffect, useRef, useState } from 'react'
 const clamp = (value: number) => Math.min(1, Math.max(0, value))
 
 /**
+ * 照片带随页面滚动横向推进的阻尼时间常数（秒）。
+ * 滚动停手后带子还会继续走完剩下的一小段，不会立刻钉死。
+ */
+const DAMP_TAU = .22
+/** 与目标的差小于这个值就认为已经到位。 */
+const SETTLED = .0004
+
+/**
  * 草原影像手记：照片带随页面滚动横向推进。
  *
  * 行程长度由照片带的实际宽度算出（窗口宽 + 行程），滚动时把带子平移到尽头。
- * 桌面用原生滚动时间线，浏览器不支持时改由滚动事件逐帧写入位移。
+ * 带子不直接贴着滚动位置，而是每帧朝目标靠拢一小步：
+ * 手停之后它还会继续走完余下的那一小段，读起来更像一段惯性。
  * 窄屏与减动效下不横向平移，照片带改成两列网格按顺序排下来。
  *
  * 宣言大字的擦除动效在标题滚进视口时才播放，读到这里字才一行行擦出来。
@@ -26,10 +35,11 @@ export function useSunflowerGallery() {
     const root = section
     const rail = track
     const mode = matchMedia('(min-width: 761px) and (prefers-reduced-motion: no-preference)')
-    // 原生滚动时间线可用时交给 CSS 驱动，减少逐帧脚本。
-    const native = CSS.supports('animation-timeline', 'view()')
-      && CSS.supports('animation-range', 'contain 0% contain 100%')
     let frame = 0
+    // 带子的当前位置与目标位置，阻尼在两者之间推进。
+    let shift = 0
+    let target = 0
+    let last = 0
 
     /** 照片带实际要走的距离：带子宽减去窗口宽。 */
     function travel() {
@@ -48,18 +58,35 @@ export function useSunflowerGallery() {
       // 行程高度 = 一屏 + 带子要走的那段距离，滚动到底刚好把带子走完。
       root.style.setProperty('--sf-gallery-travel', `${distance.toFixed(1)}px`)
       root.style.height = `${(window.innerHeight + distance).toFixed(1)}px`
-      if (!native) paint()
+      paint(performance.now())
     }
 
-    /** 逐帧把滚动进度换算成带子的横向位移。 */
-    function paint() {
+    /**
+     * 逐帧把带子推向目标位置。
+     *
+     * 带子不直接贴在滚动位置上，而是每帧朝目标靠拢一小步，
+     * 手停之后它还会继续走完余下的那一小段，不会立刻钉死。
+     */
+    function paint(now: number) {
       frame = 0
-      if (!mode.matches || native) return
+      if (!mode.matches) return
       const box = root.getBoundingClientRect()
       const height = window.innerHeight
       const span = Math.max(1, box.height - height)
-      const progress = clamp(-box.top / span)
-      rail.style.setProperty('--sf-gallery-shift', `${(-progress * travel()).toFixed(2)}px`)
+      target = clamp(-box.top / span)
+      const gap = target - shift
+      if (Math.abs(gap) > SETTLED) {
+        // 按真实时间衰减，不受帧率影响。
+        const elapsed = last ? Math.min(.1, (now - last) / 1000) : 1 / 60
+        last = now
+        shift += gap * (1 - Math.exp(-elapsed / DAMP_TAU))
+      } else {
+        shift = target
+        last = now
+      }
+      rail.style.setProperty('--sf-gallery-shift', `${(-shift * travel()).toFixed(2)}px`)
+      // 还没跟上目标就再走一帧。
+      if (Math.abs(target - shift) > SETTLED) schedule()
     }
 
     function schedule() {
