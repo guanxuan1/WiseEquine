@@ -90,7 +90,7 @@ export function KinshipField({
       .map(status => [statusLabel[status], countOf(listed, horse => horse.status === status)] as const),
     (Object.keys(verificationLabel) as (keyof typeof verificationLabel)[])
       .map(status => [`父母${verificationLabel[status]}`, parentChecks.filter(item => item === status).length] as const),
-  ].map(group => group.filter(row => row[1] > 0)).filter(group => group.length > 0)
+  ].map(group => group.filter(row => Number(row[1]) > 0)).filter(group => group.length > 0)
   const focusId = hover || horseId
   const lit = useMemo(() => {
     if (!focusId) return null

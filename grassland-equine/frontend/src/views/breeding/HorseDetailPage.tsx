@@ -72,7 +72,7 @@ function layoutOffset(element: HTMLElement, stop: HTMLElement) {
   while (current && current !== stop) {
     x += current.offsetLeft
     y += current.offsetTop
-    const next = current.offsetParent
+    const next: Element | null = current.offsetParent
     current = next instanceof HTMLElement ? next : null
   }
   return { x, y }
