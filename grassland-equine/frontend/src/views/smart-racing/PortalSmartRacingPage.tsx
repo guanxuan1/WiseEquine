@@ -12,7 +12,7 @@ import {
   smartSeasons,
   smartStats,
   smartStoryMeta,
-  smartYears,
+  smartYearSpan,
 } from '../../features/portal/content/smart-racing'
 import { gaitProfileOf } from '../../features/portal/content/smart-gait'
 import { FanCards } from './fan-cards/FanCards'
@@ -102,7 +102,7 @@ export default function PortalSmartRacingPage() {
           </div>
           <p className="portal-smart__overview-lead">
             {smartEvents.length} 场公开速度赛拆成 {smartHeatTotal} 个场次，
-            覆盖 {smartYears[smartYears.length - 1]} 至 {smartYears[0]} 年。
+            覆盖 {smartYearSpan}。
             下面每个数字都能在「赛事成绩」里逐条核对。
           </p>
         </header>

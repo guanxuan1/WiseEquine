@@ -251,7 +251,7 @@ export const smartEvents: SmartEvent[] = [
             rider: '—',
             time: '1:18.400',
             timeMs: 78400,
-            note: '全程四个赛段计时有效；直道冲刺是本场最快的一段。',
+            note: '全程四个赛段计时有效；最后弯道是本场最快的一段。',
             photo: media.fieldRace,
             photoAlt: '几名骑手在草原上拉开距离，马匹沿平缓草坡向前',
             splits: [
@@ -259,45 +259,6 @@ export const smartEvents: SmartEvent[] = [
               split('途中巡航', 200, 700, 32.2),
               split('最后弯道', 700, 1000, 18.9),
               split('直道冲刺', 1000, 1200, 12.7),
-            ],
-          },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'E003',
-    name: '草原秋季速度赛',
-    english: 'Autumn Steppe Sprint',
-    date: '2026-09-12',
-    venue: '北原示范马场',
-    status: '已结束',
-    source: '太阳花马联合演示样本 · SF-DEMO-01',
-    heats: [
-      {
-        id: 'HT002',
-        label: '第一场',
-        className: '成年马速度赛',
-        distance: 1000,
-        condition: '草地 · 干燥',
-        starters: 8,
-        results: [
-          {
-            rank: 2,
-            horse: '追风',
-            horseId: 'H001',
-            gate: 4,
-            rider: '—',
-            time: '1:04.800',
-            timeMs: 64800,
-            note: '四个赛段计时有效；最后两个赛段均速超过 56 千米/小时。',
-            photo: media.trainingPoster,
-            photoAlt: '固定机位下，骑手随马群沿白色护栏从左向右跑过',
-            splits: [
-              split('起跑出闸', 0, 200, 14.4),
-              split('途中巡航', 200, 600, 25.2),
-              split('最后弯道', 600, 800, 12.8),
-              split('直道冲刺', 800, 1000, 12.4),
             ],
           },
         ],
@@ -319,7 +280,7 @@ export const smartHorses: SmartHorse[] = [
     bloodline: '父 长风 ／ 母 朝露',
     photo: media.running,
     photoAlt: '暮云下的草原上，一匹栗色马侧身腾跃',
-    record: '两场速度赛出场，赛段计时完整。',
+    record: '一场速度赛出场，赛段计时完整。',
   },
   {
     id: 'H008',
@@ -387,9 +348,9 @@ export interface SmartStat {
 }
 
 export const smartStats: SmartStat[] = [
-  { label: '已记录场次', value: '4', unit: '个场次', note: '4 场公开赛事拆分出的场次记录，覆盖 2025 至 2026 年。' },
+  { label: '已记录场次', value: '3', unit: '个场次', note: '3 个场次记录，拆自 2 场公开赛事，覆盖 2025 年。' },
   { label: '冠军马匹', value: '2', unit: '匹', note: '东北虎、爆克斯，各自在体高组夺冠。' },
-  { label: '最快赛段均速', value: '58.1', unit: '千米/小时', note: '追风 · 直道冲刺 · 200 米。' },
+  { label: '最快赛段均速', value: '57.1', unit: '千米/小时', note: '追风 · 最后弯道 · 300 米。' },
   { label: '建档马匹', value: '9', unit: '匹', note: '太阳花马联合演示样本的登记个体。' },
 ]
 
@@ -400,7 +361,6 @@ export interface SmartSeason {
 }
 
 export const smartSeasons: SmartSeason[] = [
-  { year: '2026', note: '秋季速度赛', eventIds: ['E003'] },
   { year: '2025', note: '夏季公开赛 · 呼和浩特冠军赛', eventIds: ['E002', 'E001'] },
 ]
 
@@ -419,6 +379,14 @@ export const smartHeatTotal = smartEvents.reduce(
 export const smartYears = Array.from(
   new Set(smartEvents.map(event => event.date.slice(0, 4))),
 ).sort((a, b) => Number(b) - Number(a))
+
+/**
+ * 概览导语里的年份跨度。
+ * 只有一个年份时直接写「2025 年」，写成「2025 至 2025 年」读起来很别扭。
+ */
+export const smartYearSpan = smartYears.length > 1
+  ? `${smartYears[smartYears.length - 1]} 至 ${smartYears[0]} 年`
+  : `${smartYears[0]} 年`
 
 /**
  * 专题正文的章节。叙事直接取自「奔向终点」专题，避免同一段文字写两遍；
