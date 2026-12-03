@@ -1,13 +1,14 @@
-import { spawn, type ChildProcess } from 'node:child_process'
+import { spawn, spawnSync, type ChildProcess } from 'node:child_process'
 import fs from 'node:fs'
 import net from 'node:net'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 
 const imsOrigin = 'http://127.0.0.1:5176'
-const defaultImsRoot = 'E:\\马种\\内蒙马业智能管理服务系统-前台演示版\\内蒙马业智能管理服务系统-前台演示版'
+const defaultImsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../ims')
 
 const imsProcess = globalThis as typeof globalThis & {
   __equineImsChild?: ChildProcess
@@ -59,6 +60,36 @@ function equineImsDev(imsRoot: string): Plugin {
   }
 }
 
+function installIms(imsRoot: string) {
+  const viteBin = path.join(imsRoot, 'node_modules', 'vite', 'bin', 'vite.js')
+  if (fs.existsSync(viteBin)) return true
+  if (!fs.existsSync(path.join(imsRoot, 'package.json'))) return false
+  console.warn(`[ims] 正在安装基因星图和繁育厅的依赖：${imsRoot}`)
+  const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
+  const installed = spawnSync(npm, ['ci'], { cwd: imsRoot, stdio: 'inherit', shell: process.platform === 'win32' })
+  return installed.status === 0 && fs.existsSync(viteBin)
+}
+
+function equineImsBuild(imsRoot: string): Plugin {
+  return {
+    name: 'equine-ims-build',
+    apply: 'build',
+    closeBundle() {
+      if (!installIms(imsRoot)) {
+        console.warn('[ims] 依赖未装好，基因星图和繁育厅不会进入本次构建')
+        return
+      }
+      const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
+      const built = spawnSync(npm, ['run', 'build'], { cwd: imsRoot, stdio: 'inherit', shell: process.platform === 'win32' })
+      if (built.status !== 0) {
+        console.warn('[ims] 构建失败，基因星图和繁育厅不会进入本次构建')
+        return
+      }
+      fs.cpSync(path.join(imsRoot, 'dist'), path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'dist', 'ims'), { recursive: true })
+    },
+  }
+}
+
 async function ensureIms(imsRoot: string) {
   if (!imsProcess.__equineImsExitHook) {
     imsProcess.__equineImsExitHook = true
@@ -67,11 +98,11 @@ async function ensureIms(imsRoot: string) {
     })
   }
   if (await portOpen(5176)) return
-  const viteBin = path.join(imsRoot, 'node_modules', 'vite', 'bin', 'vite.js')
-  if (!fs.existsSync(viteBin)) {
-    console.warn(`[ims] 未找到演示系统，血统谱系暂时打不开：${imsRoot}`)
+  if (!installIms(imsRoot)) {
+    console.warn(`[ims] 未找到基因星图和繁育厅：${imsRoot}`)
     return
   }
+  const viteBin = path.join(imsRoot, 'node_modules', 'vite', 'bin', 'vite.js')
   const child = spawn(process.execPath, [viteBin], {
     cwd: imsRoot,
     stdio: 'inherit',
@@ -102,7 +133,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     cacheDir: mode === 'test' ? 'node_modules/.vite-test' : 'node_modules/.vite',
-    plugins: [react(), tailwindcss(), equineImsDev(imsRoot)],
+    plugins: [react(), tailwindcss(), equineImsDev(imsRoot), equineImsBuild(imsRoot)],
     server: {
       proxy: {
         '/api': {

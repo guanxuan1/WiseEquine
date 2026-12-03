@@ -1,0 +1,50 @@
+[
+  {
+    "id": "bid-001",
+    "orderId": "ord-001",
+    "entrepreneurId": "ent-001",
+    "name": "张明",
+    "skills": ["短视频", "剪辑"],
+    "rating": 4.9,
+    "amount": 42000,
+    "isLocal": true,
+    "caseImages": ["案例1", "案例2"],
+    "createdAt": "2026-07-01T10:00:00+08:00"
+  },
+  {
+    "id": "bid-002",
+    "orderId": "ord-001",
+    "entrepreneurId": "ent-006",
+    "name": "刘洋",
+    "skills": ["短视频", "设计"],
+    "rating": 4.8,
+    "amount": 45000,
+    "isLocal": false,
+    "caseImages": ["案例A"],
+    "createdAt": "2026-07-01T11:30:00+08:00"
+  },
+  {
+    "id": "bid-003",
+    "orderId": "ord-002",
+    "entrepreneurId": "ent-002",
+    "name": "李芳",
+    "skills": ["设计", "品牌"],
+    "rating": 4.8,
+    "amount": 32000,
+    "isLocal": true,
+    "caseImages": ["VI案例"],
+    "createdAt": "2026-07-02T09:00:00+08:00"
+  },
+  {
+    "id": "bid-004",
+    "orderId": "ord-003",
+    "entrepreneurId": "ent-003",
+    "name": "王强",
+    "skills": ["活动策划", "文案服务"],
+    "rating": 4.7,
+    "amount": 72000,
+    "isLocal": true,
+    "caseImages": ["活动案例"],
+    "createdAt": "2026-07-02T14:00:00+08:00"
+  }
+]

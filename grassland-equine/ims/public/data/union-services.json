@@ -1,0 +1,35 @@
+{
+  "registration": {
+    "steps": ["创业者提交信息", "工会运营对接", "材料自动生成", "工商注册完成"],
+    "status": "进行中"
+  },
+  "legalReview": {
+    "template": "工会标准化订单合同模板 v2.1",
+    "risks": ["付款条款需明确", "知识产权归属已标注"],
+    "status": "已通过"
+  },
+  "taxAssist": {
+    "invoices": 156,
+    "archived": 142
+  },
+  "priceStandards": [
+    { "category": "短视频（分钟）", "min": 800, "max": 3000, "unit": "元/分钟" },
+    { "category": "品牌VI设计", "min": 15000, "max": 50000, "unit": "元/套" },
+    { "category": "活动策划", "min": 20000, "max": 100000, "unit": "元/场" },
+    { "category": "文案撰写", "min": 200, "max": 800, "unit": "元/篇" }
+  ],
+  "coaching": {
+    "totalServices": 328,
+    "problemsSolved": 296,
+    "records": [
+      { "date": "2026-06-28", "content": "协助完善创业计划书" },
+      { "date": "2026-06-25", "content": "指导合同条款审核" },
+      { "date": "2026-06-20", "content": "对接财税开票流程" }
+    ]
+  },
+  "subsidy": {
+    "status": "审核中",
+    "progress": 75,
+    "amount": 5000
+  }
+}

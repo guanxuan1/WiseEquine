@@ -1,4 +1,4 @@
-/** 基因与生理、繁育管理随门户发布，不依赖工作区外的演示。 */
+/** 基因星图和繁育厅随仓库发布，开发服务器把这些路径转到 grassland-equine/ims。 */
 export const lineageSystemHref = '/ims/'
-export const genomeHallHref = '/breeding/health-genetics'
-export const breedingHallHref = '/breeding/management'
+export const genomeHallHref = '/ims/system/?hall=opc'
+export const breedingHallHref = '/ims/system/?hall=training'

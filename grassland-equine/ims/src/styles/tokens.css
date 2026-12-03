@@ -1,0 +1,21 @@
+:root {
+  --bg-primary: #11160f;
+  --bg-secondary: #222c1f;
+  --bg-card: #1a2218;
+  --color-demand: #dcf09d;
+  --color-demand-light: #f6f5e9;
+  --color-demand-dark: #576343;
+  --color-supply: #c5caba;
+  --color-supply-light: #e9e7d9;
+  --color-supply-dark: #576343;
+  --color-union: #dcf09d;
+  --color-union-light: #f6f5e9;
+  --color-text: #f6f5e9;
+  --color-text-muted: #c5caba;
+  --color-warning: #dcf09d;
+  --color-info: #e9e7d9;
+  --font-family: "DengXian", "等线", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+  --font-hud: "DengXian", "等线", "Microsoft YaHei", sans-serif;
+  --gradient-number: linear-gradient(135deg, #f6f5e9 0%, #dcf09d 100%);
+  --gradient-gold: linear-gradient(135deg, #f6f5e9 0%, #dcf09d 100%);
+}

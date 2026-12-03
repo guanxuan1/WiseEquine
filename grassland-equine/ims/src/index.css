@@ -1,0 +1,142 @@
+@import "tailwindcss";
+@import "./styles/tokens.css";
+@import "./styles/curved-screen.css";
+@import "./styles/command-hud.css";
+
+@theme {
+  --color-bg-primary: var(--bg-primary);
+  --color-bg-secondary: var(--bg-secondary);
+  --color-bg-card: var(--bg-card);
+  --color-demand: var(--color-demand);
+  --color-supply: var(--color-supply);
+  --color-union: var(--color-union);
+  --color-text-muted: var(--color-text-muted);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-family);
+  background: var(--bg-primary);
+  color: var(--color-text);
+  overflow: hidden;
+}
+
+.gradient-number {
+  background: var(--gradient-number);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.gradient-gold {
+  background: var(--gradient-gold);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.glass-card {
+  background: rgba(17, 22, 15, 0.88);
+  border: 1px solid rgba(220, 240, 157, 0.28);
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 rgba(246, 245, 233, 0.08);
+}
+
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.28) transparent;
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.28);
+  border-radius: 999px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.45);
+}
+
+/* 侧边栏：几乎隐形，悬停时才 faint 显示 */
+.scrollbar-sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.scrollbar-sidebar:hover {
+  scrollbar-color: rgba(212, 167, 77, 0.22) transparent;
+}
+
+.scrollbar-sidebar::-webkit-scrollbar {
+  width: 3px;
+}
+
+.scrollbar-sidebar::-webkit-scrollbar-track {
+  background: transparent;
+  margin-block: 12px;
+}
+
+.scrollbar-sidebar::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 999px;
+}
+
+.scrollbar-sidebar:hover::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.scrollbar-sidebar::-webkit-scrollbar-thumb:active {
+  background: rgba(212, 167, 77, 0.35);
+}
+
+.scrollbar-sidebar::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+@keyframes twinCalloutIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes histGuideFlow {
+  to {
+    stroke-dashoffset: -40;
+  }
+}
+
+@keyframes jellyfishPulse {
+  0%,
+  100% {
+    transform: scale(0.92);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.72;
+  }
+}

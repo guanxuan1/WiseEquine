@@ -1,0 +1,267 @@
+{
+  "defaultDemandTwin": {
+    "sceneType": "photo_space",
+    "title": "需求空间孪生",
+    "narrative": "城市设计实景 · 项目交付位置标注",
+    "heroImageUrl": "/media/scenes/themes/urban-design/city-plan-01.jpg",
+    "photoHotspot": { "x": 50, "y": 45 },
+    "hotspot": { "x": 0, "y": 0.5, "z": 0, "size": 0.7 },
+    "explosionLayers": []
+  },
+  "demandTemplates": {
+    "brand_studio": {
+      "sceneType": "photo_space",
+      "narrative": "展厅设计实景 · 视觉交付区域标注",
+      "heroImageUrl": "/media/scenes/themes/exhibition/culture-wall.jpg",
+      "photoHotspot": { "x": 52, "y": 48 },
+      "hotspot": { "x": 0, "y": 0.5, "z": 0, "size": 0.6 }
+    },
+    "event_hall": {
+      "sceneType": "photo_space",
+      "narrative": "活动宣传实景 · 核心执行区域标注",
+      "heroImageUrl": "/media/scenes/themes/event-promo/event-promo-01.jpg",
+      "photoHotspot": { "x": 50, "y": 42 },
+      "hotspot": { "x": 0, "y": 0.2, "z": -1, "size": 0.8 }
+    },
+    "courtyard": {
+      "sceneType": "courtyard_sculpture",
+      "narrative": "古建院落数字孪生 · 雕塑改造区域标注",
+      "heroImageUrl": "/media/scenes/themes/sculpture/sculpture-01.png",
+      "photoHotspot": { "x": 50, "y": 55 },
+      "hotspot": { "x": 0, "y": 1.0, "z": 4.15, "size": 0.5 }
+    },
+    "plaza_sculpture": {
+      "sceneType": "plaza_sculpture",
+      "narrative": "城市广场线稿孪生 · 雕塑安装位与景观轴线标注",
+      "heroImageUrl": "/media/scenes/themes/sculpture/sculpture-02.png",
+      "photoHotspot": { "x": 50, "y": 50 },
+      "hotspot": { "x": 0, "y": 1.85, "z": 0, "size": 0.45 }
+    },
+    "gov_promo": {
+      "sceneType": "photo_space",
+      "narrative": "活动宣传拍摄 · 取景机位与主场景标注",
+      "heroImageUrl": "/media/scenes/themes/event-promo/event-promo-02.jpg",
+      "photoHotspot": { "x": 48, "y": 44 },
+      "hotspot": { "x": 0, "y": 0.4, "z": 0, "size": 0.65 }
+    },
+    "tech_office": {
+      "sceneType": "photo_space",
+      "narrative": "城市设计实景 · 技术实施范围标注",
+      "heroImageUrl": "/media/scenes/themes/urban-design/city-plan-02.jpg",
+      "photoHotspot": { "x": 58, "y": 50 },
+      "hotspot": { "x": 0.5, "y": 0.4, "z": 0, "size": 0.5 }
+    },
+    "media_studio": {
+      "sceneType": "photo_space",
+      "narrative": "活动宣传实景 · 内容产出区标注",
+      "heroImageUrl": "/media/scenes/themes/event-promo/event-promo-03.jpg",
+      "photoHotspot": { "x": 45, "y": 46 },
+      "hotspot": { "x": -0.3, "y": 0.4, "z": 0.2, "size": 0.55 }
+    },
+    "commercial_space": {
+      "sceneType": "photo_space",
+      "narrative": "城市设计实景 · 商业空间交付标注",
+      "heroImageUrl": "/media/scenes/themes/urban-design/city-plan-competition.jpg",
+      "photoHotspot": { "x": 50, "y": 45 },
+      "hotspot": { "x": 0, "y": 0.5, "z": 0, "size": 0.7 }
+    }
+  },
+  "demandTwins": {
+    "ord-001": {
+      "sceneType": "photo_space",
+      "templateKey": "gov_promo",
+      "title": "鸭梨礼盒短视频推广",
+      "narrative": "梨园产销拍摄 · 礼盒展示与主取景位标注",
+      "heroImageUrl": "/media/scenes/themes/event-promo/event-promo-02.jpg",
+      "photoHotspot": { "x": 48, "y": 44 },
+      "hotspot": { "x": 0, "y": 0.4, "z": 0, "size": 0.65 },
+      "explosionLayers": [
+        { "id": "l1", "title": "拍摄脚本", "body": "15 集系列 · 每集 60–90 秒 · 鸭梨产销 + 礼盒叙事", "offsetX": -130, "offsetY": -70 },
+        { "id": "l2", "title": "主取景位", "body": "梨园外景 + 包装车间内景 · 标注区域为 A 组主镜机位", "offsetX": 150, "offsetY": -50 },
+        { "id": "l3", "title": "交付物", "body": "分镜脚本 + 4K 成片 + 竖屏短视频矩阵", "offsetX": -110, "offsetY": 85 },
+        { "id": "l4", "title": "工期", "body": "脚本 3 天 · 拍摄 5 天 · 剪辑 7 天", "offsetX": 120, "offsetY": 100 }
+      ]
+    },
+    "ord-002": {
+      "sceneType": "brand_showroom",
+      "title": "世界工厂企业 VI 设计",
+      "narrative": "园区展厅线稿孪生 · 视觉系统交付区标注",
+      "heroImageUrl": "/media/scenes/themes/exhibition/culture-wall.jpg",
+      "hotspot": { "x": 0, "y": 0.8, "z": 1.2, "size": 0.55 },
+      "explosionLayers": [
+        { "id": "l1", "title": "VI 系统", "body": "Logo · 标准色 · 辅助图形 · 应用规范手册", "offsetX": -130, "offsetY": -70 },
+        { "id": "l2", "title": "物料延展", "body": "名片 · 信纸 · 宣传册 · 数字模板", "offsetX": 145, "offsetY": -50 },
+        { "id": "l3", "title": "空间导视", "body": "厂区大门 · 车间走廊 · 办公楼标识系统", "offsetX": -110, "offsetY": 85 },
+        { "id": "l4", "title": "周期", "body": "概念 7 天 · 深化 10 天 · 物料输出 3 天", "offsetX": 120, "offsetY": 95 }
+      ]
+    },
+    "ord-003": {
+      "sceneType": "courtyard_sculpture",
+      "title": "梨乡院落文旅活化",
+      "narrative": "梨乡院落线稿孪生 · 入口商业活化与雕塑安装位标注",
+      "heroImageUrl": "/media/scenes/themes/sculpture/sculpture-01.png",
+      "hotspot": { "x": 0, "y": 1.0, "z": 4.15, "size": 0.5 },
+      "explosionLayers": [
+        { "id": "l1", "title": "改造范围", "body": "院门入口 + 梨园前庭 · 保留原有木构立面", "offsetX": -140, "offsetY": -75 },
+        { "id": "l2", "title": "商业业态", "body": "梨乡文创零售 + 院落茶歇 · 日客流预估 800+", "offsetX": 145, "offsetY": -55 },
+        { "id": "l3", "title": "雕塑节点", "body": "入口轴线偏东 1.5m · 黄铜饰面公共艺术装置", "offsetX": -120, "offsetY": 85 },
+        { "id": "l4", "title": "工期预算", "body": "方案 10 天 · 改造 45 天 · 预算 80 万", "offsetX": 130, "offsetY": 95 }
+      ]
+    },
+    "ord-009": {
+      "sceneType": "plaza_sculpture",
+      "templateKey": "plaza_sculpture",
+      "title": "魏县广场梨乡雕塑",
+      "narrative": "魏城镇广场线稿孪生 · 主雕塑轴线与安装基座标注",
+      "heroImageUrl": "/media/scenes/themes/sculpture/sculpture-02.png",
+      "hotspot": { "x": 0, "y": 1.85, "z": 0, "size": 0.45 },
+      "explosionLayers": [
+        { "id": "l1", "title": "雕塑主题", "body": "梨乡图腾 · 高 8m 不锈钢主体 + 基座 1.2m", "offsetX": -140, "offsetY": -75 },
+        { "id": "l2", "title": "广场轴线", "body": "南北主轴线 · 与县府入口对景 · 人流集散环道", "offsetX": 145, "offsetY": -55 },
+        { "id": "l3", "title": "安装节点", "body": "中央台基偏北 0.8m · 预留吊装通道与夜景照明", "offsetX": -120, "offsetY": 85 },
+        { "id": "l4", "title": "交付周期", "body": "概念 12 天 · 深化 18 天 · 施工图 10 天", "offsetX": 130, "offsetY": 95 }
+      ]
+    }
+  },
+  "defaultOpcPortfolio": {
+    "tagline": "全域服务 · 案例精选",
+    "mapUrl": "/data/geo/weixian-districts.json",
+    "mapRegion": "魏县 · 服务落点",
+    "serviceMap": [
+      { "id": "n1", "poiKey": "east", "label": "东部产业区", "caseId": "case-default-1", "projectTitle": "园区公共空间设计" },
+      { "id": "n2", "poiKey": "ecom", "label": "电商园区", "caseId": "case-default-2", "projectTitle": "梨乡活动宣传全案" },
+      { "id": "n3", "poiKey": "factory", "label": "世界工厂园区", "caseId": "case-default-3", "projectTitle": "展厅视觉设计" },
+      { "id": "n4", "poiKey": "tour", "label": "梨乡文旅", "caseId": "case-default-1", "projectTitle": "梨乡公共艺术" }
+    ],
+    "cases": [
+      {
+        "id": "case-default-1",
+        "title": "园区公共空间设计",
+        "subtitle": "产业园区 · 空间方案",
+        "cover": "/media/scenes/themes/urban-design/city-plan-01.jpg",
+        "mediaType": "gallery",
+        "galleryItems": [
+          { "url": "/media/scenes/themes/urban-design/city-plan-01.jpg", "caption": "01 · 产业园区总平面" },
+          { "url": "/media/scenes/themes/urban-design/city-plan-02.jpg", "caption": "02 · 梨乡片区鸟瞰" },
+          { "url": "/media/scenes/themes/urban-design/city-plan-competition.jpg", "caption": "03 · 魏县产业园区空间方案" }
+        ],
+        "posterUrl": "/media/scenes/themes/urban-design/city-plan-01.jpg"
+      },
+      {
+        "id": "case-default-2",
+        "title": "梨乡活动宣传全案",
+        "subtitle": "活动宣传 · 影像纪录",
+        "cover": "/media/scenes/themes/event-promo/event-promo-01.jpg",
+        "mediaType": "video",
+        "videoUrl": "/media/cases/themes/city-promo/city-promo-01.mp4",
+        "posterUrl": "/media/scenes/themes/event-promo/event-promo-02.jpg"
+      },
+      {
+        "id": "case-default-3",
+        "title": "展厅视觉设计",
+        "subtitle": "展厅设计 · 文化墙",
+        "cover": "/media/scenes/themes/exhibition/culture-wall.jpg",
+        "mediaType": "gallery",
+        "galleryItems": [
+          { "url": "/media/scenes/themes/exhibition/culture-wall.jpg", "caption": "01 · 企业文化墙" },
+          { "url": "/media/scenes/themes/exhibition/exhibition-booth.jpg", "caption": "02 · 展会展台设计" },
+          { "url": "/media/scenes/themes/exhibition/exhibition-stand-01.jpg", "caption": "03 · 展厅展陈节点" }
+        ],
+        "posterUrl": "/media/scenes/themes/exhibition/culture-wall.jpg"
+      }
+    ]
+  },
+  "opcPortfolios": {
+    "ent-001": {
+      "avatar": "/media/avatars/avatar-01.png",
+      "tagline": "短视频 · 梨乡传播 · 全链路制作",
+      "mapUrl": "/data/geo/weixian-districts.json",
+      "mapRegion": "魏县 · 政务传播服务落点",
+      "serviceMap": [
+        { "id": "n1", "poiKey": "shizheng", "label": "县政务中心", "caseId": "case-ent001-1", "projectTitle": "鸭梨产销系列短视频" },
+        { "id": "n2", "poiKey": "factory", "label": "世界工厂园区", "caseId": "case-ent001-2", "projectTitle": "工会职工活动纪录" },
+        { "id": "n3", "poiKey": "chuanmei", "label": "梨乡传媒中心", "caseId": "case-ent001-3", "projectTitle": "梨乡形象 MG 动画" },
+        { "id": "n4", "poiKey": "ecom", "label": "电商园区", "caseId": "case-ent001-1", "projectTitle": "园区宣传片" },
+        { "id": "n5", "poiKey": "tour", "label": "梨乡文旅", "caseId": "case-ent001-2", "projectTitle": "梨园活动跟拍" }
+      ],
+      "cases": [
+        {
+          "id": "case-ent001-1",
+          "title": "鸭梨产销系列短视频",
+          "subtitle": "活动宣传 · 15 集",
+          "cover": "/media/scenes/themes/event-promo/event-promo-01.jpg",
+          "mediaType": "video",
+          "videoUrl": "/media/cases/themes/city-promo/city-promo-01.mp4",
+          "posterUrl": "/media/scenes/themes/event-promo/event-promo-01.jpg"
+        },
+        {
+          "id": "case-ent001-2",
+          "title": "工会职工活动纪录",
+          "subtitle": "活动宣传 · 多机位",
+          "cover": "/media/scenes/themes/event-promo/event-promo-02.jpg",
+          "mediaType": "video",
+          "videoUrl": "/media/cases/themes/city-promo/city-promo-02.mp4",
+          "posterUrl": "/media/scenes/themes/event-promo/event-promo-02.jpg"
+        },
+        {
+          "id": "case-ent001-3",
+          "title": "梨乡形象 MG 动画",
+          "subtitle": "活动宣传 · 4K",
+          "cover": "/media/scenes/themes/event-promo/event-promo-03.jpg",
+          "mediaType": "video",
+          "videoUrl": "/media/cases/themes/city-promo/city-promo-03.mp4",
+          "posterUrl": "/media/scenes/themes/event-promo/event-promo-03.jpg"
+        }
+      ]
+    },
+    "ent-002": {
+      "avatar": "/media/avatars/avatar-02.png",
+      "tagline": "空间视觉 · 导视系统 · 园区实景",
+      "mapUrl": "/data/geo/weixian-districts.json",
+      "mapRegion": "魏县 · 品牌设计服务落点",
+      "serviceMap": [
+        { "id": "n1", "poiKey": "ecom", "label": "电商园区", "caseId": "case-ent002-1", "projectTitle": "园区空间视觉系统" },
+        { "id": "n2", "poiKey": "east", "label": "东部产业区", "caseId": "case-ent002-2", "projectTitle": "世界工厂展厅导视" },
+        { "id": "n3", "poiKey": "weicheng", "label": "魏城镇", "caseId": "case-ent002-1", "projectTitle": "广场雕塑方案" },
+        { "id": "n4", "poiKey": "tour", "label": "梨乡文旅", "caseId": "case-ent002-3", "projectTitle": "产业园区空间方案" }
+      ],
+      "cases": [
+        {
+          "id": "case-ent002-1",
+          "title": "园区空间视觉系统",
+          "subtitle": "雕塑设计 · 公共艺术",
+          "cover": "/media/scenes/themes/sculpture/sculpture-01.png",
+          "mediaType": "gallery",
+          "galleryItems": [
+            { "url": "/media/scenes/themes/sculpture/sculpture-01.png", "caption": "01 · 广场雕塑概念" },
+            { "url": "/media/scenes/themes/sculpture/sculpture-02.png", "caption": "02 · 主雕塑轴线方案" },
+            { "url": "/media/scenes/themes/sculpture/sculpture-03.png", "caption": "03 · 夜景照明效果" }
+          ],
+          "posterUrl": "/media/scenes/themes/sculpture/sculpture-01.png"
+        },
+        {
+          "id": "case-ent002-2",
+          "title": "世界工厂展厅导视系统",
+          "subtitle": "展厅设计 · 展陈落地",
+          "cover": "/media/scenes/themes/exhibition/exhibition-booth.jpg",
+          "mediaType": "gallery",
+          "galleryItems": [
+            { "url": "/media/scenes/themes/exhibition/exhibition-booth.jpg", "caption": "01 · 展会展台总览" },
+            { "url": "/media/scenes/themes/exhibition/culture-wall.jpg", "caption": "02 · 企业文化墙" },
+            { "url": "/media/scenes/themes/exhibition/exhibition-stand-01.jpg", "caption": "03 · 展厅展陈节点" }
+          ],
+          "posterUrl": "/media/scenes/themes/exhibition/exhibition-booth.jpg"
+        },
+        {
+          "id": "case-ent002-3",
+          "title": "产业园区空间方案",
+          "subtitle": "产业园区 · 梨乡片区",
+          "cover": "/media/scenes/themes/urban-design/city-plan-competition.jpg",
+          "mediaType": "video",
+          "videoUrl": "/media/cases/themes/city-promo/city-promo-02.mp4",
+          "posterUrl": "/media/scenes/themes/urban-design/city-plan-competition.jpg"
+        }
+      ]
+    }
+  }
+}

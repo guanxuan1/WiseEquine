@@ -1,0 +1,32 @@
+{
+  "orderId": "ord-001",
+  "orderTitle": "鸭梨礼盒短视频推广",
+  "currentStep": 3,
+  "warningDays": 1,
+  "steps": [
+    { "id": "s1", "title": "供需匹配", "status": "completed" },
+    { "id": "s2", "title": "合同生成", "status": "completed", "details": { "files": ["标准订单合同.pdf"] } },
+    {
+      "id": "s3",
+      "title": "初稿交付",
+      "status": "completed",
+      "color": "#3b82f6",
+      "details": { "files": ["初稿v1.mp4"], "communications": ["甲方：整体方向OK"] }
+    },
+    {
+      "id": "s4",
+      "title": "中期修改",
+      "status": "active",
+      "color": "#eab308",
+      "details": { "modifications": ["调整片头字幕", "替换BGM"], "communications": ["乙方：已修改完成"] }
+    },
+    { "id": "s5", "title": "终稿验收", "status": "pending", "color": "#22c55e" },
+    { "id": "s6", "title": "甲方验收", "status": "pending", "details": { "screenshots": ["验收签字.png"] } },
+    { "id": "s7", "title": "财税票据", "status": "pending" },
+    { "id": "s8", "title": "资金结算", "status": "pending" }
+  ],
+  "reviews": [
+    { "from": "魏县农业农村局", "to": "张明", "score": 5, "comment": "交付质量优秀" }
+  ],
+  "dispute": null
+}

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { BreedingFrame } from '../../features/breeding/components/BreedingFrame'
+import { rememberHomeScroll } from '../../features/breeding/home-return'
 import { HorseReel } from '../../features/breeding/components/HorseReel'
 import { breedingHallHref, genomeHallHref } from '../../features/breeding/lineage-system'
 import { media } from '../../features/portal/content/home'
@@ -9,8 +10,8 @@ import { useBreeding } from '../../features/breeding/store'
 const abilities: { title: string, text: string, to?: string, image: string, reload?: boolean }[] = [
   { title: '一马一档', text: '用统一编号归集身份、成长、健康、血统与繁育记录。', to: '/breeding/horses', image: '/media/field-study.webp' },
   { title: '血统谱系', text: '在一张图里看全部在册马的父母和后代。', to: '/breeding/pedigree', image: '/media/bloodline.webp' },
-  { title: '基因与生理', text: '按统一编号查看演示检测、体尺和健康记录。', to: genomeHallHref, image: '/media/pasture-measure.webp' },
-  { title: '繁育管理', text: '登记演示配种、妊娠检查和产驹，幼驹关系初始为待核验。', to: breedingHallHref, image: '/media/mare-foal.webp' },
+  { title: '基因与生理', text: '进入太阳花马基因星图，对照白音锡勒的耐力与印记。', to: genomeHallHref, image: '/media/pasture-measure.webp', reload: true },
+  { title: '繁育管理', text: '进入太阳花马繁育厅，查看种公马吉祥如意与母马。', to: breedingHallHref, image: '/media/mare-foal.webp', reload: true },
   { title: '育种辅助分析', text: '对照双方已录入资料，列出已知、缺失和需要复核的事项。', image: '/media/stud-yard.webp' },
 ]
 
@@ -66,6 +67,31 @@ function ScrollSoft({ children, delay = 0 }: { children: ReactNode, delay?: numb
 
 export default function BreedingHomePage() {
   const horses = useBreeding(state => state.bases && state.horses)
+  const homeScroll = (useLocation().state as { homeScroll?: number } | null)?.homeScroll
+  useEffect(() => {
+    const scroller = document.scrollingElement
+    if (!scroller) return
+    const save = () => rememberHomeScroll(scroller.scrollTop)
+    document.addEventListener('scroll', save, { capture: true, passive: true })
+    return () => {
+      save()
+      document.removeEventListener('scroll', save, true)
+    }
+  }, [])
+  useEffect(() => {
+    if (typeof homeScroll !== 'number') return
+    const apply = () => {
+      const scroller = document.scrollingElement
+      if (scroller) scroller.scrollTop = homeScroll
+    }
+    apply()
+    const frame = requestAnimationFrame(apply)
+    const timer = window.setTimeout(apply, 60)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.clearTimeout(timer)
+    }
+  }, [homeScroll])
 
   return <BreedingFrame
     title="数字育种"

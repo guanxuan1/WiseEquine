@@ -1,0 +1,29 @@
+{
+  "短视频": [
+    { "id": "c-video-01", "title": "短视频创作进阶班", "hours": 24, "mode": "线上+实操" },
+    { "id": "c-video-02", "title": "鸭梨产销短视频实训", "hours": 16, "mode": "线下" }
+  ],
+  "剪辑": [
+    { "id": "c-edit-01", "title": "AI辅助剪辑工作坊", "hours": 20, "mode": "线上" },
+    { "id": "c-edit-02", "title": "多机位成片精修课", "hours": 18, "mode": "线下" }
+  ],
+  "设计": [
+    { "id": "c-design-01", "title": "品牌视觉设计进阶班", "hours": 24, "mode": "线上+实操" },
+    { "id": "c-design-02", "title": "园区导视设计实训", "hours": 20, "mode": "线下" }
+  ],
+  "品牌": [
+    { "id": "c-brand-01", "title": "品牌策略与VI落地营", "hours": 22, "mode": "线上" }
+  ],
+  "活动策划": [
+    { "id": "c-event-01", "title": "梨乡活动全案策划课", "hours": 18, "mode": "线下" },
+    { "id": "c-event-02", "title": "大型活动执行实战营", "hours": 24, "mode": "线上+实操" }
+  ],
+  "文案服务": [
+    { "id": "c-copy-01", "title": "鸭梨电商文案工作坊", "hours": 16, "mode": "线下" },
+    { "id": "c-copy-02", "title": "政务传播文案精修班", "hours": 14, "mode": "线上" }
+  ],
+  "技术开发": [
+    { "id": "c-tech-01", "title": "小程序全栈开发实训", "hours": 32, "mode": "线上+实操" },
+    { "id": "c-tech-02", "title": "前端工程化补强课", "hours": 20, "mode": "线上" }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": "ent-001",
+  "name": "张明",
+  "region": "邯郸·魏县",
+  "skills": ["短视频", "剪辑", "直播"],
+  "trainingRecords": [
+    { "course": "短视频创作进阶班", "date": "2025-09-15", "certificate": "结业证书" },
+    { "course": "鸭梨电商运营实战营", "date": "2026-01-20", "certificate": "优秀学员" },
+    { "course": "AI辅助剪辑工作坊", "date": "2026-04-10", "certificate": "技能认证" }
+  ],
+  "honors": [
+    { "title": "五一工匠", "image": "honor-1" },
+    { "title": "魏县青年创业之星", "image": "honor-2" }
+  ],
+  "monthlyOrders": [
+    { "month": "1月", "count": 3, "amount": 45000 },
+    { "month": "2月", "count": 4, "amount": 62000 },
+    { "month": "3月", "count": 5, "amount": 78000 },
+    { "month": "4月", "count": 4, "amount": 55000 },
+    { "month": "5月", "count": 6, "amount": 92000 },
+    { "month": "6月", "count": 5, "amount": 85000 }
+  ],
+  "bidHistory": [
+    { "orderTitle": "鸭梨礼盒短视频推广", "status": "won", "amount": 42000 },
+    { "orderTitle": "世界工厂宣传片拍摄", "status": "won", "amount": 38000 },
+    { "orderTitle": "园区年会视频", "status": "lost", "amount": 35000 },
+    { "orderTitle": "鸭梨直播带货脚本", "status": "won", "amount": 15000 }
+  ],
+  "growthData": [
+    { "month": "2025-07", "income": 12000, "orders": 1 },
+    { "month": "2025-10", "income": 28000, "orders": 2 },
+    { "month": "2026-01", "income": 45000, "orders": 3 },
+    { "month": "2026-03", "income": 78000, "orders": 5 },
+    { "month": "2026-06", "income": 85000, "orders": 5 }
+  ],
+  "recommendedOrders": [
+    { "id": "ord-006", "title": "人社见习政策动画", "budget": 28000, "matchScore": 95 },
+    { "id": "ord-008", "title": "鸭梨直播带货脚本", "budget": 18000, "matchScore": 88 }
+  ]
+}

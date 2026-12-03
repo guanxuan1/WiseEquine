@@ -1,0 +1,12 @@
+{
+  "totalEntrepreneurs": 12856,
+  "quarterlyOrders": 1247,
+  "localOrderRatio": 68.5,
+  "totalIncome": 89650000,
+  "completedOrders": 9832,
+  "localPriorityEndsAt": "2026-12-31T23:59:59+08:00",
+  "fulfillmentRate": 96.8,
+  "disputeRate": 1.2,
+  "fallbackOrders": 47,
+  "avgIncomePerPerson": 68500
+}

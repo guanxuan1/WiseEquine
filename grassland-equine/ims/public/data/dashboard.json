@@ -1,0 +1,56 @@
+{
+  "regionHeatmap": [
+    { "name": "魏城镇", "value": 2850 },
+    { "name": "世界工厂", "value": 2460 },
+    { "name": "电商园区", "value": 2180 },
+    { "name": "梨乡", "value": 1760 },
+    { "name": "东部产业区", "value": 1540 },
+    { "name": "德政镇", "value": 980 },
+    { "name": "大名", "value": 620 },
+    { "name": "成安", "value": 480 },
+    { "name": "临漳", "value": 390 }
+  ],
+  "industryOrders": [
+    { "name": "设计", "value": 285 },
+    { "name": "短视频", "value": 342 },
+    { "name": "活动", "value": 156 },
+    { "name": "文案", "value": 198 },
+    { "name": "技术", "value": 124 },
+    { "name": "其他", "value": 142 }
+  ],
+  "monthlyTrend": [
+    { "month": "7月", "orders": 68, "revenue": 420000 },
+    { "month": "8月", "orders": 82, "revenue": 510000 },
+    { "month": "9月", "orders": 95, "revenue": 580000 },
+    { "month": "10月", "orders": 88, "revenue": 540000 },
+    { "month": "11月", "orders": 102, "revenue": 650000 },
+    { "month": "12月", "orders": 115, "revenue": 720000 },
+    { "month": "1月", "orders": 78, "revenue": 480000 },
+    { "month": "2月", "orders": 92, "revenue": 560000 },
+    { "month": "3月", "orders": 108, "revenue": 680000 },
+    { "month": "4月", "orders": 125, "revenue": 780000 },
+    { "month": "5月", "orders": 138, "revenue": 860000 },
+    { "month": "6月", "orders": 146, "revenue": 920000 }
+  ],
+  "creditDistribution": [
+    { "name": "高信用(≥80)", "value": 6200 },
+    { "name": "中信用(60-79)", "value": 5100 },
+    { "name": "低信用(<60)", "value": 1556 }
+  ],
+  "successCases": [
+    { "name": "张明", "title": "鸭梨短视频达人", "income": 520000, "image": "case-1" },
+    { "name": "李芳", "title": "园区品牌设计", "income": 380000, "image": "case-2" },
+    { "name": "王强", "title": "梨乡活动策划", "income": 290000, "image": "case-3" }
+  ],
+  "depositFlow": [
+    { "stage": "缴纳", "amount": 5000, "status": "completed" },
+    { "stage": "冻结", "amount": 5000, "status": "completed" },
+    { "stage": "履约中", "amount": 5000, "status": "active" },
+    { "stage": "解冻", "amount": 5000, "status": "pending" }
+  ],
+  "roles": [
+    { "role": "超级管理员", "permissions": ["全部权限", "数据导出", "系统配置"] },
+    { "role": "运营专员", "permissions": ["订单管理", "创业者审核", "补贴审批"] },
+    { "role": "法务审核", "permissions": ["合同审核", "纠纷调解", "风险标注"] }
+  ]
+}

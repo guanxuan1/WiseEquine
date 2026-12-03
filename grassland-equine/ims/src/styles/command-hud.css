@@ -1,0 +1,161 @@
+.hud-num {
+  font-family: var(--font-hud);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.hud-kicker {
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  color: rgba(110, 196, 230, 0.72);
+}
+
+.hud-root {
+  --hud-line: rgba(56, 176, 220, 0.32);
+  color: #d7f3ff;
+}
+
+.hud-panel {
+  position: relative;
+  background: linear-gradient(180deg, rgba(8, 22, 40, 0.9) 0%, rgba(5, 14, 28, 0.84) 100%);
+  border: 1px solid var(--hud-line);
+  box-shadow: inset 0 1px 0 rgba(90, 200, 240, 0.08);
+  backdrop-filter: blur(14px) saturate(1.15);
+}
+
+.hud-led {
+  width: 28px;
+  height: 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(80, 160, 200, 0.28);
+  background: rgba(8, 18, 32, 0.95);
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+.hud-led.is-on {
+  border-color: rgba(62, 203, 255, 0.7);
+  box-shadow: 0 0 8px rgba(62, 203, 255, 0.28);
+}
+
+.hud-led > span {
+  position: absolute;
+  top: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #64748b;
+  transition: all 0.2s ease;
+}
+
+.hud-led.is-on > span {
+  left: 15px;
+  background: #3ecbff;
+  box-shadow: 0 0 8px #3ecbff;
+}
+
+.hud-led:not(.is-on) > span {
+  left: 2px;
+}
+
+.hud-tab {
+  position: relative;
+  color: rgba(160, 210, 230, 0.42);
+}
+
+.hud-tab.is-on {
+  color: #d8f6ff;
+}
+
+.hud-tab.is-on::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 0;
+  height: 1px;
+  background: #3ecbff;
+  box-shadow: 0 0 6px #3ecbff;
+}
+
+.hud-callout {
+  min-width: 196px;
+  padding: 8px 10px;
+  text-align: left;
+  cursor: pointer;
+  background: rgba(4, 16, 32, 0.82);
+  border: 1px solid rgba(62, 203, 255, 0.35);
+  color: #d8f6ff;
+  box-shadow: 0 0 12px rgba(30, 140, 200, 0.16);
+  backdrop-filter: blur(8px);
+}
+
+.hud-callout.is-on {
+  border-color: rgba(110, 235, 255, 0.95);
+  background: rgba(6, 36, 58, 0.92);
+  box-shadow:
+    0 0 18px rgba(60, 210, 255, 0.55),
+    0 0 36px rgba(40, 160, 220, 0.28),
+    inset 0 0 14px rgba(80, 210, 255, 0.12);
+  color: #e8fbff;
+}
+
+.hud-bar {
+  height: 3px;
+  background: rgba(40, 90, 120, 0.28);
+  overflow: hidden;
+}
+
+.hud-bar > i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #0e7490, #3ecbff);
+}
+
+.hud-pulse {
+  animation: hudPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes hudPulse {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes penDashFlow {
+  to {
+    stroke-dashoffset: -56;
+  }
+}
+
+.pen-chain-dash {
+  animation: penDashFlow 1.05s linear infinite;
+}
+
+.pen-chain-node {
+  box-shadow: 0 0 10px rgba(62, 203, 255, 0.28);
+}
+
+.scrollbar-hud {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(62, 203, 255, 0.28) transparent;
+}
+
+.scrollbar-hud::-webkit-scrollbar {
+  width: 4px;
+}
+
+.scrollbar-hud::-webkit-scrollbar-thumb {
+  background: rgba(62, 203, 255, 0.28);
+}
+
+.hud-topbar {
+  height: 48px;
+  background: linear-gradient(180deg, rgba(4, 12, 22, 0.94) 0%, rgba(4, 12, 22, 0.72) 100%);
+  border-bottom: 1px solid rgba(56, 176, 220, 0.22);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
