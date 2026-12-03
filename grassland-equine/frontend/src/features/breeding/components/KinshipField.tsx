@@ -73,17 +73,17 @@ export function KinshipField({
   const named = graph.horses.filter(body => body.kind === 'hub').length
   const parentChecks = listed.flatMap(horse => [horse.sire_verification, horse.dam_verification])
   const countOf = (list: readonly Horse[], pick: (horse: Horse) => boolean) => list.filter(pick).length
-  const groups = [
+  const groups: (readonly (readonly [string, number])[])[] = [
     [
-      ['在册', listed.length],
-      ['图上', horses.length],
-      ['标出马名', named],
-      ['演示后代', added.length],
+      ['在册', listed.length] as const,
+      ['图上', horses.length] as const,
+      ['标出马名', named] as const,
+      ['演示后代', added.length] as const,
     ],
     [
-      ['公马', countOf(listed, horse => horse.sex === 'stallion')],
-      ['母马', countOf(listed, horse => horse.sex === 'mare')],
-      ['骟马', countOf(listed, horse => horse.sex === 'gelding')],
+      ['公马', countOf(listed, horse => horse.sex === 'stallion')] as const,
+      ['母马', countOf(listed, horse => horse.sex === 'mare')] as const,
+      ['骟马', countOf(listed, horse => horse.sex === 'gelding')] as const,
     ],
     bases.map(base => [base.name, countOf(listed, horse => horse.base_id === base.base_id)] as const),
     (Object.keys(statusLabel) as (keyof typeof statusLabel)[])
