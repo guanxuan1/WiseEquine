@@ -8,8 +8,8 @@ import './sunflower-contents.css'
 export function SunflowerContents() {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const rail = useRef<HTMLDivElement>(null)
-  const { playIndex, hoverIndex, openIndex, activeIndex, seen, railHover, windowHover,
-    hover, enterWindow, leaveWindow, open, close, hoverRail, hoverWindow } =
+  const { playIndex, hoverIndex, openIndex, activeIndex, seen, railHover,
+    hover, enterWindow, leaveWindow, open, close, hoverRail } =
     useSunflowerContents(contentsChapters.length, reduced, rail)
   const dialog = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLDivElement>(null)
@@ -18,10 +18,12 @@ export function SunflowerContents() {
   const whole = openIndex === 0
   // 固定打开的一章优先，否则显示轨道上此刻停在阅读位置的那一章。
   const pinned = openIndex === null || openIndex === 0 ? null : entries[openIndex - 1]
-  const showing = pinned ?? entries[playIndex]
-  // 下方的窗口只在指着卡片墙这一片时浮出来；点开某一章则把它留在窗口里。
-  // 指针从卡片墙挪进窗口读正文时窗口也留着，不会中途收回。
-  const expanded = openIndex !== null || (seen && (railHover || windowHover))
+  // 指着哪张卡片，窗口里就显示哪一章。
+  // 没有点开固定时，窗口跟着指针走；鼠标只是扫过卡片墙而没落在某一张上，
+  // 就退回轨道上正在播放的那一章。
+  const showing = pinned ?? (hoverIndex !== null ? entries[hoverIndex] : entries[playIndex])
+  // 下方的窗口只在指着卡片墙这一片时浮出来，不常驻。
+  const expanded = openIndex !== null || (seen && railHover)
 
   // 详情窗口打开时把焦点移入，按 Esc 关闭。
   useEffect(() => {
@@ -100,13 +102,13 @@ export function SunflowerContents() {
       </div>
     </div>
 
-    {/* 浏览器窗口：轨道上停着哪一章，窗口里就显示哪一章。
-        指着卡片墙时从上方展开，读者把指针挪进来读正文时它也留着。 */}
+    {/* 浏览器窗口：指着哪张卡片，窗口里就显示哪一章。
+        窗口不常驻，指针离开卡片墙即收回。 */}
     <div className="sunflower-contents__browser" data-open={expanded || undefined}
       role="dialog" aria-modal="false"
       aria-labelledby="sunflower-contents-dialog-title" ref={dialog} tabIndex={-1}
-      onMouseEnter={() => { hoverWindow(true); enterWindow() }}
-      onMouseLeave={() => { hoverWindow(false); leaveWindow() }}>
+      onMouseEnter={enterWindow}
+      onMouseLeave={leaveWindow}>
       <div className="sunflower-contents__bodyframe">
       {/* 工具条与地址栏已撤下，改由窗口右上角的锁形图标回到「整篇」，
           图标之外不再显示任何文字。 */}
