@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { BreedingFrame } from '../../features/breeding/components/BreedingFrame'
-import { rememberHomeScroll } from '../../features/breeding/home-return'
+import { alignHomeView, captureHomeView, commitHomeView, releaseHomeView, rememberHomeView, type HomeView } from '../../features/breeding/home-return'
 import { HorseReel } from '../../features/breeding/components/HorseReel'
 import { breedingHallHref, genomeHallHref } from '../../features/breeding/lineage-system'
 import { media } from '../../features/portal/content/home'
@@ -65,33 +65,82 @@ function ScrollSoft({ children, delay = 0 }: { children: ReactNode, delay?: numb
   return <span ref={ref} className="breed-scroll" style={{ '--d': `${delay}ms` } as CSSProperties}>{children}</span>
 }
 
+function leavesHome(target: EventTarget | null) {
+  const link = target instanceof Element ? target.closest('a') : null
+  if (!link) return false
+  const href = link.getAttribute('href')
+  if (!href || href.startsWith('#')) return false
+  try {
+    return new URL(link.href, window.location.href).pathname !== '/breeding'
+  } catch {
+    return false
+  }
+}
+
+function holdLeavingView() {
+  const view = captureHomeView()
+  if (view) commitHomeView(view)
+}
+
 export default function BreedingHomePage() {
   const horses = useBreeding(state => state.bases && state.horses)
-  const homeScroll = (useLocation().state as { homeScroll?: number } | null)?.homeScroll
-  useEffect(() => {
-    const scroller = document.scrollingElement
-    if (!scroller) return
-    const save = () => rememberHomeScroll(scroller.scrollTop)
-    document.addEventListener('scroll', save, { capture: true, passive: true })
-    return () => {
-      save()
-      document.removeEventListener('scroll', save, true)
-    }
-  }, [])
-  useEffect(() => {
-    if (typeof homeScroll !== 'number') return
+  const homeView = (useLocation().state as { homeView?: HomeView } | null)?.homeView
+  useLayoutEffect(() => {
+    if (!homeView) return
+    let alive = true
     const apply = () => {
-      const scroller = document.scrollingElement
-      if (scroller) scroller.scrollTop = homeScroll
+      if (alive) alignHomeView(homeView)
     }
     apply()
-    const frame = requestAnimationFrame(apply)
-    const timer = window.setTimeout(apply, 60)
+    const timers = [0, 48, 140, 360, 800].map(delay => window.setTimeout(apply, delay))
+    const observer = new ResizeObserver(apply)
+    observer.observe(document.documentElement)
+    const stop = window.setTimeout(() => observer.disconnect(), 1200)
     return () => {
-      cancelAnimationFrame(frame)
-      window.clearTimeout(timer)
+      alive = false
+      observer.disconnect()
+      window.clearTimeout(stop)
+      timers.forEach(timer => window.clearTimeout(timer))
     }
-  }, [homeScroll])
+  }, [homeView])
+  useEffect(() => {
+    if (!homeView) releaseHomeView()
+    const save = () => {
+      const view = captureHomeView()
+      if (view) rememberHomeView(view)
+    }
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.button !== 0 || !leavesHome(event.target)) return
+      holdLeavingView()
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Enter' || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+      if (!leavesHome(event.target)) return
+      holdLeavingView()
+    }
+    save()
+    const onClick = (event: MouseEvent) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+      if (!leavesHome(event.target)) return
+      holdLeavingView()
+    }
+    document.addEventListener('scroll', save, { capture: true, passive: true })
+    document.addEventListener('pointerdown', onPointerDown, true)
+    document.addEventListener('keydown', onKeyDown, true)
+    document.addEventListener('click', onClick, true)
+    const release = window.setTimeout(() => {
+      if (!homeView) return
+      releaseHomeView()
+      save()
+    }, 1300)
+    return () => {
+      window.clearTimeout(release)
+      document.removeEventListener('scroll', save, true)
+      document.removeEventListener('pointerdown', onPointerDown, true)
+      document.removeEventListener('keydown', onKeyDown, true)
+      document.removeEventListener('click', onClick, true)
+    }
+  }, [homeView])
 
   return <BreedingFrame
     title="数字育种"
@@ -99,7 +148,7 @@ export default function BreedingHomePage() {
     crumbs={[{ label: '数字育种' }]}
     overHero
     sectionNav={false}
-    hero={<section className="breed-hero">
+    hero={<section className="breed-hero" data-scene="film">
       <RunningField />
       <div>
         <p className="breed-kicker">数字育种</p>
@@ -111,10 +160,10 @@ export default function BreedingHomePage() {
         </div>
       </div>
     </section>}>
-    <div className="breed-hall breed-home-hall">
+    <div className="breed-hall breed-home-hall" data-scene="horses">
       <HorseReel horses={horses} />
     </div>
-    <section className="breed-index">
+    <section className="breed-index" data-scene="next">
       <h2><ScrollLine>接着可以做的事</ScrollLine></h2>
       <ol>
         {abilities.map((item, index) => {
@@ -131,7 +180,7 @@ export default function BreedingHomePage() {
         })}
       </ol>
     </section>
-    <section className="breed-close">
+    <section className="breed-close" data-scene="close">
       <h2><ScrollLine>让每一匹马的成长与传承都有迹可循</ScrollLine></h2>
       <div>
         <Link className="breed-button" to="/breeding/horses">进入数字档案</Link>

@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from 'react'
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { glideScroll } from '../glide-scroll'
-import { leftFromHome, rememberedHomeScroll, trackBreedingPath } from '../home-return'
+import { rememberedHomeView } from '../home-return'
 import { PortalFooter } from '../../portal/components/portal-footer/PortalFooter'
 import { PortalHeader } from '../../portal/components/portal-header/PortalHeader'
 import { usePageMetadata } from '../../../router/usePageMetadata'
@@ -21,16 +21,10 @@ function HomeChapterLink() {
   const navigate = useNavigate()
   return <NavLink to="/breeding" end onClick={event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
-    const index = (window.history.state as { idx?: number } | null)?.idx
-    if (leftFromHome() && typeof index === 'number' && index > 0) {
-      event.preventDefault()
-      navigate(-1)
-      return
-    }
-    const top = rememberedHomeScroll()
-    if (top == null) return
+    const view = rememberedHomeView()
+    if (!view) return
     event.preventDefault()
-    navigate('/breeding', { state: { homeScroll: top } })
+    navigate('/breeding', { preventScrollReset: true, state: { homeView: view } })
   }}>模块首页</NavLink>
 }
 
@@ -72,8 +66,6 @@ export function BreedingFrame({
   children: ReactNode
 }) {
   usePageMetadata(`${title}｜数字育种`, description)
-  const { pathname } = useLocation()
-  useEffect(() => { trackBreedingPath(pathname) }, [pathname])
   useEffect(() => glideScroll(), [])
 
   const trail = <nav aria-label="面包屑" className="breed-crumb">
