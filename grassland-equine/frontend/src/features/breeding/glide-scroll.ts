@@ -1,3 +1,7 @@
+import { glideScroll as glideScrollCore, nestedCanTake, type GlideHold, type GlideOptions } from '../../components/scroll/glide-scroll'
+
+export { glideTo } from '../../components/scroll/glide-scroll'
+
 /** 指针在已展开的历史记录上时，只滚动这段记录。 */
 function historyPane(target: EventTarget | null) {
   const node = target instanceof Element ? target : null
@@ -15,15 +19,16 @@ function pedigreeAnchor() {
 }
 
 /** 图谱还在展开时，未到这张牌可以退回；到了或越过就停在牌上。 */
-function pedigreeHold(deltaY: number, pos: number) {
+function pedigreeHold(deltaY: number, pos: number): GlideHold | null {
   if (deltaY === 0) return null
   const anchor = pedigreeAnchor()
   if (anchor == null) return null
   if (pos < anchor - 24 && deltaY < 0) return null
-  return anchor
+  // 谱系这张牌自己管翻页，不发翻页事件。
+  return { at: anchor }
 }
 
-function measureHold(deltaY: number) {
+function measureHold(deltaY: number): GlideHold | null {
   const node = document.querySelector<HTMLElement>('#horse-card-1 .hm')
   if (!node || deltaY === 0) return null
   const edge = node.dataset.edge
@@ -31,210 +36,36 @@ function measureHold(deltaY: number) {
   if (deltaY > 0 && edge === 'end') return null
   if (deltaY < 0 && edge === 'start') return null
   const anchor = Number(node.closest<HTMLElement>('.breed-deck__card')?.dataset.anchor)
-  return Number.isFinite(anchor) ? anchor : null
+  if (!Number.isFinite(anchor)) return null
+  // 体尺这张牌翻页要发事件，让体尺的读数跟着翻。
+  return { at: anchor, step: true }
 }
 
-function nestedCanTake(target: EventTarget | null, deltaY: number) {
-  let node = target instanceof Element ? target : null
-  const root = document.scrollingElement
-  while (node && node !== root && node !== document.body && node !== document.documentElement) {
-    const style = getComputedStyle(node)
-    const overflow = `${style.overflowY} ${style.overflow}`
-    if ((overflow.includes('auto') || overflow.includes('scroll')) && node.scrollHeight > node.clientHeight + 1) {
-      const atTop = node.scrollTop <= 0
-      const atBottom = node.scrollTop + node.clientHeight >= node.scrollHeight - 1
-      if ((deltaY < 0 && !atTop) || (deltaY > 0 && !atBottom)) return true
-    }
-    node = node.parentElement
-  }
-  return false
-}
-
-let seekImpl: ((top: number) => void) | null = null
-
-/** 把页面滑到指定位置，用翻页时长走完，滚轮仍用原来的缓动。 */
-export function glideTo(top: number) {
-  if (seekImpl) {
-    seekImpl(top)
-    return
-  }
-  const scroller = document.scrollingElement
-  if (scroller) scroller.scrollTop = top
-}
-
+/**
+ * 数字育种的翻页滚动。
+ *
+ * 这一页的规则都留在本功能里：停靠点由体尺与血统两张牌给出，
+ * 谱系球体展开时未到那张牌可以退回，展开的历史记录自己滚动。
+ * 页面级平滑滚动本身由共用层提供，太阳花马专题用的是同一套。
+ */
 export function glideScroll() {
-  const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
-  if (motion.matches) return () => undefined
-  const scroller = document.scrollingElement
-  if (!scroller) return () => undefined
-
-  let target = scroller.scrollTop
-  let lastWritten = scroller.scrollTop
-  let frame = 0
-  let owned = false
-  let lastTime = 0
-  let turning = false
-  let turnFrom = scroller.scrollTop
-  let turnTo = scroller.scrollTop
-  let turnStart = 0
-  let turnDuration = 1
-
-  const clamp = (value: number) => {
-    const max = Math.max(0, scroller.scrollHeight - scroller.clientHeight)
-    return Math.min(max, Math.max(0, value))
-  }
-
-  const stop = () => {
-    cancelAnimationFrame(frame)
-    frame = 0
-  }
-
-  const easeInOut = (amount: number) => (amount < 0.5 ? 2 * amount * amount : 1 - ((-2 * amount + 2) ** 2) / 2)
-
-  const tick = (now: number) => {
-    if (turning) {
-      const amount = Math.min(1, (now - turnStart) / turnDuration)
-      owned = true
-      scroller.scrollTop = turnFrom + (turnTo - turnFrom) * easeInOut(amount)
-      owned = false
-      lastWritten = scroller.scrollTop
-      if (amount >= 1) {
-        turning = false
-        target = turnTo
-        frame = 0
-        return
-      }
-      frame = requestAnimationFrame(tick)
-      return
-    }
-    const dt = Math.min(40, lastTime ? now - lastTime : 16)
-    lastTime = now
-    const ease = 1 - Math.exp(-dt / 260)
-    const expandAnchor = pedigreeAnchor()
-    if (expandAnchor != null && scroller.scrollTop > expandAnchor - 24 && target > expandAnchor) target = expandAnchor
-    const distance = target - scroller.scrollTop
-    const settled = Math.abs(distance) < 0.5
-    owned = true
-    scroller.scrollTop = settled ? target : scroller.scrollTop + distance * ease
-    owned = false
-    lastWritten = scroller.scrollTop
-    if (settled) {
-      frame = 0
-      return
-    }
-    frame = requestAnimationFrame(tick)
-  }
-
-  const seek = (top: number) => {
-    const next = clamp(top)
-    const pages = Math.abs(next - scroller.scrollTop) / Math.max(1, window.innerHeight)
-    if (pages < 0.04) {
-      turning = false
-      target = next
-      owned = true
-      scroller.scrollTop = next
-      owned = false
-      lastWritten = next
-      stop()
-      return
-    }
-    turning = true
-    turnFrom = scroller.scrollTop
-    turnTo = next
-    turnStart = performance.now()
-    turnDuration = Math.round(460 * Math.max(1, Math.min(pages, 5)))
-    target = next
-    if (!frame) frame = requestAnimationFrame(tick)
-  }
-  seekImpl = seek
-
-  const onWheel = (event: WheelEvent) => {
-    if (event.target instanceof Element && event.target.closest('.kinship')) return
-    if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return
-    const history = historyPane(event.target)
-    if (history) {
+  const options: GlideOptions = {
+    // 谱系球体自己接管滚轮，不参与页面滚动。
+    ignore: target => target instanceof Element && !!target.closest('.kinship'),
+    // 展开的历史记录自己滚动，不带动页面。
+    consume: event => {
+      const history = historyPane(event.target)
+      if (!history) return false
       event.preventDefault()
       let delta = event.deltaY
       if (event.deltaMode === 1) delta *= 16
       if (event.deltaMode === 2) delta *= history.clientHeight
       history.scrollTop += delta
-      return
-    }
-    const held = pedigreeHold(event.deltaY, scroller.scrollTop) ?? measureHold(event.deltaY)
-    const stepping = held != null && pedigreeHold(event.deltaY, scroller.scrollTop) == null
-    if (held != null) {
-      event.preventDefault()
-      const pos = scroller.scrollTop
-      const arriving = event.deltaY > 0 ? pos < held - 24 : pos > held + 24
-      if (!arriving) {
-        if (turning) turning = false
-        target = held
-        if (Math.abs(pos - held) > 0.5) {
-          owned = true
-          scroller.scrollTop = held
-          owned = false
-          lastWritten = held
-        }
-        if (stepping) window.dispatchEvent(new CustomEvent('hm-step', { detail: event.deltaY > 0 ? 1 : -1 }))
-        return
-      }
-      if (turning) {
-        turning = false
-        target = pos
-      }
-      let delta = event.deltaY
-      if (event.deltaMode === 1) delta *= 16
-      if (event.deltaMode === 2) delta *= window.innerHeight
-      if (!frame) target = pos
-      target = clamp(target + delta)
-      target = event.deltaY > 0 ? Math.min(target, held) : Math.max(target, held)
-      if (!frame) {
-        lastTime = 0
-        frame = requestAnimationFrame(tick)
-      }
-      return
-    }
-    if (nestedCanTake(event.target, event.deltaY)) return
-    event.preventDefault()
-    if (turning) {
-      turning = false
-      target = scroller.scrollTop
-    }
-    let delta = event.deltaY
-    if (event.deltaMode === 1) delta *= 16
-    if (event.deltaMode === 2) delta *= window.innerHeight
-    if (!frame) target = scroller.scrollTop
-    target = clamp(target + delta)
-    if (!frame) {
-      lastTime = 0
-      frame = requestAnimationFrame(tick)
-    }
+      return true
+    },
+    hold: (deltaY, position) => pedigreeHold(deltaY, position) ?? measureHold(deltaY),
+    onHold: deltaY => window.dispatchEvent(new CustomEvent('hm-step', { detail: deltaY > 0 ? 1 : -1 })),
+    nested: nestedCanTake,
   }
-
-  const onScroll = () => {
-    if (owned) return
-    if (Math.abs(scroller.scrollTop - lastWritten) > 0.5) {
-      turning = false
-      target = scroller.scrollTop
-      lastWritten = scroller.scrollTop
-      stop()
-    }
-  }
-
-  const onMotion = () => {
-    if (!motion.matches) return
-    stop()
-    window.removeEventListener('wheel', onWheel, true)
-  }
-
-  window.addEventListener('wheel', onWheel, { passive: false, capture: true })
-  document.addEventListener('scroll', onScroll, true)
-  motion.addEventListener('change', onMotion)
-  return () => {
-    if (seekImpl === seek) seekImpl = null
-    stop()
-    window.removeEventListener('wheel', onWheel, true)
-    document.removeEventListener('scroll', onScroll, true)
-    motion.removeEventListener('change', onMotion)
-  }
+  return glideScrollCore(options)
 }
