@@ -218,8 +218,32 @@
   font-style: normal;
 }
 
-/* 照片带的位移由脚本按阻尼写入：带子朝目标位置靠拢，
-   手停之后还会继续走完余下的那一小段，不会立刻钉死。 */
+/* 原生滚动时间线可用时，位移交给 CSS，脚本只在布局时量一次行程。 */
+@media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .sunflower-gallery__viewport {
+      view-timeline-name: --sf-gallery;
+      view-timeline-inset: 0;
+    }
+
+    .sunflower-gallery__track {
+      animation: sunflower-gallery-pan linear both;
+      animation-timeline: --sf-gallery;
+      animation-range: contain 0% contain 100%;
+      transform: none;
+    }
+  }
+}
+
+@keyframes sunflower-gallery-pan {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(calc(-1 * var(--sf-gallery-travel, 0px)));
+  }
+}
 
 /* 窄屏与减动效：不横向平移，照片带改成两列网格按顺序排下来。 */
 @media (max-width: 760px), (prefers-reduced-motion: reduce) {
