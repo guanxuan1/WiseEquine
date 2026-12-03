@@ -5,7 +5,6 @@ import { PortalFooter } from '../portal-footer/PortalFooter'
 import { SunflowerChat } from '../sunflower-chat/SunflowerChat'
 import { SunflowerContents } from '../sunflower-contents/SunflowerContents'
 import { SunflowerGallery } from '../sunflower-gallery/SunflowerGallery'
-import { SunflowerHero } from '../sunflower-hero/SunflowerHero'
 import { SunflowerStage } from '../sunflower-stage/SunflowerStage'
 import type { PortalStory } from '../../content/stories'
 import type { Photograph } from '../../content/story-illustrations'
@@ -28,14 +27,13 @@ export function StoryFeature({ story, next }: { story: PortalStory; next: Portal
     {/* 太阳花马的正文在篇内目录的浏览器窗口里，跳转指向窗口所在的一段。 */}
     <a className="story-feature__skip"
       href={story.id === 'sunflower' ? '#sunflower-contents' : '#story-reading'}>跳至专题正文</a>
-    <PortalHeader />
+    <PortalHeader overHero={story.id === 'sunflower'} />
     <main>
       <article aria-labelledby={story.id === 'sunflower' ? undefined : 'story-title'}>
         {story.id === 'sunflower'
           ? <>
               <SunflowerStage />
               <SunflowerGallery />
-              <SunflowerHero />
             </>
           : <header className="story-cover">
               <div className="story-cover__type">
@@ -51,6 +49,7 @@ export function StoryFeature({ story, next }: { story: PortalStory; next: Portal
               <Photo image={direction.cover} cover />
             </header>}
         {story.id === 'sunflower' && <SunflowerChat />}
+        {/* 太阳花马的巨型字与卡片墙合在一节里，封面不再单独占一屏。 */}
         {story.id === 'sunflower' && <SunflowerContents />}
         {/* 太阳花马的正文已整篇放进篇内目录的浏览器窗口，页面下方不再重复一遍，
             也就没有空的正文容器可留。 */}
