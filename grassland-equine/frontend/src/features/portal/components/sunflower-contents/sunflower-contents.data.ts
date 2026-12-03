@@ -10,9 +10,19 @@ export interface ContentsEntry {
   kind: string
   /** 标签栏与卡片上的短名。 */
   label: string
+  /** 巨型标题的前半句。 */
+  lead: string
+  /** 巨型标题里用渐变强调的后半句。 */
+  accent: string
+  /** 大字下面的一句注解，可空。 */
+  note?: string
+  /** 仅第一章有英文名。 */
+  english?: string
   /** 卡片里的照片。 */
   photo: string
   alt: string
+  /** 照片取景焦点，背景铺开时按此取景。 */
+  focus: string
 }
 
 /** 详情窗口里一整章的阅读材料：章节原文与它引用的资料出处。 */
@@ -23,6 +33,14 @@ export interface ContentsChapter {
   kind: string
   /** 标签栏与卡片上的短名。 */
   label: string
+  /** 巨型标题的前半句。 */
+  lead: string
+  /** 巨型标题里用渐变强调的后半句。 */
+  accent: string
+  /** 大字下面的一句注解，可空。 */
+  note?: string
+  /** 仅第一章有英文名。 */
+  english?: string
   /** 章节标题，正文里的全名。 */
   title: string
   /** 章节的时间或地点标注，可空。 */
@@ -30,6 +48,8 @@ export interface ContentsChapter {
   /** 卡片与窗口里的照片。 */
   photo: string
   alt: string
+  /** 照片取景焦点，背景铺开时按此取景。 */
+  focus: string
   /** 章节正文段落。 */
   body: string[]
   /** 条目对照，可空。 */
@@ -59,39 +79,59 @@ export interface ContentsArticle {
 const entryTable: ContentsEntry[] = [
   {
     id: 'pasture-mark', kind: '名字', label: '名字来历',
+    lead: '白音锡勒的', accent: '太阳花马',
+    english: 'Sunflower Horses',
+    note: '从一枚太阳花印记，到一万米草场测试',
     photo: media.mareFoal, alt: '草地上的母马低头，幼驹贴近它的额头',
+    focus: '50% 45%',
   },
   {
     id: 'selection', kind: '选育', label: '选育目标',
+    lead: '既要适应草场生活，', accent: '又要跑得远',
     photo: media.fieldRace, alt: '草场上一列骑手向右奔跑，马与马之间留着间距',
+    focus: '55% 45%',
   },
   {
     id: 'auction', kind: '交易', label: '秋拍',
+    lead: '142匹上拍，', accent: '50匹成交',
     photo: media.marketCatalogue, alt: '围栏旁的买家翻看图册，被牵出的马站在一旁',
+    focus: '52% 50%',
   },
   {
     id: 'race-plan', kind: '赛程', label: '赛程方案',
+    lead: '三岁马跑3400米；', accent: '一万米另有项目',
     photo: media.racing, alt: '草地上，两名骑手俯身前倾，马匹并行向右',
+    focus: '55% 45%',
   },
   {
     id: 'research-yard', kind: '研究', label: '科技小院',
+    lead: '2025年，锡林郭勒', accent: '太阳花马科技小院',
     photo: media.fieldStudy, alt: '围栏旁，两名工作人员为栗色马测量体尺',
+    focus: '55% 48%',
   },
   {
     id: 'winter-herd', kind: '走访', label: '选马的人',
+    lead: '雪地里近百匹马，', accent: '来买马驹的人',
     photo: media.winterHerd, alt: '覆雪草地上的马群，近处一匹白马朝向镜头',
+    focus: '52% 46%',
   },
   {
     id: 'breeding-partnership', kind: '合作', label: '跨场配种',
+    lead: '种公马连接', accent: '两处牧场',
     photo: media.studYard, alt: '马场围栏旁，两名牧人陪一匹深色马走过',
+    focus: '54% 45%',
   },
   {
     id: 'ten-kilometres', kind: '测试', label: '一万米',
+    lead: '在阿巴嘎旗，', accent: '跑完一万米',
     photo: media.hoof, alt: '低机位拍摄的落地蹄部与草籽',
+    focus: '50% 50%',
   },
   {
     id: 'ancestry-study', kind: '研究', label: '祖源线索',
+    lead: '31匹太阳花马留下的', accent: '祖源线索',
     photo: media.bloodline, alt: '侧光中的栗色马眼、鬃毛与皮革笼头',
+    focus: '52% 46%',
   },
 ]
 
@@ -112,11 +152,16 @@ function resolveSection(entry: ContentsEntry, section: StorySection | undefined)
     id: entry.id,
     kind: entry.kind,
     label: entry.label,
+    lead: entry.lead,
+    accent: entry.accent,
+    note: entry.note,
+    english: entry.english,
     title: section?.title ?? entry.label,
     period: section?.period,
     // 章节自带插图时优先用插图，否则退回目录卡片上的照片。
     photo: plate?.src ?? entry.photo,
     alt: plate?.alt ?? entry.alt,
+    focus: entry.focus,
     body: section?.body ?? [],
     entries: section?.entries,
     sources,
