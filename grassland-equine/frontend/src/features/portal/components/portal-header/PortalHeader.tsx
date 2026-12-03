@@ -25,7 +25,7 @@ function NavigationEntry({ label, href, external, current = false, onSelect }: E
   </Link>
 }
 
-export function PortalHeader({ overHero = false }: { overHero?: boolean }) {
+export function PortalHeader({ overHero = false, nav = true }: { overHero?: boolean, nav?: boolean }) {
   const { pathname, hash, key } = useLocation()
   const menu = useHeaderNavigation(key)
   const groups = [
@@ -37,7 +37,7 @@ export function PortalHeader({ overHero = false }: { overHero?: boolean }) {
     onPointerOver={menu.stay} onPointerLeave={menu.leave}>
     <div className="portal-header__bar">
       <Brand />
-      <nav aria-label="门户主导航" className="portal-nav" ref={menu.nav} onKeyDown={menu.onKeyDown}>
+      {nav ? <nav aria-label="门户主导航" className="portal-nav" ref={menu.nav} onKeyDown={menu.onKeyDown}>
         <ul className="portal-nav__groups">
           {groups.map(group => <Collapsible.Root asChild key={group.id}
             open={menu.open === group.id} onOpenChange={expanded => menu.toggle(group.id, expanded)}>
@@ -66,7 +66,7 @@ export function PortalHeader({ overHero = false }: { overHero?: boolean }) {
             </NavLink>
           </li>)}
         </ul>
-      </nav>
+      </nav> : null}
     </div>
   </header>
 }

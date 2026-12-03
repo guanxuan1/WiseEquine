@@ -32,6 +32,7 @@ export function RadialPedigree({
   const [scale, setScale] = useState(1)
   const [revealed, setRevealed] = useState(1)
   const [spread, setSpread] = useState(false)
+  const [expanded, setExpanded] = useState(false)
   const playKey = useRef('')
   const playback = `${horseId}:${depth}:${active ? 'on' : 'off'}`
   if (playKey.current !== playback) {
@@ -39,6 +40,7 @@ export function RadialPedigree({
     setRevealed(1)
     setScale(1)
     setSpread(false)
+    setExpanded(false)
   }
   const shown = figure.nodes.filter(node => node.generation <= revealed)
   const shownKeys = new Set(shown.map(node => node.key))
@@ -90,6 +92,17 @@ export function RadialPedigree({
   }, [active, horseId, depth])
 
   useEffect(() => {
+    if (!active || revealed < depth) return
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduce) {
+      setExpanded(true)
+      return
+    }
+    const timer = window.setTimeout(() => setExpanded(true), 1300)
+    return () => window.clearTimeout(timer)
+  }, [active, revealed, depth])
+
+  useEffect(() => {
     if (!active || holdFan || reel.length < 2) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const order = reel
@@ -136,7 +149,7 @@ export function RadialPedigree({
     return <p>档案里没有这匹马，谱系无法展开。</p>
   }
 
-  return <section className={`radial-pedigree${pedigreeHref ? ' radial-pedigree--card' : ''}`} aria-label={`${center.name}的谱系`}>
+  return <section className={`radial-pedigree${pedigreeHref ? ' radial-pedigree--card' : ''}`} data-expanded={active ? (expanded ? 'true' : 'false') : undefined} aria-label={`${center.name}的谱系`}>
     {onHorseChange && !pedigreeHref ? <label className="breed-field radial-pedigree__picker">选择档案
       <select value={horseId} onChange={event => onHorseChange(event.target.value)}>
         {horses.map(horse => <option key={horse.horse_id} value={horse.horse_id}>{horse.name} · {horse.horse_id}</option>)}

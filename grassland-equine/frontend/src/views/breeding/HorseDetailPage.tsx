@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { BreedingFrame } from '../../features/breeding/components/BreedingFrame'
 import { Drawer } from '../../features/breeding/components/Drawer'
@@ -10,8 +10,7 @@ import { type RadialDepth } from '../../features/breeding/pedigree-layout'
 import { glideTo } from '../../features/breeding/glide-scroll'
 import { useBreeding, type HorseDraft } from '../../features/breeding/store'
 import type { MetricCode } from '../../features/breeding/types'
-
-const GrowthChart = lazy(() => import('../../features/breeding/components/GrowthChart'))
+import { HorseMeasureStory } from './HorseMeasureStory'
 
 const cardTitles = ['主体', '体尺', '血统'] as const
 
@@ -31,6 +30,64 @@ function deckScroll(node: HTMLElement) {
   return { dwell, travel }
 }
 
+function placePhotoLink(deck: HTMLElement, cursor: number) {
+  const link = deck.querySelector<HTMLImageElement>('.breed-deck__link')
+  const big = deck.querySelector<HTMLImageElement>('.breed-deck__card--photo img')
+  const pin = deck.querySelector<HTMLElement>('.hm-pin')
+  const small = pin?.querySelector<HTMLImageElement>('img')
+  if (!link || !big || !pin || !small) return
+  const on = cursor > 0.02 && cursor < 0.98
+  link.dataset.on = on ? 'true' : 'false'
+  big.style.visibility = on ? 'hidden' : ''
+  small.style.visibility = on ? 'hidden' : ''
+  if (!on || pin.offsetWidth < 1) return
+  const stage = deck.querySelector<HTMLElement>('.breed-deck__stage')
+  const pile = deck.querySelector<HTMLElement>('.breed-deck__pile')
+  if (!stage || !pile) return
+  const move = cursor * cursor * (3 - 2 * cursor)
+  const stageBox = stage.getBoundingClientRect()
+  const pileBox = pile.getBoundingClientRect()
+  const origin = layoutOffset(pin, pile)
+  const smallW = pin.offsetWidth * 0.5
+  const smallH = pin.offsetHeight * 0.5
+  const fromL = pileBox.left - stageBox.left
+  const fromT = pileBox.top - stageBox.top
+  const toL = fromL + origin.x + (pin.offsetWidth - smallW) / 2
+  const toT = fromT + origin.y + (pin.offsetHeight - smallH) / 2
+  link.style.left = `${fromL + (toL - fromL) * move}px`
+  link.style.top = `${fromT + (toT - fromT) * move}px`
+  link.style.width = `${pileBox.width + (smallW - pileBox.width) * move}px`
+  link.style.height = `${pileBox.height + (smallH - pileBox.height) * move}px`
+  const [x0, y0] = readObjectPos(getComputedStyle(big).objectPosition)
+  link.style.objectPosition = `${x0 + (50 - x0) * move}% ${y0 + (28 - y0) * move}%`
+  const lift = Math.sin(cursor * Math.PI)
+  link.style.borderRadius = `${((1 - move) * 1.6).toFixed(3)}rem`
+  link.style.boxShadow = `0 ${Math.round(8 + lift * 22)}px ${Math.round(18 + lift * 28)}px rgb(0 0 0 / ${(0.16 + lift * 0.34).toFixed(2)})`
+}
+
+function layoutOffset(element: HTMLElement, stop: HTMLElement) {
+  let x = 0
+  let y = 0
+  let current: HTMLElement | null = element
+  while (current && current !== stop) {
+    x += current.offsetLeft
+    y += current.offsetTop
+    const next = current.offsetParent
+    current = next instanceof HTMLElement ? next : null
+  }
+  return { x, y }
+}
+
+function readObjectPos(value: string) {
+  const bits = value.trim().split(/\s+/)
+  const read = (token: string | undefined, fallback: number) => {
+    if (!token || token === 'center') return fallback
+    const amount = Number.parseFloat(token)
+    return Number.isFinite(amount) ? amount : fallback
+  }
+  return [read(bits[0], 50), read(bits[1] ?? bits[0], 50)]
+}
+
 export default function HorseDetailPage() {
   const { horseId = '' } = useParams()
   const location = useLocation()
@@ -39,6 +96,7 @@ export default function HorseDetailPage() {
   const horses = useBreeding(state => state.horses)
   const bases = useBreeding(state => state.bases)
   const growth = useBreeding(state => state.growth)
+  const competitions = useBreeding(state => state.competitions)
   const saveHorse = useBreeding(state => state.saveHorse)
   const horse = horses.find(item => item.horse_id === horseId)
   const [editing, setEditing] = useState(false)
@@ -47,8 +105,6 @@ export default function HorseDetailPage() {
   const [copied, setCopied] = useState('')
   const [notice, setNotice] = useState('')
   const [errors, setErrors] = useState<{ field: string, message: string }[]>([])
-  const [metric, setMetric] = useState<MetricCode>('height')
-  const [range, setRange] = useState<'6m' | '1y' | 'all'>('1y')
   const [pedigreeDepth, setPedigreeDepth] = useState<RadialDepth>(5)
   const [pedigreeCenter, setPedigreeCenter] = useState(horseId)
   const [activeCard, setActiveCard] = useState(0)
@@ -79,6 +135,7 @@ export default function HorseDetailPage() {
           card.inert = false
         })
         setActiveCard(0)
+        placePhotoLink(node, 0)
         return
       }
       const { dwell, travel } = deckScroll(node)
@@ -125,8 +182,18 @@ export default function HorseDetailPage() {
         card.style.zIndex = '24'
         card.style.transform = `translate(${(gone * -14).toFixed(1)}%, ${(gone * 188).toFixed(1)}%) rotate(${(gone * 14).toFixed(2)}deg)`
       })
+      const scroller = document.scrollingElement
+      if (scroller) {
+        const deckTop = node.getBoundingClientRect().top + scroller.scrollTop
+        const step = travel / Math.max(1, cards.length - 1)
+        const measure = cards[1]
+        const pedigree = cards[2]
+        if (measure) measure.dataset.anchor = String(Math.round(deckTop + dwell + step))
+        if (pedigree) pedigree.dataset.anchor = String(Math.round(deckTop + dwell + step * 2))
+      }
       const rounded = Math.min(cards.length - 1, Math.max(0, Math.round(cursor)))
       setActiveCard(current => current === rounded ? current : rounded)
+      placePhotoLink(node, cursor)
     }
     const onPhoto = () => {
       imageReady = true
@@ -244,8 +311,6 @@ export default function HorseDetailPage() {
   const mine = {
     growth: growth.filter(item => item.horse_id === horse.horse_id),
   }
-  const latestGrowth = [...mine.growth].sort((a, b) => a.record_date.localeCompare(b.record_date)).at(-1)
-
   const onSave = (form: FormData) => {
     const input: HorseDraft = {
       name: String(form.get('name') ?? ''),
@@ -263,7 +328,6 @@ export default function HorseDetailPage() {
     setEditing(false)
   }
 
-  const points = filterGrowth(mine.growth, metric, range)
   const demo = demoDossier(horse.horse_id)
   const birthText = horse.birth_date ?? `演示 ${demo.birth}`
   const coatText = horse.coat_color ?? `演示 ${demo.coat}`
@@ -274,13 +338,6 @@ export default function HorseDetailPage() {
     return { value: fallback?.value ?? 0, unit: fallback?.unit ?? metricLabel[code].unit, date: fallback?.date ?? '', simulated: true }
   }
   const heightNow = latestOf('height')
-  const shownPoints = points.length >= 2
-    ? points
-    : demo.measures.filter(item => item.metric === metric).map(item => ({ date: item.date, value: item.value, recorder: '演示模拟', method: '演示测杖' }))
-  const ledger = [
-    ...mine.growth.slice(0, 4).map(item => ({ date: item.record_date, item: metricLabel[item.metric_code].label, result: `${item.value} ${item.unit}`, source: '档案' })),
-    ...demo.measures.filter(item => item.metric === 'height').map(item => ({ date: item.date, item: '体高', result: `${item.value} ${item.unit}`, source: '演示模拟' })),
-  ].slice(0, 4)
 
   const showCard = (index: number) => {
     const node = deckRef.current
@@ -300,9 +357,16 @@ export default function HorseDetailPage() {
     glideTo(destination)
   }
 
-  return <BreedingFrame title={horse.name} description={`${horse.horse_id} 的演示档案。`} sectionNav={false} crumbs={[{ label: '数字育种', to: '/breeding' }, { label: '一马一档', to: `/breeding/horses${list}` }, { label: `${horse.name} ${horse.horse_id}` }]}>
+  return <BreedingFrame title={horse.name} description={`${horse.horse_id} 的演示档案。`} deck sectionNav={false} crumbs={[{ label: '数字育种', to: '/breeding' }, { label: '一马一档', to: `/breeding/horses${list}` }, { label: `${horse.name} ${horse.horse_id}` }]}>
     <div className="breed-deck" ref={deckRef} style={{ height: `${(cardTitles.length + 1) * 100}vh` }}>
       <div className="breed-deck__stage">
+        <nav className="breed-deck__path" aria-label="面包屑">
+          <ol>
+            <li><Link to="/breeding">数字育种</Link></li>
+            <li><Link to={`/breeding/horses${list}`}>一马一档</Link></li>
+            <li><span aria-current="page">{horse.name} {horse.horse_id}</span></li>
+          </ol>
+        </nav>
         <svg className="breed-deck__lines" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <path d="M-40 110c160 42 250-68 410-16s230 86 390 24 240-58 420-8" />
           <path d="M-40 210c150 28 270-52 430 12s240 64 380 10 230-40 400 14" />
@@ -338,22 +402,8 @@ export default function HorseDetailPage() {
             </aside>
             <p className="breed-deck__caption">示意图，不是 {horse.horse_id} 的实拍</p>
           </article>
-          <article className="breed-deck__card breed-deck__card--sheet" id="horse-card-1">
-            <p className="breed-kicker">体尺</p>
-            <h2>近期体尺</h2>
-            <p>{latestGrowth ? `档案更新于 ${horse.updated_at}。最近${metricLabel[latestGrowth.metric_code].label} ${latestGrowth.value} ${latestGrowth.unit}。` : '档案里暂无体尺，下表用演示模拟补齐。'}{points.length < 2 ? '曲线在不足两条时用该编号的演示模拟。' : ''}</p>
-            <div className="breed-toolbar">
-              {(['height', 'weight', 'girth', 'length'] as MetricCode[]).map(item => <button key={item} type="button" className="breed-chip" aria-pressed={metric === item} onClick={() => setMetric(item)}>{metricLabel[item].label}</button>)}
-              {([['6m', '近 6 个月'], ['1y', '近 1 年'], ['all', '全部']] as const).map(([id, label]) => <button key={id} type="button" className="breed-chip" aria-pressed={range === id} onClick={() => setRange(id)}>{label}</button>)}
-            </div>
-            {shownPoints.length < 2
-              ? <p>{shownPoints[0] ? `${shownPoints[0].date} 只有一次${metricLabel[metric].label} ${shownPoints[0].value} ${metricLabel[metric].unit}，不连成趋势线。` : `暂无${metricLabel[metric].label}记录。`}</p>
-              : <Suspense fallback={<p>正在准备曲线。</p>}><GrowthChart points={shownPoints} unit={metricLabel[metric].unit} label={metricLabel[metric].label} stroke="var(--forest)" height={168} /></Suspense>}
-            <table className="breed-table">
-              <caption>不足四条时用演示模拟补齐。这些数字不是评分、身价或育种价值。</caption>
-              <thead><tr><th>序号</th><th>日期</th><th>项目</th><th>数值</th><th>来源</th></tr></thead>
-              <tbody>{ledger.map((row, index) => <tr key={`${row.date}-${row.source}-${index}`}><td>{String(index + 1).padStart(2, '0')}</td><td>{row.date}</td><td>{row.item}</td><td>{row.result}</td><td>{row.source}</td></tr>)}</tbody>
-            </table>
+          <article className="breed-deck__card breed-deck__card--measure" id="horse-card-1">
+            <HorseMeasureStory horse={horse} growth={growth} races={competitions} />
           </article>
           <article className="breed-deck__card" id="horse-card-2">
             <RadialPedigree
@@ -369,6 +419,7 @@ export default function HorseDetailPage() {
             />
           </article>
         </div>
+        <img className="breed-deck__link" src={horse.photo} alt="" />
         <div className="breed-deck__cursor" aria-hidden="true"><span></span></div>
         <div className="breed-deck__nav" role="tablist" aria-label="档案卡片">
           <Link className="breed-button breed-button--ghost" to={`/breeding/horses${list}`}>返回列表</Link>
@@ -399,15 +450,4 @@ export default function HorseDetailPage() {
       <p>父母关系未核验、被退回或尚无出生日期时，不会显示为完整档案。</p>
     </Drawer>
   </BreedingFrame>
-}
-
-function filterGrowth(records: { record_date: string, metric_code: MetricCode, value: number, recorder: string, method: string }[], metric: MetricCode, range: '6m' | '1y' | 'all') {
-  const mine = records.filter(record => record.metric_code === metric).sort((a, b) => a.record_date.localeCompare(b.record_date))
-  const latest = mine.at(-1)?.record_date
-  const chosen = !latest || range === 'all' ? mine : mine.filter(record => {
-    const start = new Date(`${latest}T00:00:00`)
-    start.setMonth(start.getMonth() - (range === '6m' ? 6 : 12))
-    return record.record_date >= start.toISOString().slice(0, 10)
-  })
-  return chosen.map(record => ({ date: record.record_date, value: record.value, recorder: record.recorder, method: record.method }))
 }

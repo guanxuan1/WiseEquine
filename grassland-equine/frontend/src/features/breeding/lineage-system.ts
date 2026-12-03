@@ -1,4 +1,4 @@
-/** 同源挂载的内蒙古马业智能管理服务系统。开发服务器把这些路径转到独立演示。 */
+/** 基因与生理、繁育管理随门户发布，不依赖工作区外的演示。 */
 export const lineageSystemHref = '/ims/'
-export const genomeHallHref = '/ims/system/?hall=opc'
-export const breedingHallHref = '/ims/system/?hall=training'
+export const genomeHallHref = '/breeding/health-genetics'
+export const breedingHallHref = '/breeding/management'

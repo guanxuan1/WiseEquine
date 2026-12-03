@@ -10,6 +10,8 @@ export const media = {
   film: '/media/grassland-film.mp4' as string | null,
   filmLoop: '/media/grassland-loop.mp4' as string | null,
   filmPoster: '/media/film-poster.webp',
+  breedFieldLoop: '/media/breed-field-loop.mp4' as string | null,
+  breedFieldPoster: '/media/breed-field-poster.webp',
   mareFoal: '/media/mare-foal.webp',
   sirePortrait: '/media/sire-portrait.webp',
   damPortrait: '/media/dam-portrait.webp',

@@ -2,16 +2,16 @@ import { useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode 
 import { Link } from 'react-router-dom'
 import { BreedingFrame } from '../../features/breeding/components/BreedingFrame'
 import { HorseReel } from '../../features/breeding/components/HorseReel'
-import { breedingHallHref, genomeHallHref, lineageSystemHref } from '../../features/breeding/lineage-system'
+import { breedingHallHref, genomeHallHref } from '../../features/breeding/lineage-system'
 import { media } from '../../features/portal/content/home'
 import { useBreeding } from '../../features/breeding/store'
 
 const abilities: { title: string, text: string, to?: string, image: string, reload?: boolean }[] = [
   { title: '一马一档', text: '用统一编号归集身份、成长、健康、血统与繁育记录。', to: '/breeding/horses', image: '/media/field-study.webp' },
-  { title: '血统谱系', text: '谱系对照先留在这里，不进入其他系统。', image: '/media/bloodline.webp' },
-  { title: '基因与生理', text: '进入太阳花马基因星图，对照白音锡勒的耐力与印记。', to: genomeHallHref, image: '/media/pasture-measure.webp', reload: true },
-  { title: '繁育管理', text: '进入太阳花马繁育厅，查看种公马吉祥如意与母马。', to: breedingHallHref, image: '/media/mare-foal.webp', reload: true },
-  { title: '育种辅助分析', text: '对照双方已录入资料，列出已知、缺失和需要复核的事项。', to: '/breeding/analysis', image: '/media/stud-yard.webp' },
+  { title: '血统谱系', text: '在一张图里看全部在册马的父母和后代。', to: '/breeding/pedigree', image: '/media/bloodline.webp' },
+  { title: '基因与生理', text: '按统一编号查看演示检测、体尺和健康记录。', to: genomeHallHref, image: '/media/pasture-measure.webp' },
+  { title: '繁育管理', text: '登记演示配种、妊娠检查和产驹，幼驹关系初始为待核验。', to: breedingHallHref, image: '/media/mare-foal.webp' },
+  { title: '育种辅助分析', text: '对照双方已录入资料，列出已知、缺失和需要复核的事项。', image: '/media/stud-yard.webp' },
 ]
 
 function RunningField() {
@@ -35,8 +35,8 @@ function RunningField() {
     }
   }, [])
   return <>
-    <img className="breed-hero__still" src={media.filmPoster} alt="示意图：一群马在草坡上奔跑，不对应档案里的某一匹马" />
-    <video ref={video} className="breed-hero__film" src={media.filmLoop ?? undefined} poster={media.filmPoster} muted loop playsInline autoPlay preload="auto" aria-hidden="true" />
+    <img className="breed-hero__still" src={media.breedFieldPoster} alt="示意图：一群马在明亮的草坡上奔跑，不对应档案里的某一匹马" />
+    <video ref={video} className="breed-hero__film" src={media.breedFieldLoop ?? undefined} poster={media.breedFieldPoster} muted loop playsInline autoPlay preload="auto" aria-hidden="true" />
   </>
 }
 
@@ -71,6 +71,8 @@ export default function BreedingHomePage() {
     title="数字育种"
     description="围绕统一马匹编号查看档案、血统、检测、成长与繁育的演示模块。"
     crumbs={[{ label: '数字育种' }]}
+    overHero
+    sectionNav={false}
     hero={<section className="breed-hero">
       <RunningField />
       <div>
@@ -79,18 +81,11 @@ export default function BreedingHomePage() {
         <p>档案、血统、体尺和繁育记在同一条演示记录上。能对上的写出来，缺的留在原处。</p>
         <div className="breed-hero__actions">
           <Link className="breed-button" to="/breeding/horses">查看马匹档案</Link>
-          <a className="breed-button breed-button--ghost" href={lineageSystemHref}>探索血统谱系</a>
+          <Link className="breed-button breed-button--ghost" to="/breeding/pedigree">探索血统谱系</Link>
         </div>
       </div>
     </section>}>
     <div className="breed-hall breed-home-hall">
-      <header>
-        <div>
-          <h2><ScrollLine>全部演示马</ScrollLine></h2>
-          <p><ScrollSoft delay={90}>{horses.length} 匹都在这里。照片是示意图，不是这些编号的实拍。</ScrollSoft></p>
-        </div>
-        <Link to="/breeding/horses"><ScrollSoft delay={150}>查看全部档案</ScrollSoft></Link>
-      </header>
       <HorseReel horses={horses} />
     </div>
     <section className="breed-index">

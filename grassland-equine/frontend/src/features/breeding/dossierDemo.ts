@@ -16,6 +16,21 @@ export interface DemoDossier {
   measures: DemoMeasure[]
 }
 
+export interface DemoEvent {
+  record_id: string
+  date: string
+  event_name: string
+  class_name: string
+  result_summary: string
+  rank: string
+}
+
+const meets = [
+  { date: '2026-08-08', event_name: '演示耐力赛', class_name: '20 公里', pace: 3120, span: 420 },
+  { date: '2025-07-20', event_name: '演示那达慕走马赛', class_name: '5000 米', pace: 500, span: 80 },
+  { date: '2024-08-16', event_name: '演示那达慕速度赛', class_name: '1000 米', pace: 68, span: 18 },
+] as const
+
 function seed(id: string) {
   let n = 2166136261
   for (const char of id) n = Math.imul(n ^ char.charCodeAt(0), 16777619)
@@ -40,4 +55,26 @@ export function demoDossier(horseId: string): DemoDossier {
     coat: coats[n % coats.length],
     measures,
   }
+}
+
+export function demoEvents(horseId: string): DemoEvent[] {
+  const n = seed(horseId)
+  return meets.map((meet, index) => {
+    const total = meet.pace + ((n >>> (index * 5)) % meet.span)
+    const rank = 1 + ((n >>> (8 + index * 3)) % 6)
+    return {
+      record_id: `CP-DEMO-${horseId}-${index + 1}`,
+      date: meet.date,
+      event_name: meet.event_name,
+      class_name: meet.class_name,
+      rank: `第 ${rank}`,
+      result_summary: `${clock(total)}（演示摘录，不是赛事系统发布的成绩）`,
+    }
+  })
+}
+
+function clock(total: number) {
+  const minutes = Math.floor(total / 60)
+  const seconds = total % 60
+  return `${minutes}:${String(seconds).padStart(2, '0')}`
 }
