@@ -19,14 +19,33 @@ export interface SunflowerContentsState {
   activeIndex: number
   /** 轨道是否在视口内；在视口里轨道才流动。 */
   visible: boolean
-  /** 轨道是否已经进过视口；进过之后下方的窗口就一直开着。 */
+  /** 轨道是否已经进过视口；进过之后读者才可能看见下方的窗口。 */
   seen: boolean
+  /**
+   * 访客是否指着卡片墙这一片区域。
+   *
+   * 下方的浏览器窗口只在指着这一片时才浮出来：移开就收回。
+   * 这一条与「轨道进过视口」是两件事——后者只说明读者滚到了这一节，
+   * 前者说明读者此刻正在看卡片墙。
+   */
+  railHover: boolean
+  /**
+   * 访客是否在窗口里读正文。
+   *
+   * 窗口浮出来之后，读者会把指针挪进窗口读，窗口不能因此收回，
+   * 所以窗口在「指着卡片墙」或「在窗口里」任一状态下都开着。
+   */
+  windowHover: boolean
   hover: (index: number | null) => void
   open: (index: number) => void
   close: () => void
   /** 读者在窗口里读正文时轨道暂停，读完离开再继续流动。 */
   enterWindow: () => void
   leaveWindow: () => void
+  /** 指着卡片墙这一片区域，窗口随之浮出或收回。 */
+  hoverRail: (value: boolean) => void
+  /** 指针在窗口里，窗口保持浮出。 */
+  hoverWindow: (value: boolean) => void
 }
 
 /** 滑到下一章时的缓动，起步慢、收尾也慢，读起来像一次推动而不是跳。 */
@@ -55,6 +74,8 @@ export function useSunflowerContents(
   const [openIndex, setOpenIndex] = useState<number | null>(null)
   const [visible, setVisibleState] = useState(false)
   const [seen, setSeen] = useState(false)
+  const [railHover, setRailHover] = useState(false)
+  const [windowHover, setWindowHover] = useState(false)
 
   // 循环内部用 ref 记账：每帧只读，不触发 React 更新。
   const loop = useRef({
@@ -109,6 +130,16 @@ export function useSunflowerContents(
   const leaveWindow = useCallback(() => {
     const state = loop.current
     if (state.hover === null) state.held = false
+  }, [])
+
+  // 指着卡片墙这一片时，下方的窗口浮出来；移开即收回。
+  const hoverRail = useCallback((value: boolean) => {
+    setRailHover(value)
+  }, [])
+
+  // 指针挪进窗口读正文时窗口保持浮出，读者不会因为移开卡片而失去这一章。
+  const hoverWindow = useCallback((value: boolean) => {
+    setWindowHover(value)
   }, [])
 
   useEffect(() => {
@@ -235,7 +266,7 @@ export function useSunflowerContents(
     : (hoverIndex ?? playIndex)
 
   return {
-    playIndex, hoverIndex, openIndex, activeIndex, visible, seen,
-    hover, open, close, enterWindow, leaveWindow,
+    playIndex, hoverIndex, openIndex, activeIndex, visible, seen, railHover, windowHover,
+    hover, open, close, enterWindow, leaveWindow, hoverRail, hoverWindow,
   }
 }

@@ -8,8 +8,8 @@ import './sunflower-contents.css'
 export function SunflowerContents() {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const rail = useRef<HTMLDivElement>(null)
-  const { playIndex, hoverIndex, openIndex, activeIndex, seen,
-    hover, enterWindow, leaveWindow, open, close } =
+  const { playIndex, hoverIndex, openIndex, activeIndex, seen, railHover, windowHover,
+    hover, enterWindow, leaveWindow, open, close, hoverRail, hoverWindow } =
     useSunflowerContents(contentsChapters.length, reduced, rail)
   const dialog = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLDivElement>(null)
@@ -19,8 +19,9 @@ export function SunflowerContents() {
   // 固定打开的一章优先，否则显示轨道上此刻停在阅读位置的那一章。
   const pinned = openIndex === null || openIndex === 0 ? null : entries[openIndex - 1]
   const showing = pinned ?? entries[playIndex]
-  // 轨道进过视口，窗口就展开；点开某一章则窗口一直留着。
-  const expanded = openIndex !== null || seen
+  // 下方的窗口只在指着卡片墙这一片时浮出来；点开某一章则把它留在窗口里。
+  // 指针从卡片墙挪进窗口读正文时窗口也留着，不会中途收回。
+  const expanded = openIndex !== null || (seen && (railHover || windowHover))
 
   // 详情窗口打开时把焦点移入，按 Esc 关闭。
   useEffect(() => {
@@ -57,8 +58,11 @@ export function SunflowerContents() {
 
       {/* 目录轨道：章节排成一条循环流动的带子，自动往前滚，没有滚动条。
           内部放两段章节（前九章加一份副本），走到头时拨回起点，
-          画面上仍是同一张卡片，读起来一圈接一圈。副本只作视觉，不进无障碍树。 */}
-      <div className="sunflower-contents__rail" ref={rail}>
+          画面上仍是同一张卡片，读起来一圈接一圈。副本只作视觉，不进无障碍树。
+          指着这一片时，下方的浏览器窗口才从下往上浮出来。 */}
+      <div className="sunflower-contents__rail" ref={rail}
+        onMouseEnter={() => hoverRail(true)}
+        onMouseLeave={() => hoverRail(false)}>
         <ul className="sunflower-contents__track">
           {[0, 1].map(copy => entries.map((entry, index) => (
             <li key={`${copy}-${entry.id}`} className="sunflower-contents__item"
@@ -96,12 +100,13 @@ export function SunflowerContents() {
       </div>
     </div>
 
-    {/* 浏览器窗口：轨道上停着哪一章，窗口里就显示哪一章。 */}
+    {/* 浏览器窗口：轨道上停着哪一章，窗口里就显示哪一章。
+        指着卡片墙时从上方展开，读者把指针挪进来读正文时它也留着。 */}
     <div className="sunflower-contents__browser" data-open={expanded || undefined}
       role="dialog" aria-modal="false"
       aria-labelledby="sunflower-contents-dialog-title" ref={dialog} tabIndex={-1}
-      onMouseEnter={enterWindow}
-      onMouseLeave={leaveWindow}>
+      onMouseEnter={() => { hoverWindow(true); enterWindow() }}
+      onMouseLeave={() => { hoverWindow(false); leaveWindow() }}>
       <div className="sunflower-contents__bodyframe">
       {/* 工具条与地址栏已撤下，改由窗口右上角的锁形图标回到「整篇」，
           图标之外不再显示任何文字。 */}

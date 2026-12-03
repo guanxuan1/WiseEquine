@@ -216,7 +216,9 @@
 }
 
 /* 浏览器窗口：详情章节在窗口里显示。
-   用 grid 行从 0fr 长到 1fr，收起时内容压成一条边，展开时整扇窗口显出来。 */
+   用 grid 行从 0fr 长到 1fr，收起时内容压成一条边，展开时整扇窗口显出来。
+   展开是从上往下展开的：上沿不动，下沿往下走，读者先看到章首，
+   再顺着往下读，读起来是一层一层铺下来，而不是整块从下往上顶。 */
 .sunflower-contents__browser {
   position: relative;
   z-index: 5;
@@ -231,7 +233,8 @@
   background: #111;
   box-shadow: 0 2.5rem 5.6rem -2.25rem rgb(0 0 0 / .95);
   opacity: 0;
-  translate: 0 2.5rem;
+  /* 收起时整扇窗口压成一条边，藏在卡片墙这一侧的下方。 */
+  translate: 0;
   transition: grid-template-rows .72s var(--preview-ease), opacity .42s ease,
     translate .72s var(--preview-ease), margin .72s var(--preview-ease),
     border-color .42s ease, box-shadow .72s var(--preview-ease);
