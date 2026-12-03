@@ -88,7 +88,7 @@ export function MarketPulse() {
   const tapeRef = useMarketRise<HTMLDivElement>()
   const roles = marketRoles().filter(role => marketHorses.some(horse => horse.role === role && currentPrice(horse) != null))
 
-  return <section className="market-pulse" aria-labelledby="market-role-title">
+  return <section className="market-pulse" id="market-pulse" aria-labelledby="market-role-title">
     <div ref={chartRef} className="market-scatter market-rise">
       <div className="market-scatter__head">
         <h2 id="market-role-title">各用途报价</h2>

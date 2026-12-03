@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { media } from '../../content/home'
 import {
   MARKET_AS_OF,
   currentPrice,
@@ -19,6 +20,25 @@ import { useMarketRise } from './MarketRise'
 import { MarketPulse, MarketQuoteStats, rememberMarketHorse, takeMarketFocus } from './MarketPulse'
 import { RevealSpark } from './PriceSpark'
 import './market-board.css'
+
+function MarketHero() {
+  return <section className="market-hero" aria-labelledby="market-hero-title">
+    <img
+      className="market-hero__still"
+      src={media.marketCatalogue}
+      alt="示意图：场上马匹与报价册页，不对应某一匹演示马"
+    />
+    <div className="market-hero__copy">
+      <p className="market-kicker">产业市场</p>
+      <h1 id="market-hero-title">从报价读懂一匹马</h1>
+      <p>演示马匹给出近月涨跌与当前报价。能对照的写出来，正式挂牌与成交仍待产销服务。</p>
+      <div className="market-hero__actions">
+        <a className="market-button" href="#market-listing-title">查看马匹报价</a>
+        <a className="market-button market-button--ghost" href="#market-pulse">各用途报价</a>
+      </div>
+    </div>
+  </section>
+}
 
 export function MarketBoard() {
   const [params, setParams] = useSearchParams()
@@ -97,13 +117,11 @@ export function MarketBoard() {
   const listingRef = useMarketRise<HTMLElement>()
 
   return <main className="market" id="market-board" tabIndex={-1}>
+    <MarketHero />
     <div className="market-wrap">
       <header ref={introRef} className="market-intro market-rise">
-        <p className="market-kicker">专题导览</p>
         <div className="market-intro__row">
-          <div>
-            <h1>产业市场一览</h1>
-          </div>
+          <h2>产业市场一览</h2>
           <p className="market-asof">
             <time dateTime={MARKET_AS_OF}>报价日 {MARKET_AS_OF}</time>
           </p>

@@ -6,7 +6,7 @@ import { usePageMetadata } from '../../router/usePageMetadata'
 export default function MarketBoardPage() {
   usePageMetadata('产业市场一览｜内蒙古马业', '查看马匹的近月价格走势与当前报价。')
   return <>
-    <a className="skip" href="#market-board">跳至报价列表</a>
+    <a className="skip" href="#market-listing-title">跳至报价列表</a>
     <PortalHeader />
     <MarketBoard />
     <PortalFooter />
