@@ -10,7 +10,10 @@ import {
   findMarketHorse,
   formatBirth,
   formatYuan,
+  marketHorses,
   marketReading,
+  quotesOnDates,
+  roleQuoteAverage,
   roleSiteAverage,
   marketSexLabel,
   parseSpan,
@@ -69,9 +72,24 @@ export function MarketDetail({ horse }: { horse: MarketHorse }) {
   const heroRef = useMarketRise<HTMLElement>()
   const readingRef = useMarketRise<HTMLElement>()
   const chartRef = useMarketRise<HTMLElement>()
+  const racesRef = useMarketRise<HTMLElement>()
   const quotesRef = useMarketRise<HTMLElement>()
   const reviewsRef = useMarketRise<HTMLElement>()
   const [chartReady, setChartReady] = useState(false)
+  const [compareId, setCompareId] = useState('')
+  const [replay, setReplay] = useState(0)
+  const windowDates = windowPoints.map(point => point.date)
+  const pricedOnWindow = (quotes: QuotePoint[]) => {
+    const prices = new Map(quotes.map(point => [point.date, point.price]))
+    return windowDates.some(date => prices.get(date) != null)
+  }
+  const sameKind = marketHorses.filter(item => item.role === horse.role && item.id !== horse.id && pricedOnWindow(item.quotes))
+  const compareHorse = compareId ? findMarketHorse(compareId) : undefined
+  const compareIsPeer = compareHorse != null && compareHorse.role === horse.role && compareHorse.id !== horse.id && pricedOnWindow(compareHorse.quotes)
+  const compareName = compareIsPeer ? compareHorse.name : `${horse.role}平均`
+  const comparePoints = compareIsPeer ? quotesOnDates(compareHorse.quotes, windowDates) : roleQuoteAverage(horse.role, windowDates)
+
+  useEffect(() => { setCompareId('') }, [horse.id])
 
   useEffect(() => {
     const node = chartRef.current
@@ -124,15 +142,18 @@ export function MarketDetail({ horse }: { horse: MarketHorse }) {
               <Link to="/stories/pasture#market">阅读牧养专题的市场章节</Link>
             </p>
           </div>
+          <HorseHex key={horse.id} reading={reading} horseId={horse.id} role={horse.role} name={horse.name} />
         </div>
       </div>
     </header>
     <div className="market-wrap">
       <section ref={readingRef} className="market-reading market-rise" aria-labelledby="market-reading-title">
-        <div className="market-reading__copy">
-        <h2 id="market-reading-title">马匹优势</h2>
+        <h2 id="market-reading-title">马匹分析</h2>
         <ul>{reading.advantages.map(item => <li key={item}>{item}</li>)}</ul>
-        <h3 id="market-races-title">相关比赛</h3>
+      </section>
+
+      <section ref={racesRef} className="market-races market-rise" aria-labelledby="market-races-title">
+        <h2 id="market-races-title">相关比赛</h2>
         {reading.races.length ? <div className="market-race-scroll"><table className="market-race-table" aria-labelledby="market-races-title">
           <thead>
             <tr><th scope="col">日期</th><th scope="col">赛事</th><th scope="col">距离</th><th scope="col">结果</th></tr>
@@ -146,8 +167,6 @@ export function MarketDetail({ horse }: { horse: MarketHorse }) {
             </tr>)}
           </tbody>
         </table></div> : <p>没有出场。</p>}
-        </div>
-        <HorseHex key={horse.id} reading={reading} role={horse.role} name={horse.name} />
       </section>
 
       <section ref={chartRef} className="market-chart market-rise" aria-labelledby="market-chart-title">
@@ -176,7 +195,19 @@ export function MarketDetail({ horse }: { horse: MarketHorse }) {
           ? <p className="market-chart__empty">这一区间没有可绘制的报价。</p>
           : chartReady ? <PriceChartBoundary points={windowPoints}>
             <Suspense fallback={<p className="market-chart__empty">正在绘制走势。下方明细可以先读。</p>}>
-              <div className="market-chart__canvas"><PriceChart key={span} points={windowPoints} span={span} /></div>
+              <div key={`${span}-${replay}`} className={replay === 0 ? 'market-chart__canvas' : 'market-chart__canvas is-drawing'}>
+                <PriceChart animate={replay === 0} points={windowPoints} compare={comparePoints} span={span} name={horse.name} compareName={compareName} />
+              </div>
+              <ul className="market-chart__key">
+                <li><i />{horse.name}</li>
+                <li>
+                  <i data-tone="peers" />
+                  <select className="market-hex__pick" aria-label={`选择同${horse.role}马匹的价格走势`} value={compareIsPeer ? compareHorse.id : ''} onChange={event => { setCompareId(event.target.value); setReplay(value => value + 1) }}>
+                    <option value="">{horse.role}平均</option>
+                    {sameKind.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+                  </select>
+                </li>
+              </ul>
             </Suspense>
           </PriceChartBoundary> : <div className="market-chart__canvas" />}
       </section>
@@ -242,10 +273,25 @@ function prefersStill() {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
-function HorseHex({ reading, role, name }: { reading: ReturnType<typeof marketReading>, role: string, name: string }) {
-  const center = 220
+function HorseHex({ reading, horseId, role, name }: { reading: ReturnType<typeof marketReading>, horseId: string, role: string, name: string }) {
+  const center = 250
   const radius = 148
+  const sameKind = marketHorses.filter(horse => horse.role === role && horse.id !== horseId)
+  const [peerId, setPeerId] = useState('')
+  const [peerRun, setPeerRun] = useState(0)
+  const previousPeer = useRef<string | null>(null)
+  const peer = peerId ? findMarketHorse(peerId) : undefined
+  const peerSites = peer ? marketReading(peer).sites : roleSiteAverage(role)
   const host = useMarketRise<HTMLElement>()
+  useEffect(() => {
+    if (previousPeer.current === null || previousPeer.current === peerId) {
+      previousPeer.current = peerId
+      return
+    }
+    previousPeer.current = peerId
+    if (prefersStill()) return
+    setPeerRun(value => value + 1)
+  }, [peerId])
   const scoreKey = reading.sites.map(site => site.score).join(',')
   const [shown, setShown] = useState(() => reading.sites.map(site => prefersStill() ? site.score : 0))
   useEffect(() => {
@@ -289,20 +335,20 @@ function HorseHex({ reading, role, name }: { reading: ReturnType<typeof marketRe
   }
   const ring = (scale: number) => reading.sites.map((_, index) => point(index, scale).join(',')).join(' ')
   const reach = (score: number) => (score - 46) / 50
-  const peers = roleSiteAverage(role)
   const shape = reading.sites.map((site, index) => point(index, reach(site.score)).join(',')).join(' ')
-  const peerShape = peers.map((site, index) => point(index, reach(site.score)).join(',')).join(' ')
+  const peerShape = peerSites.map((site, index) => point(index, reach(site.score)).join(',')).join(' ')
   const label = reading.sites.map(site => `${site.name}${site.score}`).join('，')
-  const peerLabel = peers.map(site => `${site.name}${site.score}`).join('，')
+  const peerName = peer?.name ?? `${role}平均`
+  const peerLabel = `${peerName} ${peerSites.map(site => `${site.name}${site.score}`).join('，')}`
   return <figure ref={host} className="market-hex">
-    <svg viewBox="0 0 440 440" role="img" aria-label={`六维图：${name} ${label}。${role}平均 ${peerLabel}`}>
+    <svg viewBox="0 0 500 500" role="img" aria-label={`九维图：${name} ${label}。对比 ${peerLabel}`}>
       <g>
-        <circle className="market-hex__halo" cx={center} cy={center} r={radius + 8} />
+        <circle className="market-hex__halo" cx={center} cy={center} r={radius + 6} />
         {[1, 0.75, 0.5, 0.25].map(scale => <polygon key={scale} points={ring(scale)} />)}
         {reading.sites.map((site, index) => {
           const [x, y] = point(index, 1)
-          const [tickX, tickY] = point(index, 1.08)
-          const [labelX, labelY] = point(index, 1.32)
+          const [tickX, tickY] = point(index, 1.06)
+          const [labelX, labelY] = point(index, 1.16)
           return <g key={site.name}>
             <line x1={center} y1={center} x2={x} y2={y} />
             <line className="market-hex__tick" x1={x} y1={y} x2={tickX} y2={tickY} />
@@ -314,13 +360,15 @@ function HorseHex({ reading, role, name }: { reading: ReturnType<typeof marketRe
         })}
       </g>
       <g className="market-hex__data">
-        <polygon className="market-hex__peer" points={peerShape} />
+        <g key={peerRun} className={peerRun ? 'market-hex__peer-layer is-opening' : 'market-hex__peer-layer'}>
+          <polygon className="market-hex__peer" points={peerShape} />
+          {peerSites.map((site, index) => {
+            const dot = point(index, reach(site.score))
+            return <circle key={`peer-${peerName}-${site.name}`} className="market-hex__peer-dot" cx={dot[0]} cy={dot[1]} r="3.4" />
+          })}
+        </g>
         <polygon className="market-hex__shape" points={shape} />
         <polygon className="market-hex__trace" points={shape} pathLength={1} />
-        {peers.map((site, index) => {
-          const dot = point(index, reach(site.score))
-          return <circle key={`peer-${site.name}`} className="market-hex__peer-dot" cx={dot[0]} cy={dot[1]} r="3.4" />
-        })}
         {reading.sites.map((site, index) => {
           const dot = point(index, reach(site.score))
           return <circle key={site.name} className="market-hex__dot" cx={dot[0]} cy={dot[1]} r="4.2" />
@@ -329,7 +377,13 @@ function HorseHex({ reading, role, name }: { reading: ReturnType<typeof marketRe
     </svg>
     <ul className="market-hex__key">
       <li><i data-tone="self" />{name}</li>
-      <li><i data-tone="peers" />{role}平均</li>
+      <li>
+        <i data-tone="peers" />
+        <select className="market-hex__pick" aria-label={`选择同${role}马匹对比`} value={peer?.id ?? ''} onChange={event => setPeerId(event.target.value)}>
+          <option value="">{role}平均</option>
+          {sameKind.map(horse => <option key={horse.id} value={horse.id}>{horse.name}</option>)}
+        </select>
+      </li>
     </ul>
   </figure>
 }
@@ -352,7 +406,7 @@ function HorseFacts({ horse, className, kin = false }: {
     <div><dt>编号</dt><dd>{horse.id}</dd></div>
     <div><dt>性别</dt><dd>{marketSexLabel[horse.sex]}</dd></div>
     <div><dt>毛色</dt><dd>{horse.coat}</dd></div>
-    <div><dt>出生</dt><dd>{formatBirth(horse.birth)}</dd></div>
+    <div><dt>出生</dt><dd className="market-fact-date">{formatBirth(horse.birth)}</dd></div>
     <div><dt>所在</dt><dd>{horse.base}</dd></div>
     <div><dt>用途</dt><dd>{horse.role}</dd></div>
     <div><dt>父马</dt><dd>{parentName('sire', horse.sire, horse.sireId)}</dd></div>

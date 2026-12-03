@@ -104,6 +104,23 @@ export function sliceWindow(quotes: QuotePoint[], span: MarketSpan) {
   return quotes.slice(-span)
 }
 
+export function quotesOnDates(quotes: QuotePoint[], dates: string[]): QuotePoint[] {
+  const prices = new Map(quotes.map(point => [point.date, point.price]))
+  return dates.map(date => ({ date, price: prices.get(date) ?? null }))
+}
+
+export function roleQuoteAverage(role: string, dates: string[]): QuotePoint[] {
+  const peers = marketHorses.filter(horse => horse.role === role && horse.status === 'quoting')
+  const prices = peers.map(horse => new Map(horse.quotes.map(point => [point.date, point.price])))
+  return dates.map(date => {
+    const day = prices.flatMap(series => {
+      const price = series.get(date)
+      return price == null ? [] : [price]
+    })
+    return { date, price: day.length ? Math.round(day.reduce((sum, price) => sum + price, 0) / day.length) : null }
+  })
+}
+
 export function summarize(points: QuotePoint[]): QuoteSummary {
   const priced = points.flatMap(point => point.price == null ? [] : [point.price])
   const dated = points.filter(point => point.price != null)
@@ -215,7 +232,7 @@ export function formatAxisYuan(value: number) {
 export function formatBirth(iso: string | null) {
   if (!iso) return '待补充'
   const [year, month, day] = iso.split('-')
-  return `${year} 年 ${Number(month)} 月 ${Number(day)} 日`
+  return `${year}年${Number(month)}月${Number(day)}日`
 }
 
 export function shortDate(iso: string) {
@@ -337,7 +354,7 @@ export function recentQuarter(horse: MarketHorse) {
   return horse.quotes.slice(-90)
 }
 
-export const MARKET_SITES = ['速度', '耐力', '名次', '稳定', '体况', '血统'] as const
+export const MARKET_SITES = ['血统', '类型', '体尺', '外貌', '步法', '性能', '健康', '性情', '繁殖'] as const
 
 export interface MarketSite {
   name: (typeof MARKET_SITES)[number]
@@ -365,11 +382,6 @@ export interface MarketRace {
   place: string
 }
 
-function metersOf(distance: string) {
-  const value = Number.parseInt(distance, 10)
-  return Number.isFinite(value) ? value : 0
-}
-
 function resultScore(place: string) {
   const rank = /第\s*(\d+)/.exec(place)
   if (rank) return Math.max(62, 94 - (Number(rank[1]) - 1) * 6)
@@ -388,75 +400,95 @@ function averageResult(races: MarketRace[], fallback: number) {
 function traitSites(horse: MarketHorse, races: MarketRace[]): MarketSite[] {
   const nudge = (name: string) => (seedNumber(`${horse.id}:site:${name}`) % 7) - 3
   const raced = races.length > 0
-  const short = races.filter(race => {
-    const meters = metersOf(race.distance)
-    return meters > 0 && meters <= 3000
-  })
-  const long = races.filter(race => metersOf(race.distance) >= 3800)
-  const speed = averageResult(short, raced ? 68 : 50) + (horse.role === '赛用' ? 4 : horse.role === '骑乘' ? 2 : 0) + nudge('速度')
-  const stamina = averageResult(long, raced ? 66 : 48) + (horse.role === '赛用' ? 2 : 0) + nudge('耐力')
-  const placing = averageResult(races, 48) + (horse.role === '赛用' ? 3 : 0) + nudge('名次')
   const results = races.map(race => resultScore(race.place))
   const mean = results.length ? results.reduce((sum, score) => sum + score, 0) / results.length : 0
   const spread = results.length > 1
     ? Math.sqrt(results.reduce((sum, score) => sum + (score - mean) ** 2, 0) / results.length)
     : 0
-  let steady = (raced ? 70 : 50) + Math.min(races.length, 4) * 3 - Math.min(12, spread / 3) + nudge('稳定')
-  if (horse.status !== 'quoting') steady -= 8
-  let build = 60 + nudge('体况')
-  if (horse.height) build += 14
-  if (horse.role === '种用' || horse.role === '繁殖') build += 6
-  if (horse.role === '幼驹') build -= 10
-  if (horse.role === '育成') build += 3
+  const bothParents = horse.sire !== '待补充' && horse.dam !== '待补充'
   let blood = 52 + nudge('血统')
   if (horse.sire !== '待补充') blood += 14
   if (horse.dam !== '待补充') blood += 14
   if (horse.role === '种用') blood += 4
+  let type = 58 + nudge('类型')
+  if (horse.role === '待定') type -= 10
+  else if (horse.role === '幼驹') type += 6
+  else type += 12
+  let measure = 54 + nudge('体尺')
+  if (horse.height) measure += 16
+  if (horse.role === '幼驹') measure -= 8
+  let look = 58 + nudge('外貌')
+  if (horse.height) look += 8
+  if (horse.role === '种用' || horse.role === '繁殖') look += 6
+  if (horse.role === '幼驹') look -= 6
+  let gait = (raced ? 66 : 48) + Math.min(races.length, 4) * 2 - Math.min(10, spread / 3) + nudge('步法')
+  if (horse.role === '赛用' || horse.role === '骑乘') gait += 3
+  if (horse.status !== 'quoting') gait -= 4
+  let performance = averageResult(races, 48) + nudge('性能')
+  if (horse.role === '赛用') performance += 4
+  else if (horse.role === '骑乘') performance += 2
+  let health = 62 + nudge('健康')
+  if (horse.height) health += 6
+  if (raced) health += 6
+  if (horse.status !== 'quoting') health -= 10
+  if (horse.role === '幼驹') health -= 4
+  let temper = 62 + nudge('性情')
+  if (horse.role === '骑乘' || horse.role === '繁殖') temper += 6
+  else if (horse.role === '赛用') temper += 2
+  if (horse.role === '幼驹') temper -= 4
+  let breeding = 50 + nudge('繁殖')
+  if (horse.role === '种用') breeding += 18
+  else if (horse.role === '繁殖') breeding += 14
+  else if (horse.role === '幼驹' || horse.role === '待定') breeding -= 8
+  if (bothParents) breeding += 6
   return [
-    { name: '速度', score: clampSite(speed) },
-    { name: '耐力', score: clampSite(stamina) },
-    { name: '名次', score: clampSite(placing) },
-    { name: '稳定', score: clampSite(steady) },
-    { name: '体况', score: clampSite(build) },
     { name: '血统', score: clampSite(blood) },
+    { name: '类型', score: clampSite(type) },
+    { name: '体尺', score: clampSite(measure) },
+    { name: '外貌', score: clampSite(look) },
+    { name: '步法', score: clampSite(gait) },
+    { name: '性能', score: clampSite(performance) },
+    { name: '健康', score: clampSite(health) },
+    { name: '性情', score: clampSite(temper) },
+    { name: '繁殖', score: clampSite(breeding) },
   ]
 }
 
-const advantagePool = [
-  '短途加速快，起跑后能很快进入节奏。',
-  '品种特征清楚，整体匀称。',
-  '步幅开阔，行进时节奏稳。',
-  '耐力好，距离拉长也不容易掉速。',
-  '后肢蹬地有力，推进感明显。',
-  '性格平稳，靠近时不惊不炸。',
-  '骨量充实，四肢干净利落。',
-  '转向灵活，收放比较听话。',
-  '恢复快，活动之后精神回得利落。',
-  '食欲稳定，日常状态好维持。',
-]
-
-function advantageLines(horse: MarketHorse) {
-  const preferred = horse.role === '赛用' ? [0, 3, 4, 7]
-    : horse.role === '种用' ? [1, 6, 4, 5]
-    : horse.role === '繁殖' ? [5, 9, 1, 2]
-    : horse.role === '骑乘' ? [2, 5, 7, 8]
-    : horse.role === '育成' ? [8, 6, 2, 0]
-    : [5, 9, 2, 8]
-  const seed = seedNumber(`${horse.id}:advantage`)
-  const picked = new Set<number>()
-  return Array.from({ length: 4 }, (_, index) => {
-    let slot = preferred[(seed + index) % preferred.length] ?? 0
-    if (picked.has(slot)) slot = (seed + index) % advantagePool.length
-    while (picked.has(slot)) slot = (slot + 1) % advantagePool.length
-    picked.add(slot)
-    return advantagePool[slot] ?? advantagePool[0]
-  })
+function advantageLines(horse: MarketHorse, sites: MarketSite[]) {
+  const score = (name: string) => sites.find(site => site.name === name)?.score ?? 0
+  const high = (name: string) => score(name) >= 78
+  const unshown = horse.role === '幼驹' || horse.role === '待定'
+  return [
+    horse.sire !== '待补充' && horse.dam !== '待补充'
+      ? high('血统') ? '血统清晰，亲本来源可以核对。' : '血统可核，完整程度一般。'
+      : '血统模糊，亲本记录不完整。',
+    horse.role === '待定'
+      ? '用途尚未确定，类型暂不评定。'
+      : high('类型') ? `类型明确，符合${horse.role}方向。` : `类型可归入${horse.role}，品种特征尚不突出。`,
+    horse.height
+      ? high('体尺') ? '体尺已测定，比例协调。' : '体尺已测定，比例中等。'
+      : '体尺资料不全，暂不评定。',
+    high('外貌') ? '外貌匀称，肢蹄端正。' : score('外貌') >= 68 ? '外貌基本整齐，肢势存在轻微偏差。' : '外貌发育尚未充分，肢势有待观察。',
+    unshown
+      ? '尚无出场记录，步法仅依牵行观察。'
+      : high('步法') ? '步法规则，左右对称。' : '步法规则，弹性与步幅一般。',
+    unshown
+      ? '尚无实测成绩，性能暂不评定。'
+      : high('性能') ? '性能已经出场验证，表现稳定。' : '已有出场记录，性能处于中等。',
+    horse.status !== 'quoting'
+      ? '健康仅能依据离场前状态评定。'
+      : high('健康') ? '健康状况稳定，未见需要停用的情形。' : '健康状况尚可，仍需持续观察。',
+    high('性情') ? '性情稳定，对环境变化反应平稳。' : '性情稳定，但更换环境会出现紧张情绪。',
+    horse.role === '种用' || horse.role === '繁殖'
+      ? high('繁殖') ? '繁殖性能符合留种要求。' : '繁殖性能基本具备，后裔表现尚待验证。'
+      : horse.role === '幼驹' ? '个体尚未到达繁殖年龄，本项暂不评定。' : '繁殖不是当前主要用途。',
+  ]
 }
 
 export function marketReading(horse: MarketHorse): MarketReading {
-  const advantages = advantageLines(horse)
   const races = demoRaces(horse)
-  return { sites: traitSites(horse, races), advantages, races, reviews: demoReviews(horse, races) }
+  const sites = traitSites(horse, races)
+  return { sites, advantages: advantageLines(horse, sites), races, reviews: demoReviews(horse, races) }
 }
 
 export function roleSiteAverage(role: string): MarketSite[] {
@@ -527,7 +559,7 @@ function reviewComment(horse: MarketHorse, kind: 'race' | 'build' | 'use', races
   const close = closing(score)
   if (kind === 'race') {
     if (!races.length) {
-      return `我把${horse.name}的资料翻过一遍。它目前没有出场，比赛上的话我先不说。${close}`
+      return `说${horse.name}的性能和步法，它目前没有出场，这两项我先不往高里说。${close}`
     }
     const latest = races[0]
     const earlier = races.slice(1)
@@ -536,29 +568,31 @@ function reviewComment(horse: MarketHorse, kind: 'race' | 'build' | 'use', races
       : earlier.every(race => race.place === '完赛')
         ? `再往前还有${earlier.map(race => race.meet).join('、')}，那几场也都跑完了。`
         : `再往前还有${earlier.map(race => race.meet).join('、')}，名次有高有低。`
-    return `说${horse.name}的比赛，我按它上过的${races.length}场来说。最近一场是${latest?.date}的${latest?.meet}，${latest?.distance}，它${finishLine(latest?.place ?? '')}。${before}${close}`
+    return `说${horse.name}的性能，我按它上过的${races.length}场来说。最近一场是${latest?.date}的${latest?.meet}，${latest?.distance}，它${finishLine(latest?.place ?? '')}。${before}步法上，这几场的节奏是齐的，没有越跑越乱。${close}`
   }
   if (kind === 'build') {
     const parents = horse.sire !== '待补充' && horse.dam !== '待补充'
       ? `父马是${horse.sire}，母马是${horse.dam}，两边都对得上，这条血统我愿意采信。`
       : '父马或母马还有一边没补上，血统我先不往下说。'
     const height = horse.height
-      ? `体高量过了，是${horse.height}，跟旁边的马一比，个头是清楚的。`
-      : '体高还没量，这一项我先放下。'
-    const latest = races[0]
-    const race = latest
-      ? `${latest.date}那场它${finishLine(latest.place)}，我也会拿这个看它的状态。`
-      : '它还没上过场，我就只说眼前这副体况。'
-    return `看${horse.name}的体况，它是一匹${marketSexLabel[horse.sex]}。${parents}${height}${race}${close}`
+      ? `体尺量过了，体高是${horse.height}，比例放在同龄马里是清楚的。`
+      : '体尺还没量全，这一项我先放下。'
+    return `看${horse.name}的血统、类型、体尺和外貌。它是一匹${marketSexLabel[horse.sex]}，按${horse.role}来看，类型对得上。${parents}${height}外貌整体匀称，没有明显的一边高一边低。${close}`
   }
   const quoting = horse.status === 'quoting'
-  const quote = quoting
-    ? '它眼下还在报价，我按现在能看到的状态来打分。'
-    : '这匹马的报价已经暂停，我只评价它离开前的样子。'
-  const work = races[0]
-    ? `我看${horse.name}做${horse.role}是合适的，马现在在${horse.base}。它上过${races.length}次场，最近是${races[0].date}的${races[0].meet}，${finishLine(races[0].place)}。`
-    : `我看${horse.name}眼下做${horse.role}，它就在${horse.base}。它还没有出场，我就按平时的状态来说。`
-  return `${work}${quote}${close}`
+  const health = quoting
+    ? '健康上我按现在能看到的状态来打分，它眼下还在报价。'
+    : '这匹马的报价已经暂停，健康我只按它离开前的样子说。'
+  const temper = '性情不算炸，靠近的时候稳。'
+  const breeding = horse.role === '种用' || horse.role === '繁殖'
+    ? '繁殖按它现在的用途是说得上的。'
+    : horse.role === '幼驹'
+      ? '繁殖还早，我先不把它写成优点。'
+      : '繁殖不是它眼下的主项。'
+  const place = races[0]
+    ? `${horse.name}现在在${horse.base}。`
+    : `${horse.name}就在${horse.base}。`
+  return `${place}${health}${temper}${breeding}${close}`
 }
 
 const demoMeets = [
