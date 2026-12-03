@@ -10,6 +10,7 @@ import type { PortalStory } from '../../content/stories'
 import type { Photograph } from '../../content/story-illustrations'
 import { StoryContents } from './StoryContents'
 import { getStoryPresentation } from './story-presentation'
+import { useSunflowerScroll } from './useSunflowerScroll'
 
 function Photo({ image, cover = false }: { image: Photograph; cover?: boolean }) {
   return <figure className={cover ? 'story-cover__photo' : 'story-reader__plate'}>
@@ -22,6 +23,8 @@ function Photo({ image, cover = false }: { image: Photograph; cover?: boolean })
 export function StoryFeature({ story, next }: { story: PortalStory; next: PortalStory }) {
   const { direction, titleBreak, sections } = getStoryPresentation(story)
   usePageMetadata(`${story.title}｜内蒙古马业`, story.excerpt)
+  // 太阳花马专题的滚动由共用层接管，读起来与数字育种页一致。
+  useSunflowerScroll(story.id === 'sunflower')
 
   return <div className={`story-feature story-feature--${story.id}`}>
     {/* 太阳花马的正文在篇内目录的浏览器窗口里，跳转指向窗口所在的一段。 */}
