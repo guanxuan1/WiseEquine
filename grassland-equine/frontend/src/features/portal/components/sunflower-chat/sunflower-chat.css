@@ -1,0 +1,616 @@
+@reference "../../../../styles/global.css";
+
+/* 太阳花马问答：复现参考站点“Good to know.”问答装置的三列编排与逐条播放。
+   这一节改为满幅草场实景作底，与上一节的影像手记连成同一片环境；
+   手机装置与问题卡片的交互照旧，文字转为浅色压在照片上。 */
+.sunflower-chat {
+  --chat-paper: transparent;
+  --chat-text: var(--ivory);
+  --chat-muted: var(--smoke);
+  --chat-line: rgb(246 245 233 / .28);
+  --chat-card: rgb(14 20 12 / .72);
+  --chat-card-hover: rgb(20 28 17 / .86);
+  --chat-ease: cubic-bezier(.22, .8, .24, 1);
+  --chat-phone: #0f1310;
+  --chat-phone-soft: #1b211a;
+  --chat-phone-line: #333b31;
+  --chat-accent: var(--citron);
+  position: relative;
+  isolation: isolate;
+  color-scheme: dark;
+  background: var(--forest);
+  color: var(--chat-text);
+  padding: clamp(5rem, 11vw, 11rem) var(--margin);
+}
+
+/* 满幅草场实景：主体压在画面下缘，上半幅留出叠字的净空。 */
+.sunflower-chat__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 压暗层：上半幅留出标题净空，底部收黑，问题卡片浮在暗处更清楚。 */
+.sunflower-chat__veil {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgb(10 15 9 / .8) 0%, rgb(10 15 9 / .52) 26%, rgb(10 15 9 / .58) 52%, rgb(8 13 7 / .84) 100%),
+    linear-gradient(90deg, rgb(10 15 9 / .68) 0%, rgb(10 15 9 / .12) 44%, rgb(10 15 9 / .3) 100%);
+}
+
+.sunflower-chat__wrap {
+  max-width: 78rem;
+  margin-inline: auto;
+}
+
+.sunflower-chat__head {
+  margin-bottom: clamp(2rem, 4vw, 3.6rem);
+  text-align: center;
+}
+
+.sunflower-chat__eyebrow {
+  color: var(--chat-muted);
+  font: 600 .86rem/1.6 var(--body);
+  letter-spacing: .22em;
+}
+
+.sunflower-chat__head h2 {
+  margin: .55rem 0 0;
+  font: 700 clamp(2.1rem, 4.6vw, 4.2rem)/1.18 var(--display);
+  letter-spacing: -.03em;
+}
+
+.sunflower-chat__head h2 span {
+  color: var(--chat-accent);
+}
+
+.sunflower-chat__lead {
+  margin: .85rem auto 0;
+  max-width: 34rem;
+  color: var(--chat-muted);
+  font: 400 clamp(.98rem, 1.1vw, 1.1rem)/1.85 var(--body);
+  text-wrap: balance;
+}
+
+/* 舞台：桌面三列，手机居中并跨全部行，问题卡片分列两侧。 */
+.sunflower-chat__stage {
+  display: grid;
+  gap: 1rem clamp(1.75rem, 4vw, 3.5rem);
+  align-items: center;
+  justify-content: center;
+}
+
+/* 问题卡片 */
+.sunflower-chat__boxes {
+  @apply m-0 p-0;
+  list-style: none;
+  display: contents;
+}
+
+.sunflower-chat__box {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .6rem 1rem;
+  width: 100%;
+  min-height: 9.4rem;
+  padding: 1.35rem 1.35rem 1.35rem 1.5rem;
+  border: 1px solid var(--chat-line);
+  border-radius: 1.35rem;
+  background: var(--chat-card);
+  color: inherit;
+  text-align: left;
+  backdrop-filter: blur(.55rem);
+  transition: border-color .35s, background .35s, box-shadow .4s;
+}
+
+.sunflower-chat__n {
+  grid-column: 1;
+  justify-self: start;
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.35rem;
+  height: 1.6rem;
+  padding-inline: .62rem;
+  border: 1px solid rgb(246 245 233 / .45);
+  border-radius: 999px;
+  color: var(--chat-muted);
+  font: 700 .72rem/1 var(--body);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .12em;
+}
+
+.sunflower-chat__q {
+  grid-column: 1;
+  font: 700 clamp(1.05rem, 1.3vw, 1.22rem)/1.25 var(--body);
+  letter-spacing: -.015em;
+  color: rgb(246 245 233 / .9);
+  transition: color .3s;
+}
+
+.sunflower-chat__go {
+  grid-area: 1 / 2 / span 2;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 1px solid var(--chat-line);
+  border-radius: 50%;
+  color: var(--chat-muted);
+  transition: background .3s, color .3s, border-color .3s, transform .35s var(--chat-ease);
+}
+
+.sunflower-chat__go svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.sunflower-chat__box:hover {
+  border-color: rgb(220 240 157 / .6);
+  background: var(--chat-card-hover);
+}
+
+.sunflower-chat__box:hover .sunflower-chat__q {
+  color: var(--chat-text);
+}
+
+.sunflower-chat__box:hover .sunflower-chat__go {
+  border-color: var(--chat-accent);
+  transform: translateX(3px);
+}
+
+.sunflower-chat__box[data-on] {
+  border-color: rgb(220 240 157 / .78);
+  background: linear-gradient(140deg, rgb(32 44 24 / .92) 0%, rgb(14 20 12 / .86) 72%);
+  box-shadow: 0 1.5rem 3.1rem -1.7rem rgb(0 0 0 / .85);
+}
+
+.sunflower-chat__box[data-on] .sunflower-chat__n {
+  background: var(--forest);
+  border-color: transparent;
+  color: var(--chat-accent);
+}
+
+.sunflower-chat__box[data-on] .sunflower-chat__go {
+  background: var(--forest);
+  border-color: transparent;
+  color: var(--chat-accent);
+}
+
+/* 卡片与手机之间的连接线，仅当前问题显示。 */
+.sunflower-chat__box::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: calc(-1 * clamp(1.75rem, 4vw, 3.5rem));
+  width: clamp(1.75rem, 4vw, 3.5rem);
+  height: 1px;
+  background: linear-gradient(90deg, rgb(220 240 157 / .95), rgb(220 240 157 / .1));
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: opacity .4s, transform .5s var(--chat-ease);
+}
+
+.sunflower-chat__box[data-on]::after {
+  opacity: 1;
+  transform: none;
+}
+
+/* 手机装置 */
+.sunflower-chat__device {
+  position: relative;
+  width: min(100%, 22.5rem);
+  margin-inline: auto;
+  padding: .7rem;
+  border-radius: 3.25rem;
+  background: linear-gradient(150deg, #2b3327 0%, #0d110c 38%, #1c2319 100%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .09) inset,
+    0 3.75rem 6.9rem -2.75rem rgba(6, 10, 6, .85),
+    0 0 5rem -2rem color-mix(in srgb, var(--chat-accent) 22%, transparent);
+}
+
+.sunflower-chat__device::before {
+  content: "";
+  position: absolute;
+  left: -.19rem;
+  top: 7.4rem;
+  width: .19rem;
+  height: 3.4rem;
+  border-radius: .19rem 0 0 .19rem;
+  background: #2c2c2c;
+  box-shadow: 0 4.25rem 0 #2c2c2c;
+}
+
+.sunflower-chat__device::after {
+  content: "";
+  position: absolute;
+  right: -.19rem;
+  top: 9.75rem;
+  width: .19rem;
+  height: 5.1rem;
+  border-radius: 0 .19rem .19rem 0;
+  background: #2c2c2c;
+}
+
+.sunflower-chat__phone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  aspect-ratio: 9 / 17.6;
+  border-radius: 2.55rem;
+  overflow: hidden;
+  background: var(--chat-phone);
+}
+
+.sunflower-chat__island {
+  position: absolute;
+  z-index: 3;
+  top: .6rem;
+  left: 50%;
+  width: 5.9rem;
+  height: 1.7rem;
+  margin-left: -2.95rem;
+  border-radius: 1.25rem;
+  background: #000;
+}
+
+.sunflower-chat__status {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 2.875rem;
+  padding: .75rem 1.6rem 0 1.9rem;
+  background: var(--chat-phone-soft);
+  color: #eef2e6;
+  font-size: .8rem;
+}
+
+.sunflower-chat__status b {
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+
+.sunflower-chat__icons {
+  display: flex;
+  align-items: center;
+  gap: .3rem;
+  color: #eef2e6;
+}
+
+.sunflower-chat__icons svg {
+  height: .69rem;
+  width: auto;
+}
+
+.sunflower-chat__home {
+  position: absolute;
+  left: 50%;
+  bottom: .44rem;
+  width: 7.4rem;
+  height: .25rem;
+  margin-left: -3.7rem;
+  border-radius: .25rem;
+  background: rgba(255, 255, 255, .42);
+}
+
+.sunflower-chat__bar {
+  display: flex;
+  align-items: center;
+  padding: .38rem .88rem .75rem;
+  background: var(--chat-phone-soft);
+  border-bottom: 1px solid var(--chat-phone-line);
+}
+
+.sunflower-chat__av {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--chat-phone-soft);
+  background: #242c22;
+}
+
+.sunflower-chat__av + .sunflower-chat__av {
+  margin-left: -.62rem;
+}
+
+.sunflower-chat__av img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sunflower-chat__who {
+  display: flex;
+  flex-direction: column;
+  margin-left: .62rem;
+  line-height: 1.25;
+  color: #eef2e6;
+}
+
+.sunflower-chat__who b {
+  font-size: .89rem;
+}
+
+.sunflower-chat__who small {
+  display: flex;
+  align-items: center;
+  gap: .31rem;
+  font-size: .72rem;
+  color: rgba(238, 242, 230, .65);
+}
+
+.sunflower-chat__who i {
+  width: .44rem;
+  height: .44rem;
+  border-radius: 50%;
+  background: var(--chat-accent);
+}
+
+.sunflower-chat__body {
+  flex: 1 1 0%;
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  padding: 1rem .75rem;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.sunflower-chat__body::-webkit-scrollbar {
+  display: none;
+}
+
+.sunflower-chat__msg {
+  max-width: 84%;
+  margin: 0;
+  padding: .62rem .81rem;
+  border-radius: 1rem;
+  font: 400 .92rem/1.4 var(--body);
+  animation: sunflower-chat-in .35s ease 0s 1 normal both running sunflower-chat-in;
+}
+
+.sunflower-chat__msg--in {
+  align-self: flex-start;
+  background: var(--chat-phone-soft);
+  color: #e6ebdf;
+  border-bottom-left-radius: .31rem;
+}
+
+.sunflower-chat__msg--out {
+  align-self: flex-end;
+  background: var(--chat-accent);
+  color: var(--ink);
+  font-weight: 700;
+  border-bottom-right-radius: .31rem;
+}
+
+.sunflower-chat__typing {
+  align-self: flex-start;
+  display: inline-flex;
+  gap: .25rem;
+  padding: .81rem .88rem;
+  border-radius: 1rem 1rem 1rem .31rem;
+  background: var(--chat-phone-soft);
+  animation: sunflower-chat-in .25s ease 0s 1 normal both running sunflower-chat-in;
+}
+
+.sunflower-chat__typing span {
+  width: .375rem;
+  height: .375rem;
+  border-radius: 50%;
+  background: rgba(238, 242, 230, .6);
+  animation: 1s ease 0s infinite normal none running sunflower-chat-dot;
+}
+
+.sunflower-chat__typing span:nth-child(2) { animation-delay: .15s; }
+.sunflower-chat__typing span:nth-child(3) { animation-delay: .3s; }
+
+/* 回答末尾的下一步出口 */
+.sunflower-chat__ctas {
+  align-self: flex-start;
+  display: grid;
+  gap: .38rem;
+  width: 84%;
+  padding: .62rem;
+  border-radius: 1rem;
+  background: var(--chat-phone-soft);
+  animation: sunflower-chat-in .35s ease 0s 1 normal both running sunflower-chat-in;
+}
+
+.sunflower-chat__ctas p {
+  margin: .12rem .25rem .25rem;
+  color: #e6ebdf;
+  font: 400 .9rem/1.4 var(--body);
+}
+
+.sunflower-chat__ctas a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  border-radius: .75rem;
+  font: 700 .7rem/1.3 var(--body);
+  letter-spacing: .1em;
+}
+
+.sunflower-chat__ctas .is-primary {
+  background: var(--chat-accent);
+  color: var(--ink);
+}
+
+.sunflower-chat__ctas .is-secondary {
+  border: 1px solid var(--chat-phone-line);
+  color: #e6ebdf;
+}
+
+.sunflower-chat__ctas a:hover {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+/* 手机底部的提问栏 */
+.sunflower-chat__input {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 2.875rem;
+  margin: .62rem .62rem 1.375rem;
+  padding: 0 .38rem 0 1rem;
+  border-radius: 999px;
+  background: #1a1a1a;
+  border: 1px solid var(--chat-phone-line);
+  font-size: .88rem;
+  color: rgba(238, 242, 230, .55);
+}
+
+.sunflower-chat__send {
+  display: grid;
+  place-items: center;
+  width: 2.125rem;
+  height: 2.125rem;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--chat-accent);
+  color: var(--ink);
+}
+
+.sunflower-chat__send svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+@keyframes sunflower-chat-in {
+  0% { opacity: 0; transform: translateY(8px); }
+}
+
+@keyframes sunflower-chat-dot {
+  50% { opacity: .25; transform: translateY(-2px); }
+}
+
+@media (min-width: 900px) {
+  .sunflower-chat__stage {
+    grid-template-columns: minmax(0, 18.75rem) auto minmax(0, 18.75rem);
+    grid-template-rows: repeat(var(--chat-rows), auto);
+  }
+
+  .sunflower-chat__device {
+    grid-area: 1 / 2 / -1;
+  }
+
+  .sunflower-chat__boxes {
+    display: contents;
+  }
+
+  /* 前半在左列，后半在右列，逐行对齐。 */
+  .sunflower-chat__boxes li:nth-child(-n+3) { grid-column: 1; }
+  .sunflower-chat__boxes li:nth-child(n+4) { grid-column: 3; }
+  .sunflower-chat__boxes li { grid-row: auto; }
+  .sunflower-chat__boxes li:nth-child(3n+1) { grid-row: 1; }
+  .sunflower-chat__boxes li:nth-child(3n+2) { grid-row: 2; }
+  .sunflower-chat__boxes li:nth-child(3n) { grid-row: 3; }
+
+  /* 右列的箭头朝内。 */
+  .sunflower-chat__boxes li:nth-child(n+4) .sunflower-chat__box {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 1.35rem 1.5rem 1.35rem 1.35rem;
+  }
+
+  .sunflower-chat__boxes li:nth-child(n+4) .sunflower-chat__go { grid-column: 1; grid-row: 1 / span 2; }
+  .sunflower-chat__boxes li:nth-child(n+4) .sunflower-chat__n,
+  .sunflower-chat__boxes li:nth-child(n+4) .sunflower-chat__q { grid-column: 2; }
+  .sunflower-chat__boxes li:nth-child(n+4) .sunflower-chat__go svg { transform: rotate(180deg); }
+  .sunflower-chat__boxes li:nth-child(n+4) .sunflower-chat__box:hover .sunflower-chat__go { transform: translateX(-3px); }
+
+  .sunflower-chat__boxes li:nth-child(n+4) .sunflower-chat__box::after {
+    right: auto;
+    left: calc(-1 * clamp(1.75rem, 4vw, 3.5rem));
+    background: linear-gradient(270deg, rgb(220 240 157 / .95), rgb(220 240 157 / .1));
+    transform-origin: right center;
+  }
+}
+
+@media (max-width: 899px) {
+  .sunflower-chat__stage {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+
+  .sunflower-chat__device {
+    grid-area: 1 / 1;
+    width: min(100%, 20rem);
+  }
+
+  .sunflower-chat__phone {
+    aspect-ratio: auto;
+    height: min(76svh, 36.9rem);
+  }
+
+  /* 窄屏改为横向滑动的卡片带。 */
+  .sunflower-chat__boxes {
+    display: flex;
+    gap: .62rem;
+    width: 100%;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    margin-inline: calc(-1 * var(--margin));
+    padding: .13rem var(--margin) .38rem;
+    scroll-padding-inline: var(--margin);
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+
+  .sunflower-chat__boxes::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sunflower-chat__boxes li {
+    flex: 0 0 min(78vw, 18.75rem);
+    scroll-snap-align: start;
+  }
+
+  .sunflower-chat__box {
+    height: 100%;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .62rem .75rem;
+    min-height: 0;
+    padding: .88rem .88rem .88rem 1rem;
+  }
+
+  .sunflower-chat__n { grid-area: 1 / 1; }
+  .sunflower-chat__q { grid-area: 1 / 2; font-size: 1rem; }
+  .sunflower-chat__go { grid-area: 1 / 3; width: 2.25rem; height: 2.25rem; }
+  .sunflower-chat__go svg { transform: rotate(-90deg); }
+  .sunflower-chat__box:hover .sunflower-chat__go { transform: none; }
+  .sunflower-chat__box::after { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sunflower-chat__msg,
+  .sunflower-chat__typing,
+  .sunflower-chat__ctas {
+    animation: auto ease 0s 1 normal none running none;
+  }
+
+  .sunflower-chat__typing span {
+    animation: auto ease 0s 1 normal none running none;
+    opacity: .6;
+  }
+
+  .sunflower-chat__box,
+  .sunflower-chat__go,
+  .sunflower-chat__box::after {
+    transition: none;
+  }
+}

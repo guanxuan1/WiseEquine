@@ -49,10 +49,11 @@ export default function HorseListPage() {
     title="一马一档"
     description="按统一编号检索演示马匹档案。"
     crumbs={[{ label: '数字育种', to: '/breeding' }, { label: '一马一档' }]}>
+    <div className="breed-list">
     <header className="breed-pagehead">
       <div>
         <h1>一马一档</h1>
-        <p>以统一编号归集身份、成长、健康、血统与繁育记录。悬停或聚焦一张卡片，另一幅示意图从上方展开。</p>
+        <p>以统一编号归集身份、成长、健康、血统与繁育记录。</p>
       </div>
       <p>当前 {loading ? '…' : result.total} 条 <small>演示数据</small></p>
     </header>
@@ -113,6 +114,7 @@ export default function HorseListPage() {
     </div> : <div className="breed-hall"><div className="breed-grid-horses" id="horse-list">
       {result.items.map(horse => <HorseCard key={horse.horse_id} horse={horse} listSearch={params.toString() ? `?${params.toString()}` : ''} baseName={bases.find(base => base.base_id === horse.base_id)?.name ?? '基地待补充'} />)}
     </div></div>}
+    </div>
   </BreedingFrame>
 }
 

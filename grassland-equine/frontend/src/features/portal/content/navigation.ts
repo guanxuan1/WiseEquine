@@ -10,18 +10,16 @@ export const guideModules = [
   { label: '草原牧场与流通', href: '/stories/pasture' },
   { label: '数字育种', href: '/breeding' },
   { label: '智慧赛事', href: '/smart-racing' },
-  { label: '产业市场', href: '/stories/pasture#market' },
+  { label: '产业市场', href: '/market' },
 ] as const
-
-const marketChapters = new Set(['#market', '#auction-ring'])
 
 export function guideModuleCurrent(pathname: string, hash: string, href: string) {
   if (href === '/breeding') return pathname === '/breeding' || pathname.startsWith('/breeding/')
+  if (href === '/market') return pathname === '/market' || pathname.startsWith('/market/')
   const split = href.indexOf('#')
   const path = split === -1 ? href : href.slice(0, split)
   const fragment = split === -1 ? '' : href.slice(split)
-  if (fragment) return pathname === path && (hash === fragment || marketChapters.has(hash))
-  if (path === '/stories/pasture') return pathname === path && !marketChapters.has(hash)
+  if (fragment) return pathname === path && hash === fragment
   return pathname === path
 }
 

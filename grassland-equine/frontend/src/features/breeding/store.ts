@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { createBreedingSnapshot } from './catalog'
+import { createBreedingSnapshot, sparePhoto } from './catalog'
 import { ageYears, sessionNotice, todayIso } from './labels'
 import type {
   ActionResult,
@@ -174,7 +174,7 @@ export const useBreeding = create<BreedingState>((set, get) => ({
       birth_date: input.foaling_date,
       breed_id: 'sunflower',
       coat_color: null,
-      photo: '/media/mare-foal.webp',
+      photo: sparePhoto(horse_id),
       base_id: breeding.base_id,
       sire_horse_id: breeding.sire_id,
       dam_horse_id: breeding.dam_id,

@@ -16,6 +16,12 @@ npm run dev
 
 访问终端显示的本机地址。公告和联系页分别位于 `/notices` 与 `/contact`。专题路径为 `/stories/bloodlines`、`/stories/pasture`、`/stories/racing`、`/stories/sunflower`。执行 `npm run build` 检查 TypeScript 并生成 `frontend/dist/`，使用 `npm run preview` 预览。发布到静态服务器时，为应用页面配置回退到 `index.html`，以支持直接打开和刷新各公开页面。静态文件按实际路径和状态返回。生产构建默认可独立静态部署。需要在线读取专题目录时，在构建环境或 `.env.production.local` 设置 `VITE_PORTAL_API_ENABLED=true`，并在站点网关把 `/api/` 转发给后端。
 
+## 2026-12-02 本机联机复验
+
+前端 `npm run dev` 起于 5173 端口，后端以构建产物起于 127.0.0.1:8080，两者同时运行。`npm run typecheck` 通过，`npm run build` 通过并生成 `frontend/dist/`。开发代理 `GET /api/v1/portal/topics` 返回 200 与四个专题，浏览器内直接 `fetch` 同一路径同样返回 200。首页、四篇专题、`/breeding`、`/notices`、`/contact` 及 `/breeding/horses`、`/breeding/pedigree` 均返回 200，页面无错误边界。生产预览（`vite preview`，4173 端口）打开 `/stories/sunflower` 渲染完整专题，含场记、封面、问答、篇内目录墙与浏览器窗口。
+
+本次未做浏览器端接口目录接入验证：公共头与页脚的专题导览菜单读随版本发布的导航配置，页面运行时不发出 `/api/` 请求，两者的差异见[前端接入](../docs/frontend/system-integration.md#专题目录接口)。仓库内不含前端测试源码，`npm test` 报告 “No test files found”，因此既有测试数无法在当前工作区重跑。
+
 生产环境需要接收前端异常时，在 `frontend/.env.production.local` 或构建平台填写 `VITE_SENTRY_DSN` 为 Sentry 项目的公开客户端 DSN，然后重新执行 `npm run build`。默认值为空，浏览器会跳过监控加载。错误上报的字段和过滤规则见[前端工程规范](../docs/frontend/README.md#技术与依赖)。
 
 ## 内容与维护

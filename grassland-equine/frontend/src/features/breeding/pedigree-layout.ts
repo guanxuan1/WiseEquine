@@ -1,237 +1,222 @@
-import { birthYear, sexLabel, verificationLabel } from './labels'
 import type { Horse, Verification } from './types'
 
-export type PedigreeLine = 'all' | 'sire' | 'dam' | 'offspring'
+export const radialDepths = [2, 3, 5] as const
+export type RadialDepth = (typeof radialDepths)[number]
 
-export interface PedigreeNode {
+const canvasWidth = 1280
+const canvasHeight = 780
+const originX = 640
+const originY = 700
+const maxRadius = 520
+const angleStart = Math.PI * 0.97
+const angleEnd = Math.PI * 0.03
+
+export interface RadialNode {
   key: string
   horseId: string | null
   name: string
-  code: string
-  sex: string
-  year: string
-  role: string
+  generation: number
+  index: number
+  branch: 'self' | 'sire' | 'dam'
+  link: 'self' | 'sire' | 'dam'
   verification: Verification
-  repeat: boolean
-  center: boolean
-  canExpand: boolean
+  path: readonly ('sire' | 'dam')[]
+  pathLabel: string
   x: number
   y: number
+  angle: number
+  radius: number
+  repeated: boolean
+  childKey: string | null
+  sireKey: string | null
+  damKey: string | null
 }
 
-export interface PedigreeEdge {
+export interface RadialEdge {
   id: string
   from: string
   to: string
-  kind: 'sire' | 'dam' | 'offspring'
+  link: 'sire' | 'dam'
   verification: Verification
-  label: string
+  d: string
 }
 
-export interface PedigreeFigure {
-  nodes: PedigreeNode[]
-  edges: PedigreeEdge[]
+export interface RadialRing {
+  generation: number
+  filled: number
+  total: number
+  radius: number
+}
+
+export interface RadialPedigree {
+  nodes: RadialNode[]
+  edges: RadialEdge[]
+  rings: RadialRing[]
   width: number
   height: number
+  cx: number
+  cy: number
 }
 
-interface Slot {
-  key: string
-  horseId: string | null
-  role: string
+interface LinkDraft {
+  from: string
+  to: string
+  link: 'sire' | 'dam'
   verification: Verification
-  depth: number
-  canExpand: boolean
-  span: number
-  parents: Slot[]
 }
 
-const width = 176
-const height = 98
-const gapX = 28
-const gapY = 52
+export function normalizeDepth(value: number): RadialDepth {
+  if (value === 2 || value === 3 || value === 5) return value
+  if (value === 4) return 5
+  if (!value) return 5
+  return 2
+}
 
-export function buildPedigree(
-  horses: Horse[],
-  horseId: string,
-  generations: number,
-  line: PedigreeLine,
-  expanded: readonly string[],
-  status: Verification | 'all',
-): PedigreeFigure {
+export function buildRadialPedigree(horses: readonly Horse[], horseId: string, depth: RadialDepth): RadialPedigree {
   const center = horses.find(horse => horse.horse_id === horseId)
-  if (!center) return { nodes: [], edges: [], width: 0, height: 0 }
-  if (line === 'offspring') return offspringFigure(horses, center, generations, status)
-  const root = ancestorSlot(horses, center.horse_id, 0, '当前马匹', 'verified', generations, line, expanded, status, new Set(), 'root')
-  const nodes: PedigreeNode[] = []
-  const edges: PedigreeEdge[] = []
-  const seen = new Set<string>()
-  const maxDepth = deepest(root)
-  place(root, horses, 0, maxDepth, nodes, edges, seen)
-  return {
-    nodes,
-    edges,
-    width: spanWidth(root.span),
-    height: (maxDepth + 1) * height + maxDepth * gapY,
-  }
-}
+  const blank = { nodes: [], edges: [], rings: [], width: canvasWidth, height: canvasHeight, cx: originX, cy: originY }
+  if (!center) return blank
 
-function ancestorSlot(
-  horses: Horse[],
-  horseId: string | null,
-  depth: number,
-  role: string,
-  verification: Verification,
-  generations: number,
-  line: PedigreeLine,
-  expanded: readonly string[],
-  status: Verification | 'all',
-  path: Set<string>,
-  branch: string,
-): Slot {
-  const horse = horseId ? horses.find(item => item.horse_id === horseId) : undefined
-  const repeated = Boolean(horseId && path.has(horseId))
-  const limit = generations + (horse && expanded.includes(horse.horse_id) ? 1 : 0)
-  const parents: Slot[] = []
-  if (horse && !repeated && depth < limit && (status === 'all' || verification === status || depth === 0)) {
-    const next = new Set(path)
-    next.add(horse.horse_id)
-    if (line !== 'dam') parents.push(parentSlot(horses, horse, 'sire', depth + 1, generations, line, expanded, status, next, `${branch}/s`))
-    if (line !== 'sire') parents.push(parentSlot(horses, horse, 'dam', depth + 1, generations, line, expanded, status, next, `${branch}/d`))
-  }
-  return {
-    key: branch,
-    horseId,
-    role,
-    verification: horse ? verification : 'missing',
-    depth,
-    canExpand: Boolean(horse && !repeated && depth === generations && !expanded.includes(horse.horse_id)),
-    span: Math.max(1, parents.reduce((sum, parent) => sum + parent.span, 0)),
-    parents,
-  }
-}
+  const nodes: RadialNode[] = []
+  const links: LinkDraft[] = []
 
-function parentSlot(
-  horses: Horse[],
-  child: Horse,
-  side: 'sire' | 'dam',
-  depth: number,
-  generations: number,
-  line: PedigreeLine,
-  expanded: readonly string[],
-  status: Verification | 'all',
-  path: Set<string>,
-  branch: string,
-): Slot {
-  const horseId = side === 'sire' ? child.sire_horse_id : child.dam_horse_id
-  const verification = side === 'sire' ? child.sire_verification : child.dam_verification
-  if (status !== 'all' && verification !== status) {
-    return { key: `hidden-${branch}`, horseId: null, role: side === 'sire' ? '父系' : '母系', verification, depth, canExpand: false, span: 0, parents: [] }
-  }
-  return ancestorSlot(horses, horseId, depth, side === 'sire' ? '父系' : '母系', verification, generations, line, expanded, status, path, branch)
-}
-
-function place(
-  slot: Slot,
-  horses: Horse[],
-  left: number,
-  maxDepth: number,
-  nodes: PedigreeNode[],
-  edges: PedigreeEdge[],
-  seen: Set<string>,
-) {
-  let cursor = left
-  for (const parent of slot.parents) {
-    if (parent.span === 0) continue
-    place(parent, horses, cursor, maxDepth, nodes, edges, seen)
-    if (!parent.key.startsWith('hidden-')) {
-      edges.push({
-        id: `${slot.key}->${parent.key}`,
-        from: slot.key,
-        to: parent.key,
-        kind: parent.role === '父系' ? 'sire' : 'dam',
-        verification: parent.verification,
-        label: parent.role,
-      })
+  function visit(
+    id: string | null,
+    generation: number,
+    index: number,
+    path: ('sire' | 'dam')[],
+    link: RadialNode['link'],
+    verification: Verification,
+    ancestorIds: readonly string[],
+    childKey: string | null,
+  ): string {
+    const key = path.length ? path.join('/') : 'self'
+    const slots = 2 ** (generation - 1)
+    const span = (angleStart - angleEnd) / slots
+    const angle = generation === 1 ? Math.PI / 2 : angleStart - (index + 0.5) * span
+    const radius = ringRadius(generation, depth)
+    const horse = id ? horses.find(item => item.horse_id === id) : undefined
+    const loop = Boolean(horse && ancestorIds.includes(horse.horse_id))
+    const node: RadialNode = {
+      key,
+      horseId: horse?.horse_id ?? null,
+      name: horse?.name ?? (id ? id : '未录入'),
+      generation,
+      index,
+      branch: path[0] ?? 'self',
+      link,
+      verification: horse ? verification : 'missing',
+      path,
+      pathLabel: kinLabel(path),
+      x: originX + radius * Math.cos(angle),
+      y: originY - radius * Math.sin(angle),
+      angle,
+      radius,
+      repeated: loop,
+      childKey,
+      sireKey: null,
+      damKey: null,
     }
-    cursor += spanWidth(parent.span) + gapX
+    nodes.push(node)
+
+    if (generation >= depth) return key
+    if (!horse || loop) {
+      attach(node, null, null, 'missing', 'missing', path, ancestorIds)
+      return key
+    }
+    attach(node, horse.sire_horse_id, horse.dam_horse_id, horse.sire_verification, horse.dam_verification, path, [...ancestorIds, horse.horse_id])
+    return key
   }
-  if (slot.key.startsWith('hidden-')) return
-  const horse = slot.horseId ? horses.find(item => item.horse_id === slot.horseId) : undefined
-  const repeat = Boolean(slot.horseId && seen.has(slot.horseId))
-  if (slot.horseId) seen.add(slot.horseId)
-  nodes.push({
-    key: slot.key,
-    horseId: slot.horseId,
-    name: horse?.name ?? '资料待补充',
-    code: horse?.horse_id ?? '无编号',
-    sex: horse ? sexLabel[horse.sex] : '未知',
-    year: birthYear(horse?.birth_date ?? null),
-    role: slot.role,
-    verification: slot.verification,
-    repeat,
-    center: slot.depth === 0,
-    canExpand: slot.canExpand,
-    x: left + (spanWidth(slot.span) - width) / 2,
-    y: (maxDepth - slot.depth) * (height + gapY),
-  })
-}
 
-function offspringFigure(horses: Horse[], center: Horse, generations: number, status: Verification | 'all'): PedigreeFigure {
-  const children = horses.filter(horse => horse.sire_horse_id === center.horse_id || horse.dam_horse_id === center.horse_id)
-    .filter(horse => status === 'all' || linkStatus(horse, center.horse_id) === status)
-  const nodes: PedigreeNode[] = [nodeFrom(center, 'center', 0, 0, '当前马匹', 'verified', true, false)]
-  const edges: PedigreeEdge[] = []
-  children.forEach((child, index) => {
-    const childNode = nodeFrom(child, child.horse_id, index * (width + gapX), height + gapY, '后代', linkStatus(child, center.horse_id), false, false)
-    nodes.push(childNode)
-    edges.push({ id: `off-${child.horse_id}`, from: 'center', to: child.horse_id, kind: 'offspring', verification: childNode.verification, label: '后代' })
-    if (generations < 3) return
-    const grandchildren = horses.filter(horse => horse.sire_horse_id === child.horse_id || horse.dam_horse_id === child.horse_id)
-    grandchildren.forEach((grand, grandIndex) => {
-      const key = `${child.horse_id}-${grand.horse_id}`
-      nodes.push(nodeFrom(grand, key, index * (width + gapX) + grandIndex * 24, (height + gapY) * 2, '后代', linkStatus(grand, child.horse_id), false, false))
-      edges.push({ id: `off-${key}`, from: child.horse_id, to: key, kind: 'offspring', verification: linkStatus(grand, child.horse_id), label: '后代' })
-    })
-  })
-  const usedWidth = Math.max(width, children.length * (width + gapX) - gapX)
-  return { nodes, edges, width: usedWidth, height: generations >= 3 ? (height + gapY) * 2 + height : (height + gapY) + height }
-}
-
-function linkStatus(horse: Horse, parentId: string): Verification {
-  if (horse.sire_horse_id === parentId) return horse.sire_verification
-  if (horse.dam_horse_id === parentId) return horse.dam_verification
-  return 'missing'
-}
-
-function nodeFrom(horse: Horse, key: string, x: number, y: number, role: string, verification: Verification, center: boolean, canExpand: boolean): PedigreeNode {
-  return {
-    key,
-    horseId: horse.horse_id,
-    name: horse.name,
-    code: horse.horse_id,
-    sex: sexLabel[horse.sex],
-    year: birthYear(horse.birth_date),
-    role,
-    verification,
-    repeat: false,
-    center,
-    canExpand,
-    x,
-    y,
+  function attach(
+    node: RadialNode,
+    sireId: string | null,
+    damId: string | null,
+    sireStatus: Verification,
+    damStatus: Verification,
+    path: ('sire' | 'dam')[],
+    ancestorIds: readonly string[],
+  ) {
+    const generation = node.generation + 1
+    node.sireKey = visit(sireId, generation, node.index * 2, [...path, 'sire'], 'sire', sireId ? sireStatus : 'missing', ancestorIds, node.key)
+    node.damKey = visit(damId, generation, node.index * 2 + 1, [...path, 'dam'], 'dam', damId ? damStatus : 'missing', ancestorIds, node.key)
+    links.push({ from: node.key, to: node.sireKey, link: 'sire', verification: sireId ? sireStatus : 'missing' })
+    links.push({ from: node.key, to: node.damKey, link: 'dam', verification: damId ? damStatus : 'missing' })
   }
+
+  visit(center.horse_id, 1, 0, [], 'self', 'verified', [], null)
+
+  const copies = new Map<string, number>()
+  for (const node of nodes) {
+    if (node.generation > 1 && node.horseId) copies.set(node.horseId, (copies.get(node.horseId) ?? 0) + 1)
+  }
+  for (const node of nodes) {
+    if (node.generation > 1 && node.horseId && (copies.get(node.horseId) ?? 0) > 1) node.repeated = true
+  }
+
+  const byKey = new Map(nodes.map(node => [node.key, node]))
+  const edges = links.map(link => {
+    const from = byKey.get(link.from)!
+    const to = byKey.get(link.to)!
+    return { ...link, id: `${link.from}->${link.to}`, d: curve(from, to) }
+  })
+  const rings = Array.from({ length: depth }, (_, index) => {
+    const generation = index + 1
+    const at = nodes.filter(node => node.generation === generation)
+    return {
+      generation,
+      filled: at.filter(node => node.horseId).length,
+      total: 2 ** (generation - 1),
+      radius: ringRadius(generation, depth),
+    }
+  })
+
+  return { nodes, edges, rings, width: canvasWidth, height: canvasHeight, cx: originX, cy: originY }
 }
 
-function deepest(slot: Slot): number {
-  return slot.parents.reduce((max, parent) => Math.max(max, deepest(parent)), slot.depth)
+export function radialMove(figure: RadialPedigree, key: string, direction: 'in' | 'out' | 'prev' | 'next'): string {
+  const node = figure.nodes.find(item => item.key === key)
+  if (!node) return 'self'
+  if (direction === 'in') return node.childKey ?? key
+  if (direction === 'out') return node.sireKey ?? node.damKey ?? key
+  const peers = figure.nodes.filter(item => item.generation === node.generation).sort((a, b) => a.index - b.index)
+  const at = peers.findIndex(item => item.key === key)
+  const step = direction === 'next' ? 1 : -1
+  return peers[at + step]?.key ?? key
 }
 
-function spanWidth(span: number) {
-  return span * width + Math.max(0, span - 1) * gapX
+function kinLabel(path: readonly ('sire' | 'dam')[]) {
+  const named: Record<string, string> = {
+    '': '本马',
+    sire: '父亲',
+    dam: '母亲',
+    'sire/sire': '祖父',
+    'sire/dam': '祖母',
+    'dam/sire': '外祖父',
+    'dam/dam': '外祖母',
+  }
+  const key = path.join('/')
+  if (named[key]) return named[key]
+  if (path.length === 3) return path[0] === 'sire' ? '曾祖父母' : '外曾祖父母'
+  return '高祖父母'
 }
 
-export function edgeLabel(verification: Verification) {
-  return verificationLabel[verification]
+function ringRadius(generation: number, depth: number) {
+  if (generation <= 1) return 0
+  if (depth <= 2) return maxRadius
+  const inner = maxRadius * 0.3
+  return inner + ((generation - 2) / (depth - 2)) * (maxRadius - inner)
 }
 
-export const pedigreeNodeSize = { width, height }
+function curve(from: RadialNode, to: RadialNode) {
+  const mid = (from.radius + to.radius) / 2
+  const c1x = originX + mid * Math.cos(from.angle)
+  const c1y = originY - mid * Math.sin(from.angle)
+  const c2x = originX + mid * Math.cos(to.angle)
+  const c2y = originY - mid * Math.sin(to.angle)
+  return `M ${n(from.x)} ${n(from.y)} C ${n(c1x)} ${n(c1y)}, ${n(c2x)} ${n(c2y)}, ${n(to.x)} ${n(to.y)}`
+}
+
+function n(value: number) {
+  return Math.round(value * 10) / 10
+}

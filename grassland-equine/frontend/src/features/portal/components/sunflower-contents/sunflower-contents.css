@@ -1,0 +1,710 @@
+@reference "../../../../styles/global.css";
+
+/* 太阳花马篇内目录：复现参考站点「Equestrian platforms we built.」的卡片墙，
+   打开后用「Pick a page」的浏览器窗口切换章节。视觉改用本项目的深林绿与浅青柠。 */
+.sunflower-contents {
+  --wall-ease: cubic-bezier(.22, .8, .24, 1);
+  --wall-accent: var(--citron);
+  --wall-dark: #161a16;
+  --wall-panel: #1e1e1e;
+  --wall-line: rgb(255 255 255 / .12);
+  position: relative;
+  color-scheme: light;
+  background: var(--story-paper);
+  color: var(--story-text);
+  padding: clamp(3rem, 7vw, 6.5rem) var(--margin);
+}
+
+.sunflower-contents__head {
+  max-width: 46rem;
+  margin: 0 auto clamp(2rem, 4vw, 3.5rem);
+  text-align: center;
+}
+
+.sunflower-contents__eyebrow {
+  font: 900 .72rem/1.6 var(--body);
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--story-muted);
+}
+
+.sunflower-contents__head h2 {
+  margin: .55rem 0 0;
+  font: 700 clamp(1.9rem, 4vw, 3.6rem)/1.2 var(--display);
+  letter-spacing: -.03em;
+}
+
+.sunflower-contents__head h2 span {
+  color: var(--story-muted);
+}
+
+.sunflower-contents__lead {
+  margin: .8rem auto 0;
+  max-width: 34rem;
+  color: var(--story-muted);
+  font: 400 clamp(.96rem, 1.1vw, 1.08rem)/1.8 var(--body);
+}
+
+/* 卡片墙：一排九张，奇数张下沉半格。 */
+.sunflower-contents__wall {
+  --cols: 9;
+  --gap: clamp(.6rem, 1.2vw, 1.1rem);
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: var(--gap);
+  max-width: 74rem;
+  margin-inline: auto;
+  padding: 0;
+  list-style: none;
+}
+
+.sunflower-contents__item {
+  min-width: 0;
+}
+
+.sunflower-contents__item[data-low] {
+  transform: translateY(2.4rem);
+}
+
+/* 卡片本体：暗色机身、圆角、9/16 取景。 */
+.sunflower-contents__card {
+  position: relative;
+  display: block;
+  padding: .4rem;
+  border-radius: 1.7rem;
+  background: var(--wall-dark);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / .08) inset, 0 2.1rem 3.75rem -2.25rem rgb(0 0 0 / .85);
+  color: #fff;
+  text-decoration: none;
+  transition: box-shadow .5s ease, translate .6s var(--wall-ease);
+}
+
+.sunflower-contents__card:hover,
+.sunflower-contents__card[data-play] {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--wall-accent) 70%, transparent) inset,
+    0 2.1rem 4.4rem -2.1rem color-mix(in srgb, var(--wall-accent) 30%, transparent);
+  translate: 0 -.375rem;
+}
+
+.sunflower-contents__card:focus-visible {
+  outline: 2px solid var(--wall-accent);
+  outline-offset: 4px;
+}
+
+.sunflower-contents__scr {
+  position: relative;
+  display: block;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 1.4rem;
+  background: radial-gradient(90% 70% at 50% 0%, #211d19, #111 72%);
+}
+
+/* 照片在播放时缓慢上移，读作一段滚动的画面。 */
+.sunflower-contents__scr img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: translateY(0);
+  transition: transform 6s cubic-bezier(.45, 0, .2, 1);
+}
+
+.sunflower-contents__card[data-play] .sunflower-contents__scr img {
+  transform: translateY(-38%);
+}
+
+.sunflower-contents__scr::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(rgb(0 0 0 / .6), rgb(0 0 0 / 0) 24%, rgb(0 0 0 / 0) 52%, rgb(0 0 0 / .88));
+}
+
+/* 卡片上的分类与标题：默认隐藏，指向或播放时浮现。 */
+.sunflower-contents__info {
+  position: absolute;
+  left: .75rem;
+  right: .75rem;
+  bottom: .875rem;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+  opacity: 0;
+  translate: 0 .5rem;
+  transition: opacity .45s ease, translate .6s var(--wall-ease);
+}
+
+.sunflower-contents__card:hover .sunflower-contents__info,
+.sunflower-contents__card:focus-visible .sunflower-contents__info,
+.sunflower-contents__card[data-play] .sunflower-contents__info {
+  opacity: 1;
+  translate: none;
+}
+
+.sunflower-contents__kind {
+  font: 900 .56rem/1.4 var(--body);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--wall-accent);
+}
+
+.sunflower-contents__name {
+  font: 900 1rem/1.15 var(--body);
+}
+
+.sunflower-contents__go {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  margin-top: .35rem;
+  font: 900 .6rem/1.4 var(--body);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--wall-accent);
+}
+
+.sunflower-contents__go svg {
+  width: .9rem;
+  height: .9rem;
+}
+
+/* 浏览器窗口：详情章节在窗口里显示。 */
+.sunflower-contents__browser {
+  position: relative;
+  z-index: 5;
+  max-width: 74rem;
+  margin: clamp(2.5rem, 5vw, 4.5rem) auto 0;
+  overflow: hidden;
+  border: 1px solid var(--story-line);
+  border-radius: .9rem;
+  background: #111;
+  box-shadow: 0 2.5rem 5.6rem -2.25rem rgb(0 0 0 / .95);
+}
+
+.sunflower-contents__browser:focus-visible {
+  outline: 2px solid var(--wall-accent);
+  outline-offset: -2px;
+}
+
+.sunflower-contents__bar {
+  display: flex;
+  align-items: flex-end;
+  gap: .45rem;
+  height: 3rem;
+  padding: 0 .5rem 0 .9rem;
+  background: #121212;
+}
+
+.sunflower-contents__dots {
+  display: flex;
+  gap: .4rem;
+  flex: 0 0 auto;
+  align-self: center;
+  padding-right: .3rem;
+}
+
+.sunflower-contents__dots i {
+  width: .625rem;
+  height: .625rem;
+  border-radius: 50%;
+  background: #343434;
+}
+
+/* 标签栏：选中的一页与机身同色，两侧用圆角接缝。 */
+.sunflower-contents__tabs {
+  align-self: stretch;
+  display: flex;
+  align-items: flex-end;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.sunflower-contents__tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.sunflower-contents__tab {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  height: 2.375rem;
+  min-width: 8.25rem;
+  padding: 0 1.25rem 0 .9rem;
+  border-radius: .6rem .6rem 0 0;
+  background: transparent;
+  color: rgb(255 255 255 / .6);
+  font: 700 .8rem/1 var(--body);
+  text-align: left;
+  cursor: pointer;
+  transition: color .3s, background-color .3s;
+}
+
+/* 相邻标签之间用一道细缝分开。 */
+.sunflower-contents__tab + .sunflower-contents__tab {
+  background-image: linear-gradient(rgb(255 255 255 / .16), rgb(255 255 255 / .16));
+  background-position: 0 50%;
+  background-size: 1px 1rem;
+  background-repeat: no-repeat;
+}
+
+.sunflower-contents__tab:hover:not([data-on]) {
+  background-color: rgb(255 255 255 / .07);
+  color: #fff;
+}
+
+.sunflower-contents__tab:hover,
+.sunflower-contents__tab:hover + .sunflower-contents__tab,
+.sunflower-contents__tab[data-on] + .sunflower-contents__tab {
+  background-image: none;
+}
+
+.sunflower-contents__tab[data-on] {
+  background-color: var(--wall-panel);
+  color: #fff;
+  cursor: default;
+}
+
+.sunflower-contents__fav {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 1rem;
+  height: 1rem;
+}
+
+.sunflower-contents__fav svg {
+  width: .875rem;
+  height: .875rem;
+  color: rgb(255 255 255 / .45);
+  transition: color .3s;
+}
+
+.sunflower-contents__tab[data-on] .sunflower-contents__fav svg {
+  color: var(--wall-accent);
+}
+
+.sunflower-contents__tab:focus-visible {
+  outline: 2px solid var(--wall-accent);
+  outline-offset: -2px;
+}
+
+/* 首次进入时提示标签可点，逐个亮起两次。 */
+.sunflower-contents__tabs[data-hint] .sunflower-contents__tab:not([data-on]) {
+  animation: sunflower-contents-hint 1.3s ease calc(var(--i) * .18s) 2;
+}
+
+@keyframes sunflower-contents-hint {
+  45% {
+    background-color: color-mix(in srgb, var(--wall-accent) 14%, transparent);
+    color: var(--wall-accent);
+  }
+}
+
+.sunflower-contents__tt {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sunflower-contents__hint {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  flex: 0 0 auto;
+  align-self: center;
+  margin-left: auto;
+  padding-left: 1rem;
+  color: var(--story-muted);
+  font: 900 .6rem/1 var(--body);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.sunflower-contents__hint svg {
+  width: 1rem;
+  height: 1rem;
+  color: var(--wall-accent);
+}
+
+.sunflower-contents__tool {
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+  height: 2.5rem;
+  padding: 0 .9rem;
+  background: var(--wall-panel);
+  border-bottom: 1px solid var(--wall-line);
+}
+
+.sunflower-contents__nav {
+  display: flex;
+  gap: .6rem;
+  flex: 0 0 auto;
+}
+
+.sunflower-contents__nav svg {
+  display: block;
+  width: .95rem;
+  height: .95rem;
+  color: rgb(255 255 255 / .4);
+}
+
+.sunflower-contents__url {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: .45rem;
+  flex: 1 1 auto;
+  max-width: 35rem;
+  height: 1.75rem;
+  margin: 0;
+  padding: 0 .9rem;
+  border-radius: 999px;
+  background: #141414;
+  font-size: .72rem;
+  color: var(--story-muted);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.sunflower-contents__url svg {
+  flex: 0 0 auto;
+  width: .7rem;
+  height: .7rem;
+  color: var(--wall-accent);
+}
+
+.sunflower-contents__url b {
+  font-weight: 700;
+  color: rgb(255 255 255 / .82);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sunflower-contents__close {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 .5rem;
+  font: 900 .62rem/1 var(--body);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--wall-accent);
+}
+
+.sunflower-contents__close:hover {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.sunflower-contents__view {
+  height: clamp(26rem, 60vh, 36rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #000;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--wall-accent) 50%, transparent) #111;
+}
+
+.sunflower-contents__page {
+  padding: clamp(1.5rem, 4vw, 3rem) clamp(1.25rem, 4vw, 3rem) 3rem;
+  color: var(--ivory);
+}
+
+/* 章首：分类、时间标注与全名标题。 */
+.sunflower-contents__chapter {
+  max-width: 52ch;
+}
+
+.sunflower-contents__kindline {
+  font: 900 .6rem/1.4 var(--body);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--wall-accent);
+}
+
+.sunflower-contents__period {
+  margin: .5rem 0 0;
+  color: rgb(246 245 233 / .62);
+  font: 600 .92rem/1.5 var(--condensed);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .04em;
+}
+
+.sunflower-contents__page h3 {
+  margin: .5rem 0 1.25rem;
+  font: 700 clamp(1.5rem, 3vw, 2.4rem)/1.2 var(--display);
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+}
+
+.sunflower-contents__photo {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: .6rem;
+}
+
+/* 正文段落：限制每行字数，保持中文可读的行距。 */
+.sunflower-contents__body {
+  max-width: 52ch;
+  margin-top: 1.5rem;
+}
+
+/* “整篇”页签里的分章：各章之间留一道分隔，章内沿用同一套排版。 */
+.sunflower-contents__section {
+  margin-top: 3rem;
+  padding-top: 2.25rem;
+  border-top: 1px solid var(--wall-line);
+}
+
+.sunflower-contents__section .sunflower-contents__chapter {
+  max-width: 52ch;
+}
+
+.sunflower-contents__section .sunflower-contents__period {
+  margin-top: 0;
+}
+
+.sunflower-contents__section h4 {
+  margin: .45rem 0 1.15rem;
+  font: 700 clamp(1.15rem, 2.1vw, 1.6rem)/1.28 var(--display);
+  letter-spacing: -.02em;
+  color: var(--ivory);
+  overflow-wrap: anywhere;
+}
+
+.sunflower-contents__section .sunflower-contents__photo {
+  margin-top: 1.1rem;
+}
+
+.sunflower-contents__section .sunflower-contents__body {
+  margin-top: 1.15rem;
+}
+
+.sunflower-contents__section .sunflower-contents__records {
+  margin-top: 1.35rem;
+}
+
+.sunflower-contents__section .sunflower-contents__sources {
+  margin-top: 1.35rem;
+}
+
+.sunflower-contents__body p {
+  margin: 0 0 1.05rem;
+  font: 400 .98rem/1.9 var(--body);
+  color: rgb(246 245 233 / .86);
+  overflow-wrap: anywhere;
+}
+
+.sunflower-contents__body p:last-child {
+  margin-bottom: 0;
+}
+
+/* 条目对照：沿用正文的 dl 分栏，但压暗以适配深色面板。 */
+.sunflower-contents__records {
+  max-width: 52ch;
+  margin: 1.6rem 0 0;
+  border-top: 1px solid var(--wall-line);
+}
+
+.sunflower-contents__records > div {
+  display: grid;
+  grid-template-columns: minmax(6rem, .6fr) minmax(0, 1.4fr);
+  gap: .3rem 1.4rem;
+  padding: .85rem 0;
+  border-bottom: 1px solid var(--wall-line);
+}
+
+.sunflower-contents__records dt {
+  color: var(--wall-accent);
+  font: 700 .88rem/1.6 var(--body);
+}
+
+.sunflower-contents__records dd {
+  margin: 0;
+  font: 400 .94rem/1.75 var(--body);
+  color: rgb(246 245 233 / .82);
+  overflow-wrap: anywhere;
+}
+
+/* 资料出处：链接指向原始依据。 */
+.sunflower-contents__sources {
+  display: flex;
+  align-items: baseline;
+  gap: .8rem;
+  max-width: 52ch;
+  margin-top: 1.5rem;
+  color: rgb(246 245 233 / .6);
+  font: 400 .84rem/1.7 var(--body);
+}
+
+.sunflower-contents__sources > span {
+  flex: 0 0 auto;
+  font-weight: 700;
+}
+
+.sunflower-contents__sources ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sunflower-contents__sources li + li {
+  margin-top: .45rem;
+}
+
+.sunflower-contents__sources a {
+  display: inline-block;
+  padding: .15rem 0;
+  color: var(--wall-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .22em;
+  overflow-wrap: anywhere;
+}
+
+.sunflower-contents__sources a:hover {
+  color: var(--ivory);
+}
+
+/* 窗口末尾的出口：正文仍在下方，这里保留一个回跳入口。 */
+.sunflower-contents__tail {
+  max-width: 52ch;
+  margin: 1.75rem 0 0;
+}
+
+.sunflower-contents__jump {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 0;
+  padding: 0 1.1rem;
+  border-radius: .6rem;
+  background: var(--wall-accent);
+  color: var(--ink);
+  font: 900 .68rem/1 var(--body);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.sunflower-contents__jump:hover {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+/* 提示标签可点击：一次淡入淡出。 */
+.sunflower-contents__wall:hover .sunflower-contents__card:not([data-play]) .sunflower-contents__info {
+  opacity: 0;
+}
+
+@media (max-width: 1100px) {
+  .sunflower-contents__wall {
+    --cols: 5;
+  }
+}
+
+@media (max-width: 760px) {
+  .sunflower-contents__wall {
+    --cols: 3;
+    --gap: .6rem;
+  }
+
+  .sunflower-contents__item[data-low] {
+    transform: translateY(1.4rem);
+  }
+
+  .sunflower-contents__card {
+    padding: .25rem;
+    border-radius: 1.1rem;
+  }
+
+  .sunflower-contents__scr {
+    border-radius: .95rem;
+  }
+
+  .sunflower-contents__info {
+    left: .45rem;
+    right: .45rem;
+    bottom: .5rem;
+    opacity: 1;
+    translate: none;
+  }
+
+  .sunflower-contents__name {
+    font-size: .7rem;
+    overflow-wrap: anywhere;
+  }
+
+  .sunflower-contents__kind,
+  .sunflower-contents__go {
+    display: none;
+  }
+
+  .sunflower-contents__browser {
+    margin-inline: 0;
+  }
+
+  .sunflower-contents__view {
+    height: 62svh;
+  }
+
+  .sunflower-contents__hint,
+  .sunflower-contents__dots {
+    display: none;
+  }
+
+  .sunflower-contents__tabs {
+    padding: 0 .35rem;
+  }
+
+  .sunflower-contents__tab {
+    min-width: 0;
+    padding: 0 .85rem 0 .7rem;
+    gap: .45rem;
+    font-size: .74rem;
+  }
+
+  .sunflower-contents__fav {
+    display: none;
+  }
+
+  .sunflower-contents__url {
+    justify-content: center;
+  }
+
+  .sunflower-contents__records > div {
+    grid-template-columns: 1fr;
+  }
+
+  .sunflower-contents__sources {
+    flex-direction: column;
+    gap: .4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sunflower-contents__card,
+  .sunflower-contents__info,
+  .sunflower-contents__scr img {
+    transition: none !important;
+  }
+
+  .sunflower-contents__card[data-play] .sunflower-contents__scr img {
+    transform: none;
+  }
+
+  .sunflower-contents__tabs[data-hint] .sunflower-contents__tab:not([data-on]) {
+    animation: none;
+  }
+}

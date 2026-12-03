@@ -20,12 +20,14 @@ flowchart TD
 ```
 
 - 访客打开专题时，路由根据 `slug` 载入阅读页，文章从已发布内容按稳定标识选择。未知专题与模块加载失败有各自的恢复路径。内容资料不依赖数据库或模型服务。[前端路由](../grassland-equine/frontend/src/router/routes.ts)
-- 首页、四篇专题、系统公告与联系我们共用公开导航，页头与页脚首帧即可显示同一份发布目录。启用 `VITE_PORTAL_API_ENABLED` 时，目录 store 调用功能 API，经共享客户端读取并校验四条公开主题。API 中断保留可访问链接。该降级方式适用于已公开、能独立核对版本的资料。未来内部库存、登记或成交操作需要服务端确认和授权。[专题 store](../grassland-equine/frontend/src/features/portal/stores/portal-topics.ts) · [接口规范](frontend/http-client.md)
+- 首页、四篇专题、系统公告与联系我们共用公开导航，页头与页脚首帧即可显示同一份导航配置。`GET /api/v1/portal/topics` 与共享 Axios 客户端已具备读取能力，本期导航菜单读随版本发布的配置，接口目录未接入页面渲染，两者差异见[前端接入](frontend/system-integration.md#专题目录接口)。启用 `VITE_PORTAL_API_ENABLED` 时 store 会调用功能 API，读取并校验四条公开主题；API 中断保留可访问链接。该降级方式适用于已公开、能独立核对版本的资料。未来内部库存、登记或成交操作需要服务端确认和授权。[专题 store](../grassland-equine/frontend/src/features/portal/stores/portal-topics.ts) · [接口规范](frontend/http-client.md)
 - 服务端由 `equine-bootstrap` 装配，`equine-portal` 持有主题目录业务，`equine-contracts` 定义公开响应信封。控制器把查询结果映射为响应 DTO，领域模型和仓储端口表达业务含义，基础设施提供具体实现。数据库、模型配置和生成器的运行方式以[后端规范](backend/README.md)和[启动说明](../grassland-equine/backend/README.md)为准。
 
 ## 独立产业系统与统一账户
 
 首页、专题文章、公告与联系页通过同一套公开路由在当前标签页阅读。章节深链和专题封面返回链接继续定位原镜头。公告与联系信息现阶段随前端版本发布，编辑示例和公开联系方式的归属记录在[门户 PRD](../prd/公众门户/门户首页.md#公告与联系)。产业服务一栏承载跨站入口，每个正式地址在独立标签页打开，保留原阅读位置。目标系统决定自己的前端构建、部署、界面与导航。当前交付聚焦公开展示。
+
+数字育种的“血统谱系”“基因与生理”和“繁育管理”都随门户发布，在当前标签页打开。“血统谱系”进入 `/breeding/pedigree`。“基因与生理”进入 `/breeding/health-genetics`，查看演示检测、体尺和健康记录。“繁育管理”进入 `/breeding/management`，登记演示配种、妊娠、产驹和后代。这三页不依赖工作区外的演示目录。马匹档案中的同心圆谱系仍由门户路由提供。
 
 四个产业系统规划使用同一账户和统一认证授权体系。未来由统一身份服务确认用户，各业务后端通过 Spring Security 按该身份、操作和资源范围授权。例如，同一账号可以获准查阅赛事记录，同时没有修改牧场档案的权限。公开导航中的链接只表达目的地，点击无需门户代传凭据。身份服务、协议、会话与退出策略待首个受限用例立项时确定，并在提供方和消费方一起验收。[访问控制](backend/security-and-delivery.md) · [前端接入](frontend/system-integration.md)
 

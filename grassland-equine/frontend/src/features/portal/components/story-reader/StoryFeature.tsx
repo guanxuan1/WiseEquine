@@ -2,6 +2,11 @@ import { Link } from 'react-router-dom'
 import { usePageMetadata } from '../../../../router/usePageMetadata'
 import { PortalHeader } from '../portal-header/PortalHeader'
 import { PortalFooter } from '../portal-footer/PortalFooter'
+import { SunflowerChat } from '../sunflower-chat/SunflowerChat'
+import { SunflowerContents } from '../sunflower-contents/SunflowerContents'
+import { SunflowerGallery } from '../sunflower-gallery/SunflowerGallery'
+import { SunflowerHero } from '../sunflower-hero/SunflowerHero'
+import { SunflowerStage } from '../sunflower-stage/SunflowerStage'
 import type { PortalStory } from '../../content/stories'
 import type { Photograph } from '../../content/story-illustrations'
 import { StoryContents } from './StoryContents'
@@ -20,24 +25,36 @@ export function StoryFeature({ story, next }: { story: PortalStory; next: Portal
   usePageMetadata(`${story.title}｜内蒙古马业`, story.excerpt)
 
   return <div className={`story-feature story-feature--${story.id}`}>
-    <a className="story-feature__skip" href="#story-reading">跳至专题正文</a>
+    {/* 太阳花马的正文在篇内目录的浏览器窗口里，跳转指向窗口所在的一段。 */}
+    <a className="story-feature__skip"
+      href={story.id === 'sunflower' ? '#sunflower-contents' : '#story-reading'}>跳至专题正文</a>
     <PortalHeader />
     <main>
-      <article aria-labelledby="story-title">
-        <header className="story-cover">
-          <div className="story-cover__type">
-            <Link className="story-cover__return" to={`/#${direction.homeId}`}>
-              <span aria-hidden="true">←</span> 首页 · {direction.homeLabel}
-            </Link>
-            <h1 id="story-title">{titleBreak > 0
-              ? <>{story.title.slice(0, titleBreak)}<span>{story.title.slice(titleBreak)}</span></>
-              : story.title}</h1>
-            <p className="story-cover__english" lang="en">{story.english}</p>
-            <p className="story-cover__subtitle">{story.subtitle}</p>
-          </div>
-          <Photo image={direction.cover} cover />
-        </header>
-        <div className="story-reader" id="story-reading" tabIndex={-1}>
+      <article aria-labelledby={story.id === 'sunflower' ? undefined : 'story-title'}>
+        {story.id === 'sunflower'
+          ? <>
+              <SunflowerStage />
+              <SunflowerGallery />
+              <SunflowerHero />
+            </>
+          : <header className="story-cover">
+              <div className="story-cover__type">
+                <Link className="story-cover__return" to={`/#${direction.homeId}`}>
+                  <span aria-hidden="true">←</span> 首页 · {direction.homeLabel}
+                </Link>
+                <h1 id="story-title">{titleBreak > 0
+                  ? <>{story.title.slice(0, titleBreak)}<span>{story.title.slice(titleBreak)}</span></>
+                  : story.title}</h1>
+                <p className="story-cover__english" lang="en">{story.english}</p>
+                <p className="story-cover__subtitle">{story.subtitle}</p>
+              </div>
+              <Photo image={direction.cover} cover />
+            </header>}
+        {story.id === 'sunflower' && <SunflowerChat />}
+        {story.id === 'sunflower' && <SunflowerContents />}
+        {/* 太阳花马的正文已整篇放进篇内目录的浏览器窗口，页面下方不再重复一遍，
+            也就没有空的正文容器可留。 */}
+        {story.id !== 'sunflower' && <div className="story-reader" id="story-reading" tabIndex={-1}>
           <StoryContents story={story} />
           <div className="story-reader__text">
             <p className="story-reader__intro">{story.intro}</p>
@@ -60,7 +77,7 @@ export function StoryFeature({ story, next }: { story: PortalStory; next: Portal
               </section>
             ))}
           </div>
-        </div>
+        </div>}
       </article>
       <nav className="story-feature__next" aria-label="继续阅读">
         <Link to={`/stories/${next.id}`}>

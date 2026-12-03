@@ -1,7 +1,7 @@
 import * as Collapsible from '@radix-ui/react-collapsible'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { Brand } from '../../../../components/brand/Brand'
-import { guideModuleCurrent, guideModules, informationPages, internalSites } from '../../content/navigation'
+import { guideModuleCurrent, guideModules, informationPages } from '../../content/navigation'
 import { useHeaderNavigation } from './useHeaderNavigation'
 import './portal-header.css'
 
@@ -25,19 +25,18 @@ function NavigationEntry({ label, href, external, current = false, onSelect }: E
   </Link>
 }
 
-export function PortalHeader({ overHero = false }: { overHero?: boolean }) {
+export function PortalHeader({ overHero = false, nav = true }: { overHero?: boolean, nav?: boolean }) {
   const { pathname, hash, key } = useLocation()
   const menu = useHeaderNavigation(key)
   const groups = [
-    { id: 'topics', label: '专题导览', items: guideModules.map(item => ({ label: item.label, href: item.href, current: guideModuleCurrent(pathname, hash, item.href) })) },
-    { id: 'services', label: '产业服务', items: internalSites.map(item => ({ label: item.label, href: item.href, current: false })) },
-  ] as const
+    { id: 'topics' as const, label: '专题导览', items: guideModules.map(item => ({ label: item.label, href: item.href, current: guideModuleCurrent(pathname, hash, item.href) })) },
+  ]
 
   return <header className={`portal-header${overHero ? ' portal-header--hero' : ''}`}
     onPointerOver={menu.stay} onPointerLeave={menu.leave}>
     <div className="portal-header__bar">
       <Brand />
-      <nav aria-label="门户主导航" className="portal-nav" ref={menu.nav} onKeyDown={menu.onKeyDown}>
+      {nav ? <nav aria-label="门户主导航" className="portal-nav" ref={menu.nav} onKeyDown={menu.onKeyDown}>
         <ul className="portal-nav__groups">
           {groups.map(group => <Collapsible.Root asChild key={group.id}
             open={menu.open === group.id} onOpenChange={expanded => menu.toggle(group.id, expanded)}>
@@ -53,12 +52,18 @@ export function PortalHeader({ overHero = false }: { overHero?: boolean }) {
               <Collapsible.Content className="portal-nav__panel" data-nav-panel="">
                 <ul className="portal-nav__entries">
                   {group.items.map(item => <li key={item.label}>
-                    <NavigationEntry label={item.label} href={item.href} external={group.id === 'services'} current={item.current} onSelect={menu.close} />
+                    <NavigationEntry label={item.label} href={item.href} external={false} current={item.current} onSelect={menu.close} />
                   </li>)}
                 </ul>
               </Collapsible.Content>
             </li>
           </Collapsible.Root>)}
+          <li className="portal-nav__group">
+            <Link className="portal-nav__link" to="/contact" onFocus={menu.close}
+              onPointerEnter={event => { if (event.pointerType === 'mouse') menu.close() }}>
+              产业服务
+            </Link>
+          </li>
           {informationPages.map(page => <li className="portal-nav__group" key={page.href}>
             <NavLink end className="portal-nav__link" to={page.href} onFocus={menu.close}
               onPointerEnter={event => { if (event.pointerType === 'mouse') menu.close() }}>
@@ -66,7 +71,7 @@ export function PortalHeader({ overHero = false }: { overHero?: boolean }) {
             </NavLink>
           </li>)}
         </ul>
-      </nav>
+      </nav> : null}
     </div>
   </header>
 }
