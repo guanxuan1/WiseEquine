@@ -79,7 +79,9 @@ export function StoryFeature({ story, next }: { story: PortalStory; next: Portal
           </div>
         </div>}
       </article>
-      <nav className="story-feature__next" aria-label="继续阅读">
+      {/* 太阳花马专题不显示「下一篇专题」导航：该条目的落点正是撤下的那块内容，
+          保留空位会指向一条不存在的去向。其余三个专题仍保留这条继续阅读的出口。 */}
+      {story.id !== 'sunflower' && <nav className="story-feature__next" aria-label="继续阅读">
         <Link to={`/stories/${next.id}`}>
           <span>下一篇专题</span>
           <strong>{next.title}</strong>
@@ -87,7 +89,7 @@ export function StoryFeature({ story, next }: { story: PortalStory; next: Portal
             <path d="M1 15h35M24 3l12 12-12 12" stroke="currentColor" strokeWidth="1.5" />
           </svg>
         </Link>
-      </nav>
+      </nav>}
     </main>
     <PortalFooter />
   </div>
