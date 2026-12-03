@@ -48,7 +48,7 @@ main.tsx → App.tsx → router → views（路由与页面组合）
 | `src/features/portal/stores/` | 在多个路由间共用的功能状态 | `portal-topics.ts` 管理公开专题的加载、订阅、会话内复用与取消。 |
 | `src/observability/` | 可选上报和日志脱敏 | `monitoring.ts` 仅在配置公开 DSN 时加载 SDK；`sentry.ts` 过滤事件。 |
 | `src/features/portal/content/` | 可发布的文本、来源与站点配置 | `home.ts` 定义媒体与首页通用文案，`stories.ts` 定义专题，`pedigree.ts` 维护已核实的个体谱系，`navigation.ts` 定义导航分组与服务入口。 |
-| `src/components/`、`src/styles/` | 跨功能的界面与样式 | `brand/Brand.tsx`、`tokens.css` 和 `global.css`。共享层不读取门户文章、草场选择或未来系统的缓存。 |
+| `src/components/`、`src/styles/` | 跨功能的界面与样式 | `brand/Brand.tsx`、`tokens.css` 和 `global.css`。`scroll/glide-scroll.ts` 提供页面级平滑滚动，数字育种与太阳花马专题共用。共享层不读取门户文章、草场选择或未来系统的缓存。 |
 | `src/api/`、`src/features/portal/api/` | 公共传输协议与有业务含义的查询或写入 | `http/client.ts` 挂载 Axios 拦截器并封装五种请求方法。`topics.api.ts` 维护目录路径、响应守卫和函数签名。 |
 | `public/media/` | 对访客公开的成品素材 | 源码以 `/media/文件名` 引用。原始合同、带个人信息的档案和未授权原片由资料方另行保管。 |
 
