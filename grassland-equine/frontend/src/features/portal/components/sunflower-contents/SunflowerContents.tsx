@@ -1,36 +1,26 @@
 import { useEffect, useRef } from 'react'
 import { contentsArticle, contentsChapters } from './sunflower-contents.data'
+import { SunflowerChapterBody } from './SunflowerChapterBody'
+import { SunflowerHero } from '../sunflower-hero/SunflowerHero'
 import { useSunflowerContents } from './useSunflowerContents'
 import './sunflower-contents.css'
 
-/** 窗口里的第一页装下整篇文章，其余页签逐章打开。 */
-const WHOLE_TAB = 'whole'
-
 export function SunflowerContents() {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  const { playIndex, hoverIndex, openIndex, hint, hover, open, close, setVisible } =
-    useSunflowerContents(contentsChapters.length, reduced)
-  const wall = useRef<HTMLElement>(null)
+  const rail = useRef<HTMLDivElement>(null)
+  const { playIndex, hoverIndex, openIndex, activeIndex, seen,
+    hover, enterWindow, leaveWindow, open, close } =
+    useSunflowerContents(contentsChapters.length, reduced, rail)
   const dialog = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLDivElement>(null)
   const entries = contentsChapters
-  // openIndex 为 null 表示窗口未打开；0 号页签是“整篇”，1 号起才是九章。
+  // openIndex 为 null 表示窗口未固定；0 是“整篇”，1 号起才是九章。
   const whole = openIndex === 0
-  const chapter = openIndex === null || openIndex === 0 ? null : entries[openIndex - 1]
-
-  useEffect(() => {
-    const node = wall.current
-    if (!node) return
-    if (reduced) {
-      setVisible(true)
-      return
-    }
-    const observer = new IntersectionObserver(entriesIn => {
-      setVisible(entriesIn[0]?.isIntersecting ?? false)
-    }, { threshold: 0.25 })
-    observer.observe(node)
-    return () => observer.disconnect()
-  }, [reduced, setVisible])
+  // 固定打开的一章优先，否则显示轨道上此刻停在阅读位置的那一章。
+  const pinned = openIndex === null || openIndex === 0 ? null : entries[openIndex - 1]
+  const showing = pinned ?? entries[playIndex]
+  // 轨道进过视口，窗口就展开；点开某一章则窗口一直留着。
+  const expanded = openIndex !== null || seen
 
   // 详情窗口打开时把焦点移入，按 Esc 关闭。
   useEffect(() => {
@@ -51,109 +41,79 @@ export function SunflowerContents() {
   }, [openIndex])
 
   return <section className="sunflower-contents" id="sunflower-contents"
-    aria-labelledby="sunflower-contents-title" ref={wall}>
-    <header className="sunflower-contents__head">
-      <p className="sunflower-contents__eyebrow">篇内目录</p>
-      <h2 id="sunflower-contents-title">九个问题，<span>一篇一篇读</span></h2>
-      <p className="sunflower-contents__lead">卡片一次只滚动一张。点一张，在下面的窗口里读完这一章。
-        窗口第一页是整篇正文，九章都在里面。</p>
-    </header>
+    aria-labelledby="story-title">
+    {/* 背景照片层：与巨型字同属一组，随当前章切换。 */}
+    <div className="sunflower-contents__media" aria-hidden="true">
+      {entries.map((entry, position) => <div key={entry.id}
+        className="sunflower-contents__bg" data-on={position === activeIndex || undefined}>
+        <img src={entry.photo} alt="" loading={position === 0 ? 'eager' : 'lazy'} decoding="async"
+          style={{ objectPosition: entry.focus }} />
+      </div>)}
+    </div>
+    <div className="sunflower-contents__veil" aria-hidden="true" />
 
-    <ul className="sunflower-contents__wall">
-      {entries.map((entry, index) => {
-        const playing = hoverIndex ?? playIndex
-        return <li key={entry.id} className="sunflower-contents__item"
-          data-low={index % 2 === 1 || undefined}>
-          <a className="sunflower-contents__card" href={`#${entry.id}`}
-            data-play={index === playing || undefined}
-            onMouseEnter={() => hover(index)}
-            onMouseLeave={() => hover(null)}
-            onFocus={() => hover(index)}
-            onBlur={() => hover(null)}
-            onClick={event => {
-              event.preventDefault()
-              open(index + 1)
-            }}>
-            <span className="sunflower-contents__scr">
-              <img src={entry.photo} alt="" loading={index < 3 ? 'eager' : 'lazy'} decoding="async" />
-            </span>
-            <span className="sunflower-contents__info">
-              <span className="sunflower-contents__kind">{entry.kind}</span>
-              <strong className="sunflower-contents__name">{entry.label}</strong>
-              <span className="sunflower-contents__go">打开这一章
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"
-                  strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M5 12h14" /><path d="m13 6 6 6-6 6" />
-                </svg>
-              </span>
-            </span>
-          </a>
-        </li>
-      })}
-    </ul>
+    <div className="sunflower-contents__stage">
+      <SunflowerHero chapters={entries} activeIndex={activeIndex} />
 
-    {openIndex !== null && <div className="sunflower-contents__browser" role="dialog" aria-modal="true"
-      aria-labelledby="sunflower-contents-dialog-title" ref={dialog} tabIndex={-1}>
-      <div className="sunflower-contents__bar">
-        <span className="sunflower-contents__dots" aria-hidden="true"><i /><i /><i /></span>
-        <div className="sunflower-contents__tabs" role="tablist" aria-label="专题各章"
-          data-hint={hint || undefined}>
-          <button type="button" role="tab" id={`sunflower-contents-tab-${WHOLE_TAB}`}
-            aria-controls="sunflower-contents-panel"
-            aria-selected={whole}
-            className="sunflower-contents__tab" data-on={whole || undefined}
-            style={{ '--i': 0 } as React.CSSProperties}
-            onClick={() => open(0)}>
-            <span className="sunflower-contents__fav" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M6 3h12l-1 8H7z" /><path d="M9 21h6" />
-              </svg>
-            </span>
-            <span className="sunflower-contents__tt">整篇</span>
-          </button>
-          {entries.map((entry, index) => {
-            const on = openIndex === index + 1
-            return <button key={entry.id} type="button" role="tab"
-              id={`sunflower-contents-tab-${entry.id}`}
-              aria-controls="sunflower-contents-panel"
-              aria-selected={on}
-              className="sunflower-contents__tab" data-on={on || undefined}
-              style={{ '--i': index + 1 } as React.CSSProperties}
-              onClick={() => open(index + 1)}>
-              <span className="sunflower-contents__fav" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M6 3h12l-1 8H7z" /><path d="M9 21h6" />
-                </svg>
-              </span>
-              <span className="sunflower-contents__tt">{entry.label}</span>
-            </button>
-          })}
-        </div>
-        <span className="sunflower-contents__hint" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M9 6l6 6-6 6" />
-          </svg>选一章
-        </span>
+      {/* 目录轨道：章节排成一条循环流动的带子，自动往前滚，没有滚动条。
+          内部放两段章节（前九章加一份副本），走到头时拨回起点，
+          画面上仍是同一张卡片，读起来一圈接一圈。副本只作视觉，不进无障碍树。 */}
+      <div className="sunflower-contents__rail" ref={rail}>
+        <ul className="sunflower-contents__track">
+          {[0, 1].map(copy => entries.map((entry, index) => (
+            <li key={`${copy}-${entry.id}`} className="sunflower-contents__item"
+              data-low={index % 2 === 1 || undefined}
+              aria-hidden={copy === 1 || undefined}>
+              <a className="sunflower-contents__card" href={`#${entry.id}`}
+                data-play={copy === 0 && index === playIndex || undefined}
+                data-hover={copy === 0 && index === hoverIndex || undefined}
+                tabIndex={copy === 1 ? -1 : undefined}
+                onMouseEnter={() => hover(index)}
+                onMouseLeave={() => hover(null)}
+                onFocus={() => hover(index)}
+                onBlur={() => hover(null)}
+                onClick={event => {
+                  event.preventDefault()
+                  open(index + 1)
+                }}>
+                <span className="sunflower-contents__scr">
+                  <img src={entry.photo} alt="" loading={index < 3 ? 'eager' : 'lazy'} decoding="async" />
+                </span>
+                <span className="sunflower-contents__info">
+                  <span className="sunflower-contents__kind">{entry.kind}</span>
+                  <strong className="sunflower-contents__name">{entry.label}</strong>
+                  <span className="sunflower-contents__go">打开这一章
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"
+                      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M5 12h14" /><path d="m13 6 6 6-6 6" />
+                    </svg>
+                  </span>
+                </span>
+              </a>
+            </li>
+          )))}
+        </ul>
       </div>
+    </div>
 
-      <div className="sunflower-contents__tool" aria-hidden="true">
-        <span className="sunflower-contents__nav">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6" /></svg>
-        </span>
-        <span className="sunflower-contents__url">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-            <rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" />
-          </svg>
-          <b>白音锡勒的太阳花马</b>
-        </span>
-        <button type="button" className="sunflower-contents__close" onClick={close}>关闭</button>
-      </div>
+    {/* 浏览器窗口：轨道上停着哪一章，窗口里就显示哪一章。 */}
+    <div className="sunflower-contents__browser" data-open={expanded || undefined}
+      role="dialog" aria-modal="false"
+      aria-labelledby="sunflower-contents-dialog-title" ref={dialog} tabIndex={-1}
+      onMouseEnter={enterWindow}
+      onMouseLeave={leaveWindow}>
+      <div className="sunflower-contents__bodyframe">
+      {/* 工具条与地址栏已撤下，改由窗口右上角的锁形图标回到「整篇」，
+          图标之外不再显示任何文字。 */}
+      <button type="button" className="sunflower-contents__whole" onClick={() => open(0)}
+        aria-pressed={whole} aria-label="回到整篇">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" />
+        </svg>
+      </button>
 
-      <div className="sunflower-contents__view" id="sunflower-contents-panel" role="tabpanel"
-        aria-labelledby={whole
-          ? `sunflower-contents-tab-${WHOLE_TAB}`
-          : chapter ? `sunflower-contents-tab-${chapter.id}` : undefined} tabIndex={0} ref={panel}>
+      <div className="sunflower-contents__view" id="sunflower-contents-panel"
+        role="region" aria-label="太阳花马专题正文" tabIndex={0} ref={panel}>
         {whole
           ? <article className="sunflower-contents__page" key="whole">
             <header className="sunflower-contents__chapter">
@@ -191,30 +151,11 @@ export function SunflowerContents() {
               </aside>}
             </section>)}
           </article>
-          : chapter && <article className="sunflower-contents__page" key={chapter.id}>
-            <header className="sunflower-contents__chapter">
-              <p className="sunflower-contents__kindline">{chapter.kind}</p>
-              {chapter.period && <p className="sunflower-contents__period">{chapter.period}</p>}
-              <h3 id="sunflower-contents-dialog-title">{chapter.title}</h3>
-            </header>
-            <img className="sunflower-contents__photo" src={chapter.photo} alt={chapter.alt}
-              loading="lazy" decoding="async" />
-            <div className="sunflower-contents__body">
-              {chapter.body.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
-            </div>
-            {chapter.entries && <dl className="sunflower-contents__records">
-              {chapter.entries.map(entry => <div key={entry.term}>
-                <dt>{entry.term}</dt><dd>{entry.detail}</dd>
-              </div>)}
-            </dl>}
-            {chapter.sources.length > 0 && <aside className="sunflower-contents__sources"
-              aria-label={`${chapter.title}的资料出处`}>
-              <span>资料出处</span>
-              <ul>{chapter.sources.map(source =>
-                <li key={source.id}><a href={source.url}>{source.label}</a></li>)}</ul>
-            </aside>}
+          : showing && <article className="sunflower-contents__page" key={showing.id}>
+            <SunflowerChapterBody chapter={showing} />
           </article>}
       </div>
-    </div>}
+      </div>
+    </div>
   </section>
 }

@@ -9,56 +9,89 @@
   --wall-panel: #1e1e1e;
   --wall-line: rgb(255 255 255 / .12);
   position: relative;
+  isolation: isolate;
   color-scheme: light;
   background: var(--story-paper);
   color: var(--story-text);
-  padding: clamp(3rem, 7vw, 6.5rem) var(--margin);
+  padding: clamp(3rem, 7vw, 6.5rem) var(--margin) clamp(3rem, 7vw, 6.5rem);
 }
 
-.sunflower-contents__head {
-  max-width: 46rem;
-  margin: 0 auto clamp(2rem, 4vw, 3.5rem);
-  text-align: center;
+/* 背景照片层：逐张淡入，缩放归位，与巨型字同一组切换。 */
+.sunflower-contents__media {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
 }
 
-.sunflower-contents__eyebrow {
-  font: 900 .72rem/1.6 var(--body);
-  letter-spacing: .2em;
-  text-transform: uppercase;
-  color: var(--story-muted);
+.sunflower-contents__bg {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.3s;
 }
 
-.sunflower-contents__head h2 {
-  margin: .55rem 0 0;
-  font: 700 clamp(1.9rem, 4vw, 3.6rem)/1.2 var(--display);
-  letter-spacing: -.03em;
+.sunflower-contents__bg[data-on] {
+  opacity: 1;
 }
 
-.sunflower-contents__head h2 span {
-  color: var(--story-muted);
+.sunflower-contents__bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.06);
+  transition: transform 9s ease-out;
 }
 
-.sunflower-contents__lead {
-  margin: .8rem auto 0;
-  max-width: 34rem;
-  color: var(--story-muted);
-  font: 400 clamp(.96rem, 1.1vw, 1.08rem)/1.8 var(--body);
+.sunflower-contents__bg[data-on] img {
+  transform: scale(1);
 }
 
-/* 卡片墙：一排九张，奇数张下沉半格。 */
-.sunflower-contents__wall {
-  --cols: 9;
-  --gap: clamp(.6rem, 1.2vw, 1.1rem);
-  display: grid;
-  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+/* 压暗层：上半幅留出巨型字的净空，下半幅让卡片墙浮起来。 */
+.sunflower-contents__veil {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgb(17 22 15 / .92) 0%, rgb(17 22 15 / .78) 34%, rgb(17 22 15 / .72) 58%, rgb(17 22 15 / .95) 100%),
+    linear-gradient(90deg, rgb(17 22 15 / .82) 0%, rgb(17 22 15 / .5) 48%, rgb(17 22 15 / .3) 100%);
+}
+
+/* 巨型字与卡片墙共用这一层。 */
+.sunflower-contents__stage {
+  position: relative;
+  z-index: 1;
+}
+
+/* 目录轨道：九个章节排成一条循环流动的带子。
+   轨道自己往前滚，读者不必手动拖；没有滚动条，只有一道阅读位置的留白。
+   内部放两段章节（前九章加一份副本），走到头时把位移拨回起点，
+   画面上仍是同一张卡片，读起来一圈接一圈。 */
+.sunflower-contents__rail {
+  --card-w: clamp(11rem, 15.5vw, 14.5rem);
+  --gap: clamp(.75rem, 1.35vw, 1.35rem);
+  position: relative;
+  width: calc(100% + 2 * var(--margin));
+  margin-inline: calc(-1 * var(--margin));
+  margin-top: clamp(1.75rem, 3.5vw, 3rem);
+  padding: .75rem var(--margin) 3.25rem;
+  overflow: hidden;
+}
+
+.sunflower-contents__track {
+  display: flex;
   gap: var(--gap);
-  max-width: 74rem;
-  margin-inline: auto;
+  width: max-content;
+  margin: 0;
   padding: 0;
   list-style: none;
+  will-change: transform;
 }
 
 .sunflower-contents__item {
+  flex: 0 0 auto;
+  width: var(--card-w);
   min-width: 0;
 }
 
@@ -80,6 +113,7 @@
 }
 
 .sunflower-contents__card:hover,
+.sunflower-contents__card[data-hover],
 .sunflower-contents__card[data-play] {
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--wall-accent) 70%, transparent) inset,
     0 2.1rem 4.4rem -2.1rem color-mix(in srgb, var(--wall-accent) 30%, transparent);
@@ -142,6 +176,7 @@
 
 .sunflower-contents__card:hover .sunflower-contents__info,
 .sunflower-contents__card:focus-visible .sunflower-contents__info,
+.sunflower-contents__card[data-hover] .sunflower-contents__info,
 .sunflower-contents__card[data-play] .sunflower-contents__info {
   opacity: 1;
   translate: none;
@@ -174,17 +209,53 @@
   height: .9rem;
 }
 
-/* 浏览器窗口：详情章节在窗口里显示。 */
+/* 浏览器窗口：指卡片时展开这一章，点开某章则把它留在窗口里。
+   收起时把内容压扁成一条边，展开时高度从零长到整扇窗口。 */
+.sunflower-contents {
+  --preview-ease: cubic-bezier(.19, .9, .22, 1);
+}
+
+/* 浏览器窗口：详情章节在窗口里显示。
+   用 grid 行从 0fr 长到 1fr，收起时内容压成一条边，展开时整扇窗口显出来。 */
 .sunflower-contents__browser {
   position: relative;
   z-index: 5;
+  display: grid;
+  grid-template-rows: 0fr;
   max-width: 74rem;
-  margin: clamp(2.5rem, 5vw, 4.5rem) auto 0;
+  /* 收起时缩进卡片墙的宽度，展开时顶开，像从卡片后面推上来。 */
+  margin: 0 auto;
   overflow: hidden;
   border: 1px solid var(--story-line);
   border-radius: .9rem;
   background: #111;
   box-shadow: 0 2.5rem 5.6rem -2.25rem rgb(0 0 0 / .95);
+  opacity: 0;
+  translate: 0 2.5rem;
+  transition: grid-template-rows .72s var(--preview-ease), opacity .42s ease,
+    translate .72s var(--preview-ease), margin .72s var(--preview-ease),
+    border-color .42s ease, box-shadow .72s var(--preview-ease);
+}
+
+.sunflower-contents__browser[data-open] {
+  grid-template-rows: 1fr;
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  opacity: 1;
+  translate: none;
+}
+
+/* 窗口内容包在子层里，由父层的行高决定可见范围。 */
+.sunflower-contents__bodyframe {
+  position: relative;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  transition: opacity .38s ease;
+}
+
+.sunflower-contents__browser[data-open] .sunflower-contents__bodyframe {
+  opacity: 1;
 }
 
 .sunflower-contents__browser:focus-visible {
@@ -192,218 +263,47 @@
   outline-offset: -2px;
 }
 
-.sunflower-contents__bar {
-  display: flex;
-  align-items: flex-end;
-  gap: .45rem;
-  height: 3rem;
-  padding: 0 .5rem 0 .9rem;
-  background: #121212;
-}
-
-.sunflower-contents__dots {
-  display: flex;
-  gap: .4rem;
-  flex: 0 0 auto;
-  align-self: center;
-  padding-right: .3rem;
-}
-
-.sunflower-contents__dots i {
-  width: .625rem;
-  height: .625rem;
-  border-radius: 50%;
-  background: #343434;
-}
-
-/* 标签栏：选中的一页与机身同色，两侧用圆角接缝。 */
-.sunflower-contents__tabs {
-  align-self: stretch;
-  display: flex;
-  align-items: flex-end;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.sunflower-contents__tabs::-webkit-scrollbar {
-  display: none;
-}
-
-.sunflower-contents__tab {
-  position: relative;
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  gap: .55rem;
-  height: 2.375rem;
-  min-width: 8.25rem;
-  padding: 0 1.25rem 0 .9rem;
-  border-radius: .6rem .6rem 0 0;
-  background: transparent;
-  color: rgb(255 255 255 / .6);
-  font: 700 .8rem/1 var(--body);
-  text-align: left;
-  cursor: pointer;
-  transition: color .3s, background-color .3s;
-}
-
-/* 相邻标签之间用一道细缝分开。 */
-.sunflower-contents__tab + .sunflower-contents__tab {
-  background-image: linear-gradient(rgb(255 255 255 / .16), rgb(255 255 255 / .16));
-  background-position: 0 50%;
-  background-size: 1px 1rem;
-  background-repeat: no-repeat;
-}
-
-.sunflower-contents__tab:hover:not([data-on]) {
-  background-color: rgb(255 255 255 / .07);
-  color: #fff;
-}
-
-.sunflower-contents__tab:hover,
-.sunflower-contents__tab:hover + .sunflower-contents__tab,
-.sunflower-contents__tab[data-on] + .sunflower-contents__tab {
-  background-image: none;
-}
-
-.sunflower-contents__tab[data-on] {
-  background-color: var(--wall-panel);
-  color: #fff;
-  cursor: default;
-}
-
-.sunflower-contents__fav {
+/* 「整篇」入口：原先是浏览器工具条上的地址栏，工具条撤下后改为窗口右上角的浮标。 */
+.sunflower-contents__whole {
+  position: absolute;
+  top: .7rem;
+  right: .9rem;
+  z-index: 3;
   display: grid;
   place-items: center;
-  flex: 0 0 auto;
-  width: 1rem;
-  height: 1rem;
-}
-
-.sunflower-contents__fav svg {
-  width: .875rem;
-  height: .875rem;
-  color: rgb(255 255 255 / .45);
-  transition: color .3s;
-}
-
-.sunflower-contents__tab[data-on] .sunflower-contents__fav svg {
-  color: var(--wall-accent);
-}
-
-.sunflower-contents__tab:focus-visible {
-  outline: 2px solid var(--wall-accent);
-  outline-offset: -2px;
-}
-
-/* 首次进入时提示标签可点，逐个亮起两次。 */
-.sunflower-contents__tabs[data-hint] .sunflower-contents__tab:not([data-on]) {
-  animation: sunflower-contents-hint 1.3s ease calc(var(--i) * .18s) 2;
-}
-
-@keyframes sunflower-contents-hint {
-  45% {
-    background-color: color-mix(in srgb, var(--wall-accent) 14%, transparent);
-    color: var(--wall-accent);
-  }
-}
-
-.sunflower-contents__tt {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.sunflower-contents__hint {
-  display: inline-flex;
-  align-items: center;
-  gap: .5rem;
-  flex: 0 0 auto;
-  align-self: center;
-  margin-left: auto;
-  padding-left: 1rem;
-  color: var(--story-muted);
-  font: 900 .6rem/1 var(--body);
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.sunflower-contents__hint svg {
-  width: 1rem;
-  height: 1rem;
-  color: var(--wall-accent);
-}
-
-.sunflower-contents__tool {
-  display: flex;
-  align-items: center;
-  gap: .9rem;
-  height: 2.5rem;
-  padding: 0 .9rem;
-  background: var(--wall-panel);
-  border-bottom: 1px solid var(--wall-line);
-}
-
-.sunflower-contents__nav {
-  display: flex;
-  gap: .6rem;
-  flex: 0 0 auto;
-}
-
-.sunflower-contents__nav svg {
-  display: block;
-  width: .95rem;
-  height: .95rem;
-  color: rgb(255 255 255 / .4);
-}
-
-.sunflower-contents__url {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: .45rem;
-  flex: 1 1 auto;
-  max-width: 35rem;
-  height: 1.75rem;
+  width: 1.9rem;
+  height: 1.9rem;
   margin: 0;
-  padding: 0 .9rem;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / .22);
   border-radius: 999px;
-  background: #141414;
-  font-size: .72rem;
+  background: rgb(20 20 20 / .92);
   color: var(--story-muted);
-  white-space: nowrap;
-  overflow: hidden;
+  cursor: pointer;
+  transition: background-color .3s, color .3s, border-color .3s;
 }
 
-.sunflower-contents__url svg {
-  flex: 0 0 auto;
-  width: .7rem;
-  height: .7rem;
+.sunflower-contents__whole:hover {
+  border-color: rgb(255 255 255 / .45);
+  background: #1c1c1c;
+  color: var(--story-text);
+}
+
+.sunflower-contents__whole:focus-visible {
+  outline: 2px solid var(--wall-accent);
+  outline-offset: 2px;
+}
+
+/* 已经在整篇时，浮标不再可点。 */
+.sunflower-contents__whole[aria-pressed="true"] {
+  cursor: default;
+  color: var(--story-muted);
+}
+
+.sunflower-contents__whole svg {
+  width: .85rem;
+  height: .85rem;
   color: var(--wall-accent);
-}
-
-.sunflower-contents__url b {
-  font-weight: 700;
-  color: rgb(255 255 255 / .82);
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.sunflower-contents__close {
-  flex: 0 0 auto;
-  min-height: 44px;
-  padding: 0 .5rem;
-  font: 900 .62rem/1 var(--body);
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  color: var(--wall-accent);
-}
-
-.sunflower-contents__close:hover {
-  text-decoration: underline;
-  text-underline-offset: .2em;
 }
 
 .sunflower-contents__view {
@@ -604,19 +504,19 @@
 }
 
 /* 提示标签可点击：一次淡入淡出。 */
-.sunflower-contents__wall:hover .sunflower-contents__card:not([data-play]) .sunflower-contents__info {
+.sunflower-contents__rail:hover .sunflower-contents__card:not([data-play]):not([data-hover]) .sunflower-contents__info {
   opacity: 0;
 }
 
 @media (max-width: 1100px) {
-  .sunflower-contents__wall {
-    --cols: 5;
+  .sunflower-contents__rail {
+    --card-w: clamp(10rem, 22vw, 12.5rem);
   }
 }
 
 @media (max-width: 760px) {
-  .sunflower-contents__wall {
-    --cols: 3;
+  .sunflower-contents__rail {
+    --card-w: 9.5rem;
     --gap: .6rem;
   }
 
@@ -659,28 +559,9 @@
     height: 62svh;
   }
 
-  .sunflower-contents__hint,
-  .sunflower-contents__dots {
-    display: none;
-  }
-
-  .sunflower-contents__tabs {
-    padding: 0 .35rem;
-  }
-
-  .sunflower-contents__tab {
-    min-width: 0;
-    padding: 0 .85rem 0 .7rem;
-    gap: .45rem;
-    font-size: .74rem;
-  }
-
-  .sunflower-contents__fav {
-    display: none;
-  }
-
-  .sunflower-contents__url {
-    justify-content: center;
+  .sunflower-contents__whole {
+    top: .55rem;
+    right: .65rem;
   }
 
   .sunflower-contents__records > div {
@@ -691,20 +572,26 @@
     flex-direction: column;
     gap: .4rem;
   }
+
+  .sunflower-contents__browser {
+    margin-inline: 0;
+  }
+
+  .sunflower-contents__browser[data-open] {
+    max-height: 80svh;
+    margin-top: 1.25rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sunflower-contents__card,
   .sunflower-contents__info,
-  .sunflower-contents__scr img {
+  .sunflower-contents__scr img,
+  .sunflower-contents__browser {
     transition: none !important;
   }
 
   .sunflower-contents__card[data-play] .sunflower-contents__scr img {
     transform: none;
-  }
-
-  .sunflower-contents__tabs[data-hint] .sunflower-contents__tab:not([data-on]) {
-    animation: none;
   }
 }
