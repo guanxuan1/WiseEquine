@@ -813,7 +813,7 @@ function OverlayMarks({
                 center
                 zIndexRange={[60, 40]}
                 pointerEvents="none"
-                portal={htmlPortal}
+                portal={htmlPortal as RefObject<HTMLElement> | undefined}
                 style={{ pointerEvents: 'none' }}
               >
                 <button
@@ -1019,10 +1019,6 @@ export const CommandParkScene = memo(function CommandParkScene({
   onSelectPart: (id: string) => void
   onSelectAlert?: (id: string) => void
 }) {
-  const alertIds = useMemo(
-    () => new Set(layers.alerts ? parts.filter((p) => p.status !== '正常' && p.status !== '已转单').map((p) => p.node_id) : []),
-    [parts, layers.alerts],
-  )
   const centroids = useMemo(() => centroidsOf(buildings), [buildings])
   const bounds = useMemo(() => nodeBounds(buildings), [buildings])
   const { sampleBuildings, spreadBuildings } = useMemo(() => {

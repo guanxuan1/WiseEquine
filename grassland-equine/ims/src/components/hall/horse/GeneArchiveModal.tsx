@@ -8,9 +8,6 @@ import { HORSES, geneName, genesOf, type GeneProfile, type HorseProfile } from '
  * 位点编号、基因型和表达档位由在册标记稳定换算，只作演示，不另造病历。
  */
 
-const GOLD = '#dcf09d'
-const TEAL = '#6fceba'
-
 type View = 'home' | 'detail' | 'info' | 'plan' | 'compare' | 'risk' | 'topology' | 'traits'
 
 function hash(text: string) {
@@ -1064,7 +1061,7 @@ function RiskScreen({ horse, gene }: { horse: HorseProfile; gene: GeneProfile })
               className={`grid w-full grid-cols-[22px_repeat(4,minmax(0,1fr))] items-center gap-1 rounded-md ${item.id === chosen?.id ? 'ring-1 ring-[#c5caba]/70' : ''}`}
             >
               <span className="text-[9px] text-[#d7fff4]">{item.label.replace('组合', '')}</span>
-              {cols.map((col, index) => {
+              {cols.map((col) => {
                 const n = hash(`${item.id}:${col}:${row}`) % 100
                 const tone = n < 34
                   ? { deep: '#0c3c44', mid: '#1a7f88', glow: 'rgba(96,232,214,0.72)', sheen: 'rgba(190,255,246,0.8)' }

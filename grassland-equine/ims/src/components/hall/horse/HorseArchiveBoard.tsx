@@ -10,12 +10,6 @@ import { HORSES, genesOf, type HorseProfile } from '@/data/horseIndustry'
 
 const GOLD = '#dcf09d'
 
-const shellBackground = `
-  radial-gradient(90% 42% at 12% -8%, rgba(220,240,157,0.22), transparent 58%),
-  radial-gradient(70% 36% at 100% 8%, rgba(246,245,233,0.1), transparent 62%),
-  linear-gradient(185deg, #222c1f 0%, #11160f 52%, #1a2218 100%)
-`
-
 const cardStyle = {
   background: 'linear-gradient(180deg, rgba(34,44,31,0.88), rgba(17,22,15,0.94))',
   boxShadow: 'inset 0 0 0 1px rgba(220,240,157,0.35), inset 0 1px 0 rgba(246,245,233,0.12), 0 8px 18px rgba(0,0,0,0.22)',

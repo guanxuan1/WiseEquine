@@ -191,13 +191,13 @@ export function expandOrders(base: Order[]): Order[] {
 export function expandEntrepreneurs(base: Entrepreneur[]): Entrepreneur[] {
   const rand = seededRandom(90210)
   const usedNames = new Set<string>()
-  const result = base.map((e) => {
+  const result: Entrepreneur[] = base.map((e) => {
     usedNames.add(e.name)
     return { ...e, avatar: resolveOpcAvatar(e.id, e.name) }
   })
   if (result.length >= TARGET_ENTREPRENEUR_COUNT) return result
 
-  const existing = new Map(result.map((e) => [e.id, e]))
+  const existing = new Map<string, Entrepreneur>(result.map((e) => [e.id, e]))
 
   for (let i = base.length; i < TARGET_ENTREPRENEUR_COUNT; i++) {
     let ent = generateEntrepreneur(i, rand)
