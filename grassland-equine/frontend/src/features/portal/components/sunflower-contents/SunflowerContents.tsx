@@ -8,7 +8,7 @@ import './sunflower-contents.css'
 export function SunflowerContents() {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const rail = useRef<HTMLDivElement>(null)
-  const { playIndex, hoverIndex, openIndex, activeIndex, seen, railHover,
+  const { playIndex, playItem, hoverIndex, openIndex, activeIndex, seen, railHover,
     hover, enterWindow, leaveWindow, open, close, hoverRail } =
     useSunflowerContents(contentsChapters.length, reduced, rail)
   const dialog = useRef<HTMLDivElement>(null)
@@ -59,21 +59,25 @@ export function SunflowerContents() {
       <SunflowerHero chapters={entries} activeIndex={activeIndex} />
 
       {/* 目录轨道：章节排成一条循环流动的带子，自动往前滚，没有滚动条。
-          内部放两段章节（前九章加一份副本），走到头时拨回起点，
-          画面上仍是同一张卡片，读起来一圈接一圈。副本只作视觉，不进无障碍树。
-          指着这一片时，下方的浏览器窗口才从下往上浮出来。 */}
+          内部放三段章节（左侧一份副本、九章、右侧一份副本），停位一律落在
+          画面正中，两侧才有内容可看；走到副本的起点就拨回起点，画面上仍是
+          同一张卡片，读起来一圈接一圈。副本只作视觉，不进无障碍树。
+          指着这一片时，下方的浏览器窗口才从上往下展开。 */}
       <div className="sunflower-contents__rail" ref={rail}
         onMouseEnter={() => hoverRail(true)}
         onMouseLeave={() => hoverRail(false)}>
         <ul className="sunflower-contents__track">
-          {[0, 1].map(copy => entries.map((entry, index) => (
+          {[-1, 0, 1].map(copy => entries.map((entry, index) => {
+            // 轨道里同一章有三个位置，序号是「哪一段的第几张」。
+            const position = (copy + 1) * entries.length + index
+            return (
             <li key={`${copy}-${entry.id}`} className="sunflower-contents__item"
               data-low={index % 2 === 1 || undefined}
-              aria-hidden={copy === 1 || undefined}>
+              aria-hidden={copy !== 0 || undefined}>
               <a className="sunflower-contents__card" href={`#${entry.id}`}
-                data-play={copy === 0 && index === playIndex || undefined}
+                data-play={position === playItem || undefined}
                 data-hover={copy === 0 && index === hoverIndex || undefined}
-                tabIndex={copy === 1 ? -1 : undefined}
+                tabIndex={copy !== 0 ? -1 : undefined}
                 onMouseEnter={() => hover(index)}
                 onMouseLeave={() => hover(null)}
                 onFocus={() => hover(index)}
@@ -97,7 +101,8 @@ export function SunflowerContents() {
                 </span>
               </a>
             </li>
-          )))}
+            )
+          }))}
         </ul>
       </div>
     </div>

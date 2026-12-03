@@ -8,6 +8,13 @@ const SCROLL_MS = 900
 export interface SunflowerContentsState {
   /** 轨道上此刻停在阅读位置的那一章。 */
   playIndex: number
+  /**
+   * 此刻停在画面正中的那张卡在轨道里的序号。
+   *
+   * 轨道里放了三段章节（左右各一份副本），同一章有三个位置；
+   * 这个序号指出的是其中真正在正中的那一份，高亮跟着它走。
+   */
+  playItem: number
   /** 访客指着的那一章，优先于正在播放的那一章。 */
   hoverIndex: number | null
   /** 点开固定在窗口里的章节，0 是“整篇”，1 号起才是九章，null 表示没有固定。 */
@@ -61,6 +68,7 @@ export function useSunflowerContents(
   rail: RefObject<HTMLDivElement | null>,
 ): SunflowerContentsState {
   const [playIndex, setPlayIndex] = useState(0)
+  const [playItem, setPlayItem] = useState(count)
   const [hoverIndex, setHoverIndex] = useState<number | null>(null)
   const [openIndex, setOpenIndex] = useState<number | null>(null)
   const [visible, setVisibleState] = useState(false)
@@ -71,6 +79,14 @@ export function useSunflowerContents(
   const loop = useRef({
     x: 0,
     step: 0,
+    /**
+     * 停位一律对齐视口正中。
+     *
+     * 这一段是「第一章停在正中」时轨道要往左挪多少：
+     * 轨道左端到视口正中，再减去半张卡片。
+     * 某一章停在正中时，轨道位移就是 base 加上第几章乘以间距。
+     */
+    base: 0,
     play: 0,
     hover: null as number | null,
     phase: 'dwell' as 'dwell' | 'scroll',
@@ -81,6 +97,8 @@ export function useSunflowerContents(
     align: null as number | null,
     held: false,
     visible: false,
+    /** 此刻停在画面正中的那张卡在轨道里的序号。 */
+    item: 0,
   })
 
   const setVisible = useCallback((next: boolean) => {
@@ -143,17 +161,48 @@ export function useSunflowerContents(
     let frame = 0
     let last = performance.now()
 
-    // 量出相邻两章之间的间距，流速与停位据此换算。
+    // 量出相邻两章之间的间距与停位的中点，流速与停位据此换算。
     const measure = () => {
       const items = track.querySelectorAll<HTMLElement>('.sunflower-contents__item')
       if (items.length < 2) return
       const step = items[1].offsetLeft - items[0].offsetLeft
       if (step > 0) loop.current.step = step
+      const viewport = node.clientWidth
+      const card = items[0].offsetWidth
+      // 正本那组的第一张：轨道里放三段，中间那段是真正的那九章。
+      const origin = items[Math.min(count, items.length - 1)]
+      if (viewport <= 0 || card <= 0 || !origin) return
+      // 量的时候先把轨道复位，量出它不位移时这张卡的位置。
+      // 轨道自身的位移正好抵消这一段，所以量到的就是停位该有的基准。
+      const previous = track.style.transform
+      track.style.transform = 'none'
+      const left = origin.getBoundingClientRect().left
+      track.style.transform = previous
+      // 轨道是通栏的，它的中线就是视口的中线。
+      const railCenter = node.getBoundingClientRect().left + viewport / 2
+      // 这一章停在正中时轨道要往左挪的距离。
+      const next = Math.max(0, left + card / 2 - railCenter)
+      // 基准变了就同步挪动当前位置，窗口尺寸变化时画面正中的那张卡不会跑偏。
+      const shift = next - loop.current.base
+      if (shift !== 0) {
+        const state = loop.current
+        state.base = next
+        state.x += shift
+        state.from += shift
+        state.to += shift
+      } else {
+        loop.current.base = next
+      }
     }
     measure()
 
+    // 起手就让第一章落在画面正中，而不是停在左边缘。
+    loop.current.x = loop.current.base
+    loop.current.to = loop.current.base
+
     const observer = new ResizeObserver(measure)
     observer.observe(track)
+    observer.observe(node)
 
     const tick = (now: number) => {
       const state = loop.current
@@ -164,10 +213,12 @@ export function useSunflowerContents(
 
       if (step > 0) {
         const segment = step * count
+        // 停位一律落在视口正中：某章的轨道位置加上居中基准。
+        const base = state.base
 
         if (state.align !== null) {
           // 定住某一章：朝那个停位滑过去。
-          const target = state.align * step
+          const target = state.align * step + base
           if (state.phase !== 'scroll' || state.to !== target) {
             state.phase = 'scroll'
             state.from = state.x
@@ -180,7 +231,7 @@ export function useSunflowerContents(
           if (state.dwell <= 0) {
             state.phase = 'scroll'
             state.from = state.x
-            state.to = (Math.round(state.x / step) + 1) * step
+            state.to = (Math.round((state.x - base) / step) + 1) * step + base
             state.elapsed = 0
           }
         }
@@ -201,7 +252,7 @@ export function useSunflowerContents(
               state.phase = 'dwell'
               state.dwell = DWELL_MS / 1000
               // 走到副本的起点就拨回起点，画面上仍是同一张卡片。
-              if (state.x >= segment) state.x -= segment
+              if (state.x >= segment + base) state.x -= segment
             }
           }
         }
@@ -209,7 +260,17 @@ export function useSunflowerContents(
         track.style.transform = `translate3d(${-state.x}px, 0, 0)`
 
         // 停着的那一章即为正在播放的一章。
-        const current = ((Math.round(state.x / step) % count) + count) % count
+        // 轨道里放了三段章节，`offset` 是正本那组第一张的位置；
+        // 加上它得到当前停在画面正中的那张卡在轨道里的序号。
+        const offset = Math.round((state.x - base) / step)
+        const current = ((offset % count) + count) % count
+        // 轮播绕回时会经过左右两份副本，画面上仍是同一张卡片。
+        // 高亮跟着当前真正在正中的那一份走，绕回的一瞬也不会错位。
+        const item = offset + count
+        if (item !== state.item) {
+          state.item = item
+          setPlayItem(item)
+        }
         if (current !== state.play) {
           state.play = current
           setPlayIndex(current)
@@ -251,7 +312,7 @@ export function useSunflowerContents(
     : (hoverIndex ?? playIndex)
 
   return {
-    playIndex, hoverIndex, openIndex, activeIndex, visible, seen, railHover,
+    playIndex, playItem, hoverIndex, openIndex, activeIndex, visible, seen, railHover,
     hover, open, close, enterWindow, leaveWindow, hoverRail,
   }
 }
