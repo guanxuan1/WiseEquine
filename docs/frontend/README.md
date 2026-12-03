@@ -44,11 +44,11 @@ main.tsx → App.tsx → router → views（路由与页面组合）
 | `src/router/` | 路由表、加载、未找到、异常恢复和页面元信息 | `routes.ts` 维护路由、异步页面入口与错误边界。`RouteFeedback.tsx` 提供可读反馈。`usePageMetadata.ts` 在离开专题时恢复标题与摘要。 |
 | `src/views/{home,story}/` | 页面组合、阅读顺序与页面专属排版 | `PortalHomePage.tsx` 组织连续镜头。`PortalStoryPage.tsx` 绑定路由专题，再交给 `story-reader/` 展示。 |
 | `src/features/portal/components/` | 具有门户业务含义的展示与交互 | `pedigree-explorer`、`sunflower-archive`、`pasture-journal`、`race-results` 和 `field-cinema` 各自维护镜头。`viewport-film` 管理播放。`portal-footer` 承载导航。 |
-| `src/features/portal/hooks/` | 多章节共享的浏览器交互 | `useStoryScroll.ts` 管理开场与种源交接。`useScrollSequence.ts` 把一个章节的滚动距离换算为进度和当前镜头。 |
+| `src/features/portal/hooks/` | 多章节共享的浏览器交互 | `useStoryScroll.ts` 管理开场与种源交接。`useScrollSequence.ts` 把一个章节的滚动距离换算为进度和当前镜头。`usePortalHomeScroll.ts` 让首页的页面滚动由共用层接管。 |
 | `src/features/portal/stores/` | 在多个路由间共用的功能状态 | `portal-topics.ts` 管理公开专题的加载、订阅、会话内复用与取消。 |
 | `src/observability/` | 可选上报和日志脱敏 | `monitoring.ts` 仅在配置公开 DSN 时加载 SDK；`sentry.ts` 过滤事件。 |
 | `src/features/portal/content/` | 可发布的文本、来源与站点配置 | `home.ts` 定义媒体与首页通用文案，`stories.ts` 定义专题，`pedigree.ts` 维护已核实的个体谱系，`navigation.ts` 定义导航分组与服务入口。 |
-| `src/components/`、`src/styles/` | 跨功能的界面与样式 | `brand/Brand.tsx`、`tokens.css` 和 `global.css`。`scroll/glide-scroll.ts` 提供页面级平滑滚动，数字育种与太阳花马专题共用。共享层不读取门户文章、草场选择或未来系统的缓存。 |
+| `src/components/`、`src/styles/` | 跨功能的界面与样式 | `brand/Brand.tsx`、`tokens.css` 和 `global.css`。`scroll/glide-scroll.ts` 提供页面级平滑滚动，门户首页、数字育种与太阳花马专题共用。共享层不读取门户文章、草场选择或未来系统的缓存。 |
 | `src/api/`、`src/features/portal/api/` | 公共传输协议与有业务含义的查询或写入 | `http/client.ts` 挂载 Axios 拦截器并封装五种请求方法。`topics.api.ts` 维护目录路径、响应守卫和函数签名。 |
 | `public/media/` | 对访客公开的成品素材 | 源码以 `/media/文件名` 引用。原始合同、带个人信息的档案和未授权原片由资料方另行保管。 |
 

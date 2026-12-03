@@ -9,10 +9,13 @@ import { PortalHeader } from '../../features/portal/components/portal-header/Por
 import { RaceResults } from '../../features/portal/components/race-results/RaceResults'
 import { SunflowerArchive } from '../../features/portal/components/sunflower-archive/SunflowerArchive'
 import { OpeningReel } from '../../features/portal/components/opening-reel/OpeningReel'
+import { usePortalHomeScroll } from '../../features/portal/hooks/usePortalHomeScroll'
 import './home.css'
 import './chapter-transitions.css'
 
 export default function PortalHomePage() {
+  // 首页的滚动由共用层接管，读起来与专题导览的太阳花马页一致。
+  usePortalHomeScroll()
   return <>
     <a className="skip" href="#bloodline">跳至种源与血统</a>
     <PortalHeader overHero />
