@@ -4,6 +4,14 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 const DWELL_MS = 6500
 /** 一章滑到下一章所用的时间，轨道流动的节拍。 */
 const SCROLL_MS = 900
+/**
+ * 指针离开卡片墙或窗口后，窗口再等多久才收回。
+ *
+ * 卡片墙与窗口之间有一段空隙，指针从卡片挪到窗口要横穿过去。
+ * 指针一离开卡片就立刻收窗，读者还没挪到窗口窗口就没了，
+ * 这一小段空隙就让读者挪不过去。稍等一瞬再收，读者能顺利挪进窗口。
+ */
+const CLOSE_GRACE_MS = 500
 
 export interface SunflowerContentsState {
   /** 轨道上此刻停在阅读位置的那一章。 */
@@ -31,11 +39,20 @@ export interface SunflowerContentsState {
   /**
    * 访客是否指着卡片墙这一片区域。
    *
-   * 下方的浏览器窗口只在指着这一片时才浮出来：移开就收回。
-   * 这一条与「轨道进过视口」是两件事——后者只说明读者滚到了这一节，
-   * 前者说明读者此刻正在看卡片墙。
+   * 下方的浏览器窗口在指着卡片墙或指着窗口本身时浮出来：
+   * 两者之间有一段空隙，指针横穿过去时不应让窗口闪一下，
+   * 所以移开不是立刻收回，而是稍等一瞬再收。
    */
   railHover: boolean
+  /**
+   * 访客是否在窗口里读正文。
+   *
+   * 窗口浮出来后读者会把指针挪进窗口读，读者离开卡片墙不等于离开窗口，
+   * 窗口不能因此中途收回；指针彻底离开窗口后窗口才收回。
+   */
+  windowHover: boolean
+  /** 读者最后指着的那一章，指针挪进窗口后窗口继续显示这一章。 */
+  readIndex: number | null
   hover: (index: number | null) => void
   open: (index: number) => void
   close: () => void
@@ -44,6 +61,8 @@ export interface SunflowerContentsState {
   leaveWindow: () => void
   /** 指着卡片墙这一片区域，窗口随之浮出或收回。 */
   hoverRail: (value: boolean) => void
+  /** 指针在窗口里，窗口保持浮出。 */
+  hoverWindow: (value: boolean) => void
 }
 
 /** 滑到下一章时的缓动，起步慢、收尾也慢，读起来像一次推动而不是跳。 */
@@ -74,6 +93,26 @@ export function useSunflowerContents(
   const [visible, setVisibleState] = useState(false)
   const [seen, setSeen] = useState(false)
   const [railHover, setRailHover] = useState(false)
+  const [windowHover, setWindowHover] = useState(false)
+  /** 读者最后指着的那一章，指针挪进窗口后窗口继续显示这一章。 */
+  const [readIndex, setReadIndex] = useState<number | null>(null)
+
+  /**
+   * 收起窗口的定时器。
+   *
+   * 指针离开卡片墙或窗口时不是立刻收窗，而是排一个短暂的定时器；
+   * 读者在这段时间里挪回窗口就把定时器撤掉，窗口不闪。
+   */
+  const closing = useRef<number | undefined>(undefined)
+
+  /**
+   * 指针此刻落在哪一片。
+   *
+   * 卡片墙与窗口是同一片的两头：读者从卡片挪到窗口要横穿一段空隙，
+   * 这一段空隙若直接收窗，读者还没挪到窗口窗口就没了。
+   * 这里记下指针实际落在哪一头，收窗前按这份实情判断，不凭印象。
+   */
+  const zone = useRef({ rail: false, browser: false })
 
   // 循环内部用 ref 记账：每帧只读，不触发 React 更新。
   const loop = useRef({
@@ -111,6 +150,9 @@ export function useSunflowerContents(
   const hover = useCallback((index: number | null) => {
     loop.current.hover = index
     loop.current.held = index !== null
+    // 记住最后指着的那一章：读者把指针挪进窗口读时，
+    // 窗口里要继续显示这一章，不能换成轨道上正在播的那一章。
+    if (index !== null) setReadIndex(index)
     setHoverIndex(index)
   }, [])
 
@@ -140,10 +182,63 @@ export function useSunflowerContents(
     if (state.hover === null) state.held = false
   }, [])
 
-  // 指着卡片墙这一片时，下方的窗口浮出来；移开即收回。
-  const hoverRail = useCallback((value: boolean) => {
-    setRailHover(value)
+  /**
+   * 撤掉待收的定时器。
+   *
+   * 指针重新落回卡片墙或窗口时调用，窗口不收。
+   */
+  const cancelClose = useCallback(() => {
+    if (closing.current !== undefined) {
+      window.clearTimeout(closing.current)
+      closing.current = undefined
+    }
   }, [])
+
+  /**
+   * 指针此刻是否落在这片里（卡片墙或窗口）。
+   *
+   * 收窗前先问一句：读者还在不在这一片？还在就不收。
+   * 落点由两头的进入离开事件记下，不靠坐标推算，
+   * 指针横穿中间那段空隙时两边都是「不在」，窗口靠这段时间续命。
+   */
+  const pointerInside = useCallback(() => zone.current.rail || zone.current.browser, [])
+
+  /** 指针彻底离开这一片（卡片墙与窗口都不在）时，窗口才收回。 */
+  const scheduleClose = useCallback(() => {
+    cancelClose()
+    closing.current = window.setTimeout(() => {
+      closing.current = undefined
+      // 指针在这段时间里可能又挪回了卡片墙或窗口，那就不收。
+      if (pointerInside()) return
+      setRailHover(false)
+      setWindowHover(false)
+      // 读者彻底离开这一片，记住的章节也一并放下，
+      // 下一次进来时窗口跟的是轨道正在播的那一章。
+      setReadIndex(null)
+    }, CLOSE_GRACE_MS)
+  }, [cancelClose, pointerInside])
+
+  // 指着卡片墙这一片时，下方的窗口浮出来。
+  const hoverRail = useCallback((value: boolean) => {
+    zone.current.rail = value
+    if (value) {
+      cancelClose()
+      setRailHover(true)
+      return
+    }
+    scheduleClose()
+  }, [cancelClose, scheduleClose])
+
+  // 指针挪进窗口读正文时窗口保持浮出，读者不会因为移开卡片而失去这一章。
+  const hoverWindow = useCallback((value: boolean) => {
+    zone.current.browser = value
+    if (value) {
+      cancelClose()
+      setWindowHover(true)
+      return
+    }
+    scheduleClose()
+  }, [cancelClose, scheduleClose])
 
   useEffect(() => {
     const node = rail.current
@@ -307,12 +402,15 @@ export function useSunflowerContents(
     return () => observer.disconnect()
   }, [rail, reduced])
 
+  // 组件拆掉时把待收的定时器撤掉，别在页面走了还去改状态。
+  useEffect(() => cancelClose, [cancelClose])
+
   const activeIndex = openIndex !== null
     ? (openIndex === 0 ? 0 : openIndex - 1)
     : (hoverIndex ?? playIndex)
 
   return {
-    playIndex, playItem, hoverIndex, openIndex, activeIndex, visible, seen, railHover,
-    hover, open, close, enterWindow, leaveWindow, hoverRail,
+    playIndex, playItem, hoverIndex, readIndex, openIndex, activeIndex, visible, seen, railHover, windowHover,
+    hover, open, close, enterWindow, leaveWindow, hoverRail, hoverWindow,
   }
 }

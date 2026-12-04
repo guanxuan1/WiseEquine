@@ -8,22 +8,25 @@ import './sunflower-contents.css'
 export function SunflowerContents() {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const rail = useRef<HTMLDivElement>(null)
-  const { playIndex, playItem, hoverIndex, openIndex, activeIndex, seen, railHover,
-    hover, enterWindow, leaveWindow, open, close, hoverRail } =
-    useSunflowerContents(contentsChapters.length, reduced, rail)
   const dialog = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLDivElement>(null)
+  const { playIndex, playItem, hoverIndex, readIndex, openIndex, activeIndex, seen, railHover, windowHover,
+    hover, enterWindow, leaveWindow, open, close, hoverRail, hoverWindow } =
+    useSunflowerContents(contentsChapters.length, reduced, rail)
   const entries = contentsChapters
   // openIndex 为 null 表示窗口未固定；0 是“整篇”，1 号起才是九章。
   const whole = openIndex === 0
   // 固定打开的一章优先，否则显示轨道上此刻停在阅读位置的那一章。
   const pinned = openIndex === null || openIndex === 0 ? null : entries[openIndex - 1]
-  // 指着哪张卡片，窗口里就显示哪一章。
-  // 没有点开固定时，窗口跟着指针走；鼠标只是扫过卡片墙而没落在某一张上，
-  // 就退回轨道上正在播放的那一章。
-  const showing = pinned ?? (hoverIndex !== null ? entries[hoverIndex] : entries[playIndex])
-  // 下方的窗口只在指着卡片墙这一片时浮出来，不常驻。
-  const expanded = openIndex !== null || (seen && railHover)
+  // 指针指着哪张卡片，窗口里就显示哪一章。
+  // 没有点开固定时，窗口跟着指针走；指针挪进窗口读时，
+  // 窗口里继续显示读者最后指着的那一章，不换页。
+  // 指针只是扫过卡片墙而没落在某一张上，就退回轨道上正在播放的那一章。
+  const showing = pinned
+    ?? (hoverIndex !== null ? entries[hoverIndex] : entries[readIndex ?? playIndex])
+  // 下方的窗口在指着卡片墙或指着窗口本身时浮出来，不常驻。
+  // 读者把指针挪进窗口读，窗口不收；指针彻底离开这一片才收。
+  const expanded = openIndex !== null || (seen && (railHover || windowHover))
 
   // 详情窗口打开时把焦点移入，按 Esc 关闭。
   useEffect(() => {
@@ -108,12 +111,15 @@ export function SunflowerContents() {
     </div>
 
     {/* 浏览器窗口：指着哪张卡片，窗口里就显示哪一章。
-        窗口不常驻，指针离开卡片墙即收回。 */}
+        窗口不常驻，指针离开卡片墙与窗口这一片即收回；
+        读者把指针挪进窗口读时窗口不收，指针彻底离开窗口才收。
+        收起时窗口压成一条边，指针划过那一线不应把窗口叫出来，
+        所以只有窗口开着的时候才听指针进入这一片。 */}
     <div className="sunflower-contents__browser" data-open={expanded || undefined}
       role="dialog" aria-modal="false"
       aria-labelledby="sunflower-contents-dialog-title" ref={dialog} tabIndex={-1}
-      onMouseEnter={enterWindow}
-      onMouseLeave={leaveWindow}>
+      onMouseEnter={expanded ? () => { hoverWindow(true); enterWindow() } : undefined}
+      onMouseLeave={expanded ? () => { hoverWindow(false); leaveWindow() } : undefined}>
       <div className="sunflower-contents__bodyframe">
       {/* 工具条与地址栏已撤下，改由窗口右上角的锁形图标回到「整篇」，
           图标之外不再显示任何文字。 */}
