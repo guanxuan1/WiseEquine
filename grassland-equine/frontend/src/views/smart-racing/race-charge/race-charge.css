@@ -1,0 +1,245 @@
+@reference "../../../styles/global.css";
+
+/*
+ * 报头的「双马对冲」开场。
+ *
+ * 画面：左右两块半屏，各铺满一半、整幅高。
+ *   左边 = 左边马.jpg → 整幅向右平移，向着中缝冲
+ *   右边 = 右边马.jpg → 整幅向左平移，向着中缝冲
+ *
+ * 动效分两段：
+ *
+ *   第一段 --race-dash 0 → 1
+ *     两块画面**真的横向平移** —— 左边那张向右推、右边那张向左推，
+ *     两匹马迎着对方跑到中缝上撞出一道光，镜头同时推近。
+ *     这里刻意不用 clip-path 挤压：挤压像剪刀剪裁，读不出「在对冲」。
+ *
+ *   第二段 --race-reveal 0 → 1
+ *     这一层画面被一枚**柔边光圈**从中间挖开 ——
+ *     与首页「给草原上的白马建档」那页的 iris 揭示同源
+ *     （views/home/chapter-transitions.css 的 radial-gradient 遮罩）。
+ *     挖掉的地方露出下面那层纸面（.portal-smart__iris），
+ *     于是两匹马被「收」进纸面里，纸面从中间漫出来，像撞开一道门。
+ *
+ * 变量由滚动驱动（见 RaceCharge.tsx）：
+ *   --race-dash    对冲进度 0 → 1：两块画面向中缝平移、镜头推近
+ *   --race-reveal  揭示进度 0 → 1：光圈从中间把画面挖开
+ *   --race-open    揭示进度的 smoothstep（首页 --ease-in 同款）
+ */
+
+.race-charge {
+  position: absolute;
+  inset: 0;
+  /*
+   * 层级在报头里高于纸面层（.portal-smart__iris，z-index 0），
+   * 但低于下面那节赛事概览（z-index 2）。
+   */
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  isolation: isolate;
+
+  /* 首页同款缓动：起步慢、中段快、收尾稳 */
+  --ease: calc(var(--race-dash, 0) * var(--race-dash, 0) * (3 - 2 * var(--race-dash, 0)));
+  /* 镜头推近：马在加速，摄影机跟着走 */
+  --lunge: calc(1.04 + var(--ease) * .14);
+}
+
+/*
+ * 画面层：两块半屏 + 压暗 + 撞线。
+ *
+ * 遮罩把光圈那一块挖掉 —— 挖掉的地方露出下面那层纸面，
+ * 于是「揭开」是画面被擦开，而不是拿纸盖上去，
+ * 与首页那套 iris 揭示同一套做法。
+ *
+ * 圆心在画面正中间，半径随 --race-open 长大：
+ *   0 的时候一点都挖不到（对冲画面完整）；
+ *   1 的时候整块挖穿（纸面完整）。
+ * 纵向半径略大于横向，所以边沿在视口里是一道**很扁的弧** ——
+ * 中间高、两侧略低，正是首页那道 iris 的读法。
+ */
+.race-charge__stage {
+  position: absolute;
+  inset: 0;
+  background: var(--night);
+  -webkit-mask-image: radial-gradient(
+    ellipse calc(132% * var(--race-open, 0)) calc(124% * var(--race-open, 0)) at 50% 50%,
+    transparent 0 100%,
+    #000 100%
+  );
+  mask-image: radial-gradient(
+    ellipse calc(132% * var(--race-open, 0)) calc(124% * var(--race-open, 0)) at 50% 50%,
+    transparent 0 100%,
+    #000 100%
+  );
+}
+
+/* ---------------------------------------------------------------- 面板 */
+
+.race-charge__panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  overflow: hidden;
+  background: var(--night);
+  will-change: transform;
+}
+
+.race-charge__panel--left { left: 0; }
+.race-charge__panel--right { right: 0; }
+
+/*
+ * 图比面板宽 150%：
+ *   左边这块 —— 图整体向右平移，马头（朝右）因此推向中缝
+ *   右边这块 —— 图整体向左平移，马头（朝左）因此推向中缝
+ *
+ * 平移量 16.6%（相对图自身宽度 = 面板宽的 25%），
+ * 图宽留了 50% 余量，所以平移过程中不会在窗口里露出底色 ——
+ * 读起来是「马在跑」，不是「图在滑」。
+ *
+ * object-position 取各自靠中缝的那一侧：
+ *   左边那张图里马群在右半幅（头朝右），所以取 74%
+ *   右边那张图里马群在左半幅（头朝左），所以取 34%
+ */
+.race-charge__shot {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 150%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 50% 50%;
+  display: block;
+  will-change: transform, filter;
+  /* 提亮：素材是低调子逆光，直接铺底会闷成一片黑 */
+  filter: saturate(1.18) contrast(1.1) brightness(calc(1.14 + var(--ease) * .24));
+}
+
+.race-charge__panel--left .race-charge__shot {
+  left: -25%;
+  object-position: 74% 50%;
+  transform-origin: 74% 50%;
+  transform: translate3d(calc(var(--ease) * 16.6%), 0, 0) scale(var(--lunge));
+}
+
+.race-charge__panel--right .race-charge__shot {
+  right: -25%;
+  object-position: 34% 50%;
+  transform-origin: 34% 50%;
+  transform: translate3d(calc(var(--ease) * -16.6%), 0, 0) scale(var(--lunge));
+}
+
+/* ---------------------------------------------------------------- 中缝 */
+
+/*
+ * 撞线：两块画面在中缝交接的那道光。
+ * 它是「对撞」的视觉焦点，也是往下面那节过渡的引子。
+ */
+.race-charge__seam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  z-index: 4;
+  width: 2px;
+  transform: translateX(-50%) scaleY(var(--ease));
+  transform-origin: center top;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--citron, #d2ff00) 0%, transparent 18%),
+    color-mix(in srgb, var(--citron, #d2ff00) 86%, transparent) 58%,
+    transparent 100%
+  );
+  opacity: calc(var(--ease) * (1 - var(--race-open, 0)));
+  pointer-events: none;
+}
+
+/* 缝两侧的柔光，让「撞线」更有能量 */
+.race-charge__seam::before {
+  content: "";
+  position: absolute;
+  inset: -20px -70px;
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--citron, #d2ff00) 30%, transparent) 0%, transparent 70%);
+  opacity: calc(var(--ease) * (1 - var(--race-open, 0)));
+}
+
+/* ---------------------------------------------------------------- 压暗 */
+
+/*
+ * 画面压暗：主要压**下方**（标题压在这一带），
+ * 中缝方向保持通透，让视线自然落在对撞点上。
+ */
+.race-charge__shade {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    linear-gradient(0deg, rgb(11 15 9 / .9) 0%, rgb(11 15 9 / .55) 26%, rgb(11 15 9 / .12) 52%, transparent 74%),
+    linear-gradient(90deg, rgb(11 15 9 / .5) 0%, rgb(11 15 9 / .16) 34%, transparent 62%);
+}
+
+/* ---------------------------------------------------------------- 窄屏 */
+
+/*
+ * 窄屏：改成上下对冲更符合竖屏阅读 ——
+ * 上半屏是左边那张图向下冲，下半屏是右边那张图向上冲。
+ */
+@media (max-width: 48rem) {
+  .race-charge__panel {
+    width: 100%;
+    height: 50%;
+  }
+
+  .race-charge__panel--left { top: 0; bottom: auto; }
+  .race-charge__panel--right { top: auto; bottom: 0; }
+
+  .race-charge__shot {
+    width: 100%;
+    height: 150%;
+  }
+
+  .race-charge__panel--left .race-charge__shot {
+    left: 0;
+    top: -25%;
+    object-position: 62% 62%;
+    transform-origin: 50% 62%;
+    transform: translate3d(0, calc(var(--ease) * 16.6%), 0) scale(var(--lunge));
+  }
+
+  .race-charge__panel--right .race-charge__shot {
+    right: 0;
+    top: auto;
+    bottom: -25%;
+    object-position: 38% 38%;
+    transform-origin: 50% 38%;
+    transform: translate3d(0, calc(var(--ease) * -16.6%), 0) scale(var(--lunge));
+  }
+
+  .race-charge__seam {
+    top: 50%;
+    bottom: auto;
+    left: 0;
+    right: 0;
+    width: auto;
+    height: 2px;
+    transform: translateY(-50%) scaleX(var(--ease));
+    transform-origin: center left;
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--citron, #d2ff00) 0%, transparent 18%),
+      color-mix(in srgb, var(--citron, #d2ff00) 86%, transparent) 58%,
+      transparent 100%
+    );
+  }
+
+  .race-charge__seam::before { inset: -70px -20px; }
+}
+
+/* 尊重减弱动效：静态呈现两块画面对冲的姿态 */
+@media (prefers-reduced-motion: reduce) {
+  .race-charge__panel--left .race-charge__shot,
+  .race-charge__panel--right .race-charge__shot { transform: scale(1.06); }
+  .race-charge__seam { opacity: .5; }
+}

@@ -1,0 +1,246 @@
+@reference "../../../styles/global.css";
+
+/*
+ * 跑姿分析弹框。
+ *
+ * 参照站（landonorris.com）的调子：
+ * 不用圆角卡片，靠 1px 细线分区；数字用等宽字形；强调色只在酸绿。
+ * 弹框本身是暗底 —— 它压在亮色的成绩档案区上面，亮底会糊成一片。
+ */
+
+.gait-dialog {
+  width: min(64rem, 100vw);
+  max-width: 100vw;
+  height: auto;
+  max-height: min(90svh, 52rem);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  color: var(--ivory);
+  background: var(--night);
+  overflow: visible;
+}
+
+.gait-dialog::backdrop {
+  background: rgb(11 15 9 / .74);
+}
+
+/* 面板：淡入 + 轻微上浮，遮罩压暗后画面才不会跳 */
+.gait-dialog__panel {
+  display: flex;
+  flex-direction: column;
+  max-height: min(90svh, 52rem);
+  overflow: hidden;
+}
+
+/* ---------------------------------------------------------------- 抬头 */
+
+.gait-dialog__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.4rem;
+  padding: clamp(1.2rem, 2.4vw, 2rem) clamp(1.2rem, 2.6vw, 2.2rem) clamp(.9rem, 1.8vw, 1.4rem);
+  border-bottom: 1px solid color-mix(in srgb, var(--ivory) 22%, transparent);
+}
+
+.gait-dialog__kicker {
+  margin: 0;
+  color: var(--citron);
+  font: 700 .74rem/1.2 var(--display);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.gait-dialog__title {
+  margin: .35rem 0 0;
+  font: 700 clamp(1.4rem, 2.6vw, 2.2rem)/1.1 var(--display);
+  letter-spacing: -.035em;
+}
+
+.gait-dialog__close {
+  flex: 0 0 auto;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 1px solid color-mix(in srgb, var(--ivory) 26%, transparent);
+  border-radius: 50%;
+  color: var(--ivory);
+  background: none;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color .3s ease, color .3s ease, background .3s ease;
+}
+
+.gait-dialog__close:hover {
+  border-color: var(--citron);
+  color: var(--night);
+  background: var(--citron);
+}
+
+.gait-dialog__close:focus-visible {
+  outline: 2px solid var(--citron);
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------------- 正文 */
+
+.gait-dialog__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: clamp(1.2rem, 2.6vw, 2.2rem);
+}
+
+/* 成绩摘要：三项并排，数字用等宽字形 */
+.gait-dialog__figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: .8rem 1.4rem;
+  margin: 0 0 clamp(1.2rem, 2.4vw, 1.8rem);
+}
+
+.gait-dialog__figures > div {
+  padding-top: .55rem;
+  border-top: 1px solid color-mix(in srgb, var(--ivory) 20%, transparent);
+}
+
+.gait-dialog__figures dt {
+  color: var(--smoke);
+  font-size: .76rem;
+}
+
+.gait-dialog__figures dd {
+  margin: .25rem 0 0;
+  font: 700 1.02rem/1.35 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 跑姿读数：结论先给，再给依据 */
+.gait-dialog__verdict {
+  margin: 0 0 .8rem;
+  font: 700 clamp(1.05rem, 1.5vw, 1.3rem)/1.5 var(--display);
+  letter-spacing: -.02em;
+}
+
+.gait-dialog__stance {
+  margin: 0 0 1.3rem;
+  padding-left: 1rem;
+  border-left: 2px solid var(--citron);
+  color: var(--smoke);
+  font-size: .95rem;
+  line-height: 1.8;
+}
+
+/* 图组：蹄序图 + 惯性信号波形 */
+.gait-dialog__charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem clamp(1rem, 2vw, 1.6rem);
+  margin: 0 0 clamp(1.2rem, 2.4vw, 1.8rem);
+}
+
+/* 图内是亮底，跟弹框的暗底反差。
+   画布由 features/breeding/gait/GaitCharts 绘制，这里只管版式。 */
+.gait-dialog__charts .gait-chart {
+  margin: 0;
+}
+
+.gait-dialog__charts .gait-chart canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 760 / 240;
+  border-radius: 8px;
+  background: #fcfcfa;
+}
+
+.gait-dialog__charts .gait-chart figcaption {
+  margin-top: .4rem;
+  color: var(--smoke);
+  font-size: .76rem;
+}
+
+/* 落蹄间隔：一条一条排开，节奏差异一眼可见 */
+.gait-dialog__gaps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin: 0 0 clamp(1.2rem, 2.4vw, 1.8rem);
+  padding: 0;
+  list-style: none;
+}
+
+.gait-dialog__gaps li {
+  padding: .35rem .7rem;
+  border: 1px solid color-mix(in srgb, var(--ivory) 24%, transparent);
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.gait-dialog__gaps li:first-child {
+  border-color: var(--citron);
+  color: var(--citron);
+}
+
+/* 技术要点：一条一条列，不用圆角卡 */
+.gait-dialog__tips {
+  display: grid;
+  gap: .55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gait-dialog__tips li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: .7rem;
+  align-items: baseline;
+  padding-top: .55rem;
+  border-top: 1px solid color-mix(in srgb, var(--ivory) 16%, transparent);
+  color: var(--smoke);
+  font-size: .88rem;
+  line-height: 1.7;
+}
+
+.gait-dialog__tips li::before {
+  content: "";
+  width: 3px;
+  align-self: stretch;
+  min-height: 1.1em;
+  background: var(--citron);
+}
+
+.gait-dialog__note {
+  margin: clamp(1rem, 2vw, 1.5rem) 0 0;
+  padding-top: .8rem;
+  border-top: 1px solid color-mix(in srgb, var(--ivory) 16%, transparent);
+  color: var(--smoke);
+  font-size: .78rem;
+  line-height: 1.75;
+}
+
+/* ---------------------------------------------------------------- 动效 */
+
+@media (prefers-reduced-motion: no-preference) {
+  .gait-dialog[open] .gait-dialog__panel {
+    animation: gait-dialog-in .32s cubic-bezier(.22, .7, .3, 1);
+  }
+}
+
+@keyframes gait-dialog-in {
+  from { opacity: 0; transform: translateY(1.4rem); }
+  to { opacity: 1; transform: none; }
+}
+
+/* 窄屏：图改为单列，弹框贴底 */
+@media (max-width: 44rem) {
+  .gait-dialog {
+    max-height: 92svh;
+  }
+
+  .gait-dialog__body {
+    padding: 1.1rem;
+  }
+}

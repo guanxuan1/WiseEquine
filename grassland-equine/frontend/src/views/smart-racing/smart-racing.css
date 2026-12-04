@@ -1,0 +1,1046 @@
+@reference "../../styles/global.css";
+
+/* 智慧赛事页沿用门户的暗色底与象牙白纸面，色彩只取自全局令牌。 */
+.portal-smart {
+  --smart-paper: var(--ivory);
+  --smart-text: var(--ink);
+  --smart-muted: var(--olive);
+  --smart-line: color-mix(in srgb, var(--smart-text) 26%, var(--smart-paper));
+  /* 卡片弧度取自 Lando Norris 站：大圆角（约 3.3rem）+ 穹顶 clip-path */
+  --smart-radius: clamp(1.4rem, 2.6vw, 2.4rem);
+  --smart-radius-lg: clamp(2rem, 3.8vw, 3.316rem);
+  --smart-radius-sm: clamp(.5rem, .8vw, .74rem);
+
+  /* ---- 参照站（landonorris.com）的实际用色与节奏 ---- */
+  --ref-paper:      #fcfcfa;
+  --ref-paper-warm: #f5f5f0;
+  --ref-paper-deep: #e9eae4;
+  --ref-paper-mist: #e7e7dd;
+  --ref-ink:        #282c20;
+  --ref-ink-deep:   #111112;
+  --ref-ink-soft:   #535450;
+  --ref-ink-faint:  #92948d;
+  --ref-acid:       #d2ff00;
+  --ref-rule:       #b4b8a5;
+  --ref-moss:       #b2c73a;
+
+  /* 参照站的缓动与时长：慢起步、快收尾 */
+  --ref-cubic:    cubic-bezier(.65, .05, 0, 1);
+  --ref-duration: .75s;
+  --ref-ease:     var(--ref-duration) var(--ref-cubic);
+  --ref-marquee:  30s;
+
+  /*
+   * 顶部让位高度。页内其它 sticky 元素与锚点都要按它让位，
+   * 否则滚动时会被压住或穿模。
+   *
+   * 板块导航条已移除，现在页内没有任何吸顶元素，
+   * 所以只有一份基础留白（篇内目录与锚点各加一点间距）。
+   */
+  --smart-rail-h: 0px;
+
+  /* 字号阶：负字距是参照站标题的关键 */
+  --ref-section-pad: clamp(3.5rem, 6.5vw, 6.5rem);
+  --ref-gutter:      clamp(1rem, 1.2vw, 1.25rem);
+
+  color-scheme: light;
+  background: var(--smart-paper);
+  color: var(--smart-text);
+}
+
+.portal-smart :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.portal-smart [tabindex="-1"]:focus { outline: none; }
+
+/* ---------------------------------------------------------------- 报头 */
+
+/*
+ * 参照站的报头是「暗底 + 巨大标题压在一张画面上」，
+ * 画面本身用 clip-path 椭圆揭示，标题靠负字距拉开层级。
+ */
+.portal-smart__masthead {
+  position: sticky;
+  top: 0;
+  /*
+   * 层级低于下面那节赛事概览（z-index 2）：
+   * 报头钉在视口顶，直到跑道走完才被壳推走。
+   */
+  z-index: 1;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  /* 报头高度：整幅高，让对冲画面有足够呼吸，标题不压死画面 */
+  height: 100dvh;
+  color: var(--ivory);
+  /*
+   * 底色是**透明**的：夜景底色压在 race-charge 的画面层上，
+   * 而那一层带光圈遮罩，挖掉的地方要能透出下面那层纸面。
+   * 报头自己若是实底，就会把纸面整块盖住，揭示就看不见了。
+   */
+  background: transparent;
+  /*
+   * 报头钉在视口里，会整块压住下面那节，
+   * 所以这里不接事件，免得挡住下面那节的点击。
+   */
+  pointer-events: none;
+}
+
+/*
+ * 标题随光圈张开而退场：
+ * 揭示段里纸面正从画面中间漫出来，标题就该像墨迹一样淡掉。
+ */
+.portal-smart__masthead-type {
+  opacity: clamp(0, calc(1 - var(--race-open, 0) * 1.8), 1);
+}
+
+/*
+ * 标题随揭示淡出：
+ * 揭示段里概览正从视口底升上来，标题就该像墨迹一样退掉。
+ */
+.portal-smart__masthead-type {
+  opacity: clamp(0, calc(1 - var(--race-reveal, 0) * 2.2), 1);
+  pointer-events: auto;
+}
+
+/*
+ * 对冲画面的承载位。
+ *
+ * 报头是 sticky 的，但光靠 sticky 会让它**永远钉在视口顶** ——
+ * 因为它的父容器是整页，页面滚到哪儿它都跟着走，
+ * 后面的赛事管理内容就被压在下面了。
+ *
+ * 解法：给报头外面套一层壳，壳比报头高出一截「跑道」。
+ * 报头在壳里 sticky，壳还有多高，报头就能钉住多久；
+ * 壳滚完后报头被推走，对冲画面退场，赛事管理区接管。
+ */
+.portal-smart__masthead-shell {
+  position: relative;
+  /*
+   * 层级要**低于**下面那节赛事概览（z-index 2）：
+   * 概览的纸面靠这层的 z-index 差从中间长出来盖住画面。
+   */
+  z-index: 1;
+}
+
+/*
+ * 跑道：壳的底部留出一段空白。
+ * 这段高度就是对冲动画播完所需的滚动量：
+ *   前段 = 两匹马对冲（--race-dash）
+ *   末段 = 一整屏的揭示行程，赛事概览正好从视口底升到视口顶
+ */
+.portal-smart__masthead-runway {
+  /*
+   * 跑道 = 两屏：
+   *   第一屏（对冲段）—— 两匹马从中缝两头跑到一起；
+   *   第二屏（揭示段）—— 光圈从画面中间长出来，把画面盖成纸面。
+   *
+   * 跑道走完时，报头正好被壳推走，
+   * 下面那节赛事概览紧跟着从视口底升上来 —— 纸面接纸面，无缝。
+   */
+  height: 200dvh;
+}
+
+/*
+ * 报头自己不再压暗：暗调交给 race-charge 画面层里的压暗层，
+ * 那一层带光圈遮罩，压暗只留在没被揭开的地方。
+ */
+.portal-smart__masthead::after {
+  content: none;
+}
+
+/* 报头标题区：贴左下，巨大字号压住画面一角 */
+.portal-smart__masthead-type {
+  position: relative;
+  z-index: 1;
+  align-self: end;
+  max-width: 100rem;
+  width: 100%;
+  margin-inline: auto;
+  padding: clamp(3.2rem, 8vw, 8.5rem) var(--margin) clamp(2.4rem, 5.4vw, 5rem);
+}
+
+.portal-smart__kicker {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  color: var(--citron);
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+/* kicker 后接一道细线，指向画面深处 */
+.portal-smart__kicker::after {
+  content: "";
+  flex: 1;
+  max-width: 9rem;
+  height: 1px;
+  background: color-mix(in srgb, var(--citron) 55%, transparent);
+}
+
+/* 主标题：巨标，负字距。参照站的 -2.5 ~ -3.3px 是「高级感」来源 */
+.portal-smart__masthead h1 {
+  margin-top: .9rem;
+  font: 700 clamp(2.1rem, 4vw, 3.5rem)/1 var(--display);
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+
+/* 英文署名：衬线点缀，参照站用 Brier 的少数段落 */
+.portal-smart__english {
+  margin-top: .5rem;
+  color: var(--smoke);
+  font: 400 clamp(1rem, 1.9vw, 1.5rem)/1.15 var(--ref-display);
+  letter-spacing: .02em;
+}
+
+.portal-smart__subtitle {
+  max-width: 32rem;
+  margin-top: 1.5rem;
+  padding-left: 1.1rem;
+  border-left: 2px solid var(--citron);
+  color: var(--smoke);
+  font-size: clamp(.95rem, 1.3vw, 1.15rem);
+  line-height: 1.85;
+}
+
+/*
+ * 板块大标题：参照站的字号阶里，区块标题用 97.5px/700/字距 -2.92px。
+ * 这里做成「编号 + 标题 + 英文」一行的编辑式标题条。
+ */
+.portal-smart__section-title {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: .9rem;
+  margin-bottom: clamp(1.8rem, 3.6vw, 3rem);
+  padding-top: 1rem;
+  border-top: 3px solid var(--citron);
+  font: 700 clamp(1.45rem, 2.1vw, 2rem)/1.2 var(--display);
+  letter-spacing: -.035em;
+}
+
+/* 标题左侧的竖线，呼应导语块的引线 */
+.portal-smart__section-title::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 3px;
+  height: .78em;
+  background: var(--citron);
+  transform: translateY(.02em);
+}
+
+/* ============================================================ 赛事概览 */
+/*
+ * 参照站（landonorris.com）的做法：用 1px 线分区、靠字号与字距做层级，
+ * 不用阴影与厚重圆角卡片。这里的指标条与赛季时间线都按这个语言重排。
+ */
+
+/*
+ * 报头下方的内容：整块粘在视口里，随滚动从报头下方「升」上来。
+ *
+ * 揭示语言跟首页「牧场手记」一致（views/home/chapter-transitions.css）：
+ *   报头里那层画面被一道柔边光圈从下往上吃掉，
+ *   纸面内容同时从视口底升上来，两者叠在一起就是「撞开一道门」。
+ *
+ * 层级：概览 z-index 2，报头 z-index 3 ——
+ *   报头里那层画面（带遮罩）在上面，被遮罩镂空的地方就露出概览。
+ */
+.portal-smart__overview {
+  position: relative;
+  z-index: 2;
+  background: var(--smart-paper);
+  max-width: 100rem;
+  margin-inline: auto;
+  padding: clamp(3rem, 6.4vw, 6.4rem) var(--margin) clamp(2.6rem, 5vw, 4.6rem);
+}
+
+/*
+ * 揭示段里纸面内容的显影（首页那套「墨迹随进度显形」）：
+ * 光圈张开一点，纸面上的字才慢慢浮出来。
+ *
+ * 同时把内容抬到光圈层之上：光圈只负责吃掉画面，
+ * 纸面内容始终压在它上面，两层合起来才是「揭开」。
+ */
+.portal-smart__overview > * {
+  position: relative;
+}
+
+
+/*
+ * 揭示段的「门」。
+ *
+ * 一枚柔边光圈从画面中间长出来，把报头里那层对冲画面盖住，
+ * 纸面内容顺着它漫上来 —— 与首页「给草原上的白马建档」那页的
+ * iris 揭示同源（views/home/chapter-transitions.css）：
+ *     clip-path: ellipse(Rx% Ry% at X% Y%)
+ *
+ * 层级：报头 z-index 1，这一层 z-index 2，概览内容 z-index 3 ——
+ * 光圈在画面上盖住两匹马，纸面内容压在光圈之上字才读得到。
+ *
+ * 椭圆很宽、纵向半径略大于横向，所以边沿在视口里是一道**很扁的弧** ——
+ * 中间高、两侧略低，正是首页那道 iris 的读法。
+ */
+.portal-smart__iris {
+  /*
+   * fixed：这一层要始终贴着视口，光圈的圆心才在画面正中。
+   * 层级在报头壳里最低（z-index 0，报头 z-index 1）：
+   * 对冲画面（race-charge）压在上面，而画面自己带一层遮罩，
+   * 遮罩挖掉的地方就露出这一层纸面。
+   * 这样「揭开」是画面被擦开，而不是拿纸盖上去 ——
+   * 与首页那套 iris 揭示同一套做法。
+   */
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--smart-paper);
+  /*
+   * 圆心在画面正中间，半径随 --race-open 长大：
+   *   0 的时候一点都看不见（对冲画面完整）；
+   *   1 的时候整块铺满（纸面完整）。
+   *
+   * 纵向半径略大于横向，所以边沿在视口里是一道**很扁的弧** ——
+   * 中间高、两侧略低，正是首页那道 iris 的读法。
+   */
+  clip-path: ellipse(
+    calc(132% * var(--race-open, 0)) calc(124% * var(--race-open, 0)) at 50% 50%
+  );
+}
+
+/*
+ * 弧边上的暖光：光圈张开时沿着边沿漏出的一圈光，
+ * 读起来像「画面被撞开一道口子，里面透着光」。
+ */
+.portal-smart__iris::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse calc(132% * var(--race-open, 0)) calc(124% * var(--race-open, 0)) at 50% 50%,
+    transparent 0 96%,
+    color-mix(in srgb, var(--citron, #d2ff00) 55%, transparent) 99.2%,
+    transparent 100%
+  );
+  opacity: calc(var(--race-open, 0) * (1 - var(--race-open, 0) * .55));
+}
+
+/*
+ * 光圈边沿再罩一层柔光：揭开处是「软」的，
+ * 不是一道剪出来的硬边 —— 首页那套 iris 的质感就在这儿。
+ */
+.portal-smart__iris::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse calc(132% * var(--race-open, 0)) calc(124% * var(--race-open, 0)) at 50% 50%,
+    transparent 0 88%,
+    rgb(246 245 233 / .55) 97%,
+    transparent 100%
+  );
+}
+
+/* ------------------------------------------------------------ 概览抬头 */
+
+.portal-smart__overview-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+  gap: clamp(1.2rem, 3vw, 3.4rem);
+  align-items: end;
+  padding-bottom: clamp(1.1rem, 2vw, 1.6rem);
+  border-bottom: 1px solid var(--smart-text);
+}
+
+.portal-smart__overview-kicker {
+  display: flex;
+  align-items: baseline;
+  gap: .7rem;
+  color: var(--smart-muted);
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.portal-smart__overview-kicker span:first-child {
+  color: var(--olive);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 大标题：负字距是这一层「高级感」的来源 */
+.portal-smart__overview-title {
+  margin-top: .5rem;
+  font: 700 clamp(1.6rem, 3.1vw, 2.75rem)/1.1 var(--display);
+  letter-spacing: -.035em;
+}
+
+.portal-smart__overview-lead {
+  color: var(--smart-muted);
+  font-size: clamp(.92rem, 1.05vw, 1.02rem);
+  line-height: 1.85;
+}
+
+/* ------------------------------------------------------- 指标条：细线分区 */
+
+/*
+ * 参照站的做法：数字是主角，标签退到上方的小字。
+ * 每一格用一条顶线与左侧竖线切分，不做阴影与圆角卡。
+ */
+.portal-smart__figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  margin: 0;
+  border-bottom: 1px solid var(--smart-text);
+}
+
+.portal-smart__figure {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding: clamp(1.8rem, 3.2vw, 2.8rem) clamp(1rem, 2vw, 1.8rem) clamp(1.5rem, 2.6vw, 2.2rem);
+  border-left: 1px solid var(--smart-line);
+}
+
+/* 每格顶部的酸绿短线，悬停时延伸 */
+.portal-smart__figure::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  height: 3px;
+  background: var(--citron);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .6s var(--ref-cubic);
+}
+
+.portal-smart__figure:hover::before { transform: scaleX(1); }
+
+.portal-smart__figure:first-child { border-left: 0; }
+
+.portal-smart__figure-label {
+  color: var(--smart-muted);
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.portal-smart__figure-body {
+  display: flex;
+  flex-direction: column;
+  gap: .8rem;
+  margin: 0;
+}
+
+.portal-smart__figure-value {
+  display: flex;
+  align-items: baseline;
+  gap: .45rem;
+}
+
+/* 巨号数字：参照站的字号阶用 700 字重 + 紧字距 */
+.portal-smart__figure-value b {
+  font: 700 clamp(2rem, 3.7vw, 3.1rem)/1 var(--display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.055em;
+}
+
+.portal-smart__figure-value i {
+  color: var(--smart-muted);
+  font-size: .88rem;
+  font-style: normal;
+}
+
+.portal-smart__figure-note {
+  max-width: 21rem;
+  padding-top: .8rem;
+  border-top: 1px solid var(--smart-line);
+  color: var(--smart-muted);
+  font-size: .84rem;
+  line-height: 1.75;
+}
+
+/* ------------------------------------------------------- 赛季索引：横向时间线 */
+
+/*
+ * 四个板块的锚点。顶部导航条是 sticky 吸顶，
+ * 不给 scroll-margin 的话，点导航会把板块标题正好推到导航条底下。
+ */
+.portal-smart__overview,
+.portal-smart__events,
+.portal-smart__scene,
+.portal-smart__story,
+.portal-smart__horses {
+  scroll-margin-top: calc(var(--smart-rail-h) + 1rem);
+}
+
+.portal-smart__events,
+.portal-smart__horses {
+  max-width: 100rem;
+  margin-inline: auto;
+  padding: clamp(2.8rem, 6vw, 6rem) var(--margin);
+}
+
+/* ============================================================ 赛事超现场 */
+
+/*
+ * 赛事超现场：横向流动的 AIGC 影像带。
+ *
+ * 抬头沿用概览那套编辑式排版（编号 + 标题 + 导语），
+ * 影像带本身通栏 —— 骑卷要能探出版心，不然两侧的留白会把节奏切碎。
+ */
+.portal-smart__scene {
+  position: relative;
+  z-index: 2;
+  max-width: 100rem;
+  margin-inline: auto;
+  padding: clamp(2.4rem, 5vw, 4.6rem) 0 clamp(2.8rem, 6vw, 6rem);
+  background: var(--smart-paper);
+}
+
+.portal-smart__scene-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+  gap: clamp(1.2rem, 3vw, 3.4rem);
+  align-items: end;
+  padding: 0 var(--margin) clamp(1.4rem, 2.6vw, 2rem);
+  border-bottom: 1px solid var(--smart-text);
+}
+
+.portal-smart__timeline {
+  margin-top: clamp(2.4rem, 5vw, 4.2rem);
+}
+
+.portal-smart__timeline-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: .9rem;
+  border-bottom: 1px solid var(--smart-text);
+}
+
+.portal-smart__timeline-head h3 {
+  font: 700 clamp(1.1rem, 1.6vw, 1.4rem)/1.3 var(--display);
+  letter-spacing: -.015em;
+}
+
+.portal-smart__timeline-head span {
+  color: var(--smart-muted);
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.portal-smart__timeline-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.portal-smart__timeline-item {
+  display: grid;
+  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+  gap: clamp(1rem, 2.4vw, 2.4rem);
+  padding: clamp(1.4rem, 2.6vw, 2.1rem) 0;
+  border-bottom: 1px solid var(--smart-line);
+}
+
+.portal-smart__timeline-item:last-child { border-bottom: 0; padding-bottom: 0; }
+
+/* 年份：数字用等宽字形，超大字号压在左侧成一列刻度 */
+.portal-smart__timeline-year {
+  font: 700 clamp(1.3rem, 2.1vw, 1.9rem)/1 var(--display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.045em;
+}
+
+.portal-smart__timeline-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  min-width: 0;
+}
+
+.portal-smart__timeline-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .5rem 1rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.portal-smart__timeline-note span {
+  color: var(--smart-muted);
+  font-size: .82rem;
+  font-weight: 400;
+}
+
+.portal-smart__timeline-events {
+  display: grid;
+  gap: .1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.portal-smart__timeline-events li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: .6rem 1.4rem;
+  align-items: baseline;
+  padding: .75rem 0;
+  border-top: 1px solid var(--smart-line);
+}
+
+.portal-smart__timeline-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: .98rem;
+  font-weight: 700;
+  line-height: 1.55;
+  transition: color .3s var(--ref-cubic);
+}
+
+.portal-smart__timeline-link:hover {
+  color: var(--olive);
+  text-decoration: underline;
+  text-underline-offset: .24em;
+  text-decoration-thickness: 1px;
+}
+
+.portal-smart__timeline-meta,
+.portal-smart__timeline-heats {
+  color: var(--smart-muted);
+  font-size: .82rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 场次数量做成小小的标签，与赛事名拉开层次 */
+.portal-smart__timeline-heats {
+  min-width: 4.6rem;
+  text-align: right;
+}
+
+/* --------------------------------------------------------------- 赛事 */
+
+.portal-smart__event {
+  margin-bottom: clamp(2.6rem, 5.5vw, 5rem);
+  scroll-margin-top: 2rem;
+}
+
+.portal-smart__event-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  gap: 1rem 2rem;
+  align-items: end;
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--smart-text);
+}
+
+.portal-smart__event-date {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .9rem;
+  color: var(--smart-muted);
+  font-size: .84rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.portal-smart__event-date span { position: relative; }
+.portal-smart__event-date span::before {
+  content: "·";
+  margin-right: .9rem;
+  color: var(--smart-line);
+}
+
+.portal-smart__event h3 {
+  margin-top: .55rem;
+  font: 700 clamp(1.05rem, 1.75vw, 1.6rem)/1.3 var(--display);
+  letter-spacing: -.025em;
+}
+
+.portal-smart__event-english {
+  margin-top: .4rem;
+  color: var(--smart-muted);
+  font-size: .92rem;
+  letter-spacing: .04em;
+}
+
+.portal-smart__event-source {
+  color: var(--smart-muted);
+  font-size: .8rem;
+  text-align: right;
+}
+
+/* --------------------------------------------------------------- 场次 */
+
+.portal-smart__heat {
+  margin-top: clamp(1.6rem, 3.4vw, 2.8rem);
+}
+
+/*
+ * 场次信息条：细线分区，与参照站的「1px 线 + 大量留白」一致。
+ * 不使用圆角卡与阴影，避免和下面的折扇卡片抢注意力。
+ */
+.portal-smart__heat-meta {
+  display: grid;
+  grid-template-columns: minmax(7rem, .5fr) minmax(0, 2fr);
+  gap: .7rem 2rem;
+  align-items: baseline;
+  margin-bottom: clamp(.9rem, 1.8vw, 1.4rem);
+  padding-block: clamp(.9rem, 1.6vw, 1.3rem);
+  border-block: 1px solid var(--smart-line);
+}
+
+.portal-smart__heat-label {
+  font: 700 clamp(1rem, 1.5vw, 1.35rem)/1.25 var(--display);
+  letter-spacing: -.02em;
+}
+
+/*
+ * 场次信息：标签在上、数值在下，四项等宽排开。
+ * 用 1px 线分隔每一项，不用卡片与阴影。
+ */
+.portal-smart__heat-meta dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: .5rem 0;
+  margin: 0;
+}
+
+.portal-smart__heat-meta dl > div {
+  padding-inline: clamp(.7rem, 1.4vw, 1.2rem);
+  border-inline-start: 1px solid var(--smart-line);
+}
+
+.portal-smart__heat-meta dl > div:first-child {
+  padding-inline-start: 0;
+  border-inline-start: 0;
+}
+
+.portal-smart__heat-meta dt {
+  color: var(--smart-muted);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.portal-smart__heat-meta dd {
+  margin: .25rem 0 0;
+  font-size: .95rem;
+  font-weight: 700;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------- 赛事专题 */
+
+/* 专题原本是暗色版面。合并后仍保留这块暗底，让数据页与叙事页在同一页里分得出层次。 */
+.portal-smart__story {
+  --smart-paper: var(--night);
+  --smart-text: var(--ivory);
+  --smart-muted: var(--smoke);
+  color-scheme: dark;
+  max-width: none;
+  margin-inline: 0;
+  padding: clamp(2.8rem, 6vw, 6rem) var(--margin);
+  background: var(--night);
+  color: var(--ivory);
+}
+
+.portal-smart__story-head {
+  max-width: 46rem;
+  margin-bottom: clamp(2.4rem, 5vw, 4.5rem);
+}
+
+.portal-smart__story-english {
+  color: var(--smart-muted);
+  font: 400 clamp(1rem, 1.9vw, 1.5rem)/1.15 var(--body);
+  letter-spacing: .02em;
+}
+
+.portal-smart__story-head h2 {
+  margin-top: .3rem;
+  color: var(--ivory);
+  font: 700 clamp(1.7rem, 3.4vw, 3rem)/1.1 var(--display);
+  letter-spacing: -.035em;
+}
+
+.portal-smart__story-subtitle {
+  margin-top: .8rem;
+  color: var(--smart-muted);
+  font-size: clamp(1rem, 1.3vw, 1.15rem);
+}
+
+.portal-smart__story-intro {
+  margin-top: 1.6rem;
+  font: 700 clamp(1.1rem, 1.6vw, 1.5rem)/1.85 var(--display);
+  text-wrap: pretty;
+}
+
+.portal-smart__story-body {
+  display: grid;
+  grid-template-columns: minmax(11rem, .5fr) minmax(0, 1fr);
+  gap: clamp(2.5rem, 7vw, 7rem);
+  align-items: start;
+  max-width: 83rem;
+  margin-inline: auto;
+}
+
+/* 篇内目录 */
+/*
+ * 顶部导航条是 sticky 且吸在视口顶端，篇内目录如果还用 top: 2rem，
+ * 滚动时会从导航条底下穿过去。所以让位到导航条下方。
+ */
+.portal-smart__story-toc {
+  position: sticky;
+  top: calc(var(--smart-rail-h) + 1.5rem);
+  z-index: 1;
+  min-width: 0;
+}
+
+.portal-smart__story-toc-title {
+  padding-top: 1rem;
+  border-top: 1px solid var(--smart-muted);
+  font: 700 1.02rem/1.5 var(--display);
+}
+
+.portal-smart__story-toc ol {
+  max-height: calc(100svh - var(--smart-rail-h) - 6rem);
+  overflow-y: auto;
+  margin: .65rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.portal-smart__story-toc li { border-bottom: 1px solid var(--smart-line); }
+
+.portal-smart__story-toc a {
+  display: flex;
+  gap: .6rem;
+  align-items: baseline;
+  min-height: 44px;
+  padding-block: .65rem;
+  color: var(--smart-muted);
+  font: 400 .9rem/1.6 var(--body);
+  transition: color .3s ease;
+}
+
+.portal-smart__story-toc a span {
+  font-family: var(--condensed);
+  font-variant-numeric: tabular-nums;
+}
+
+.portal-smart__story-toc a:hover { color: var(--smart-text); }
+
+/* 正文 */
+.portal-smart__story-text { min-width: 0; }
+
+.portal-smart__chapter {
+  margin-top: clamp(2rem, 4.6vw, 4.5rem);
+  padding-top: 1.55rem;
+  border-top: 1px solid var(--smart-line);
+  scroll-margin-top: 2.5rem;
+}
+
+.portal-smart__chapter:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.portal-smart__chapter-kicker {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  margin: 0 0 .7rem;
+  color: var(--smart-muted);
+  font: 700 .74rem/1.4 var(--display);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+/* kicker 后接一道细线 */
+.portal-smart__chapter-kicker::after {
+  content: "";
+  flex: 1;
+  max-width: 6rem;
+  height: 1px;
+  background: var(--smart-line);
+}
+
+/*
+ * 章节标题：参照站用衬线做少数强调段落（Brier 28 处），
+ * 这里让章节大标题用衬线栈，与无衬线的正文拉开层级。
+ */
+.portal-smart__chapter h3 {
+  margin: 0 0 1.1rem;
+  color: var(--smart-text);
+  font: 700 clamp(1.2rem, 1.9vw, 1.75rem)/1.3 var(--ref-display);
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+
+/* 章节首字下沉，给正文一个进入点 */
+.portal-smart__chapter > p {
+  margin: .8rem 0 0;
+  font: 400 clamp(1rem, 1.12vw, 1.15rem)/1.98 var(--body);
+}
+
+.portal-smart__chapter > p:first-of-type::first-letter {
+  float: inline-start;
+  margin-inline-end: .12em;
+  color: var(--olive);
+  font: 700 2.1em/.9 var(--ref-display);
+  letter-spacing: -.04em;
+}
+
+/* 交叉引用成绩单的小卡 */
+.portal-smart__chapter-links { margin-top: 1.6rem; }
+
+/*
+ * 交叉引用卡：左侧一道酸绿粗线作锚点，悬停时整块反白。
+ * 参照站不用圆角卡，靠 1px 线与色块区分层级。
+ */
+.portal-smart__chapter-link {
+  display: grid;
+  gap: .35rem;
+  padding: clamp(1rem, 1.8vw, 1.4rem) clamp(1.1rem, 2vw, 1.6rem);
+  border-inline-start: 3px solid var(--citron);
+  background: color-mix(in srgb, var(--forest) 7%, var(--smart-paper));
+  transition: background-color .45s var(--ref-cubic), color .45s var(--ref-cubic);
+}
+
+.portal-smart__chapter-link:hover {
+  background: var(--citron);
+  color: var(--night);
+}
+
+.portal-smart__chapter-link span {
+  color: var(--smart-muted);
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  transition: color .45s var(--ref-cubic);
+}
+
+.portal-smart__chapter-link:hover span { color: var(--olive); }
+
+.portal-smart__chapter-link strong {
+  font: 700 clamp(1.05rem, 1.5vw, 1.25rem)/1.4 var(--display);
+}
+
+.portal-smart__chapter-link em {
+  color: var(--smart-muted);
+  font-size: .84rem;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  transition: color .45s var(--ref-cubic);
+}
+
+.portal-smart__chapter-link:hover em { color: var(--olive); }
+
+/* 章节配图 */
+.portal-smart__chapter-plate { margin: clamp(1.6rem, 3vw, 3rem) 0 0; }
+
+/*
+ * 配图不做圆角：参照站的图片是直角的，
+ * 靠 1px 边框与留白切分版面。
+ */
+.portal-smart__chapter-plate img {
+  width: 100%;
+  display: block;
+  object-fit: cover;
+  border: 1px solid var(--smart-line);
+}
+
+.portal-smart__chapter-plate figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 1rem;
+  padding-top: .6rem;
+  color: var(--smart-muted);
+  font: 400 .79rem/1.55 var(--body);
+}
+
+/* 资料出处 */
+.portal-smart__chapter-sources {
+  display: flex;
+  align-items: baseline;
+  gap: .8rem;
+  margin-top: 1.15rem;
+  color: var(--smart-muted);
+  font: 400 .84rem/1.65 var(--body);
+}
+
+.portal-smart__chapter-sources > span { flex: 0 0 auto; font-weight: 700; }
+
+.portal-smart__chapter-sources ul { margin: 0; padding: 0; list-style: none; }
+
+.portal-smart__chapter-sources li + li { margin-top: .4rem; }
+
+.portal-smart__chapter-sources a {
+  /* 触控目标不小于 44px：出处链接是正文里的行内链接，
+     用 padding 撑出可点区域，不改变行内的文字排布。 */
+  display: inline-block;
+  min-height: 44px;
+  padding-block: .55rem;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .22em;
+  overflow-wrap: anywhere;
+}
+
+.portal-smart__chapter-sources a:hover { color: var(--smart-text); }
+
+/* ------------------------------------------------------------- 响应式 */
+
+@media (max-width: 62rem) {
+  .portal-smart__event-head { grid-template-columns: minmax(0, 1fr); }
+  .portal-smart__event-source { text-align: left; }
+  .portal-smart__heat-meta { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 60rem) {
+  .portal-smart__overview-head { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .portal-smart__overview-lead { max-width: 40rem; }
+}
+
+@media (max-width: 48rem) {
+  .portal-smart__story-body { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
+  .portal-smart__story-toc { position: static; }
+  .portal-smart__story-toc ol { max-height: none; }
+  .portal-smart__timeline-item { grid-template-columns: minmax(0, 1fr); gap: .7rem; }
+  .portal-smart__timeline-events li { grid-template-columns: minmax(0, 1fr) auto; }
+  .portal-smart__timeline-meta { grid-column: 1 / -1; }
+  .portal-smart__timeline-heats { grid-row: 1; grid-column: 2; }
+  .portal-smart__figure { border-left: 0; border-top: 1px solid var(--smart-line); }
+  .portal-smart__figure:first-child { border-top: 0; }
+}
+
+@media (max-width: 44rem) {
+  .portal-smart__horse { transform: none; }
+  .portal-smart__horse:hover { transform: translateY(-8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-smart__horse-photo img,
+  .portal-smart__horse,
+  .portal-smart__timeline-link { transition: none; }
+}
+
+@media print {
+  .race-charge { display: none; }
+}

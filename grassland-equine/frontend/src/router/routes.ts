@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router-dom'
+import { createBrowserRouter, redirect } from 'react-router-dom'
 import { PortalShell } from '../components/layout/PortalShell'
 import { NotFound, PageLoading, RouteError } from './RouteFeedback'
 
@@ -13,8 +13,17 @@ export const router = createBrowserRouter([{
         lazy: async () => ({ Component: (await import('../views/home/PortalHomePage')).default }),
       },
       {
+        // 专题正文已并入 /smart-racing 的「赛事专题」板块，旧链接锚到那一节。
+        path: 'stories/racing',
+        loader: () => redirect('/smart-racing#smart-story'),
+      },
+      {
         path: 'stories/:slug',
         lazy: async () => ({ Component: (await import('../views/story/PortalStoryPage')).default }),
+      },
+      {
+        path: 'smart-racing',
+        lazy: async () => ({ Component: (await import('../views/smart-racing/PortalSmartRacingPage')).default }),
       },
       {
         path: 'notices',
@@ -59,6 +68,10 @@ export const router = createBrowserRouter([{
       {
         path: 'breeding/analysis',
         lazy: async () => ({ Component: (await import('../views/breeding/AnalysisPage')).default }),
+      },
+      {
+        path: 'breeding/gait',
+        lazy: async () => ({ Component: (await import('../views/breeding/GaitPage')).default }),
       },
       { path: '*', Component: NotFound },
     ],

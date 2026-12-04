@@ -6,6 +6,8 @@ export const media = {
   winterHerd: '/media/winter-herd.webp',
   pasture: '/media/pasture.webp',
   racing: '/media/racing.webp',
+  racingLoop: '/media/racing-loop.mp4' as string | null,
+  racingPoster: '/media/racing-loop.webp',
   championFilm: null as string | null,
   film: '/media/grassland-film.mp4' as string | null,
   filmLoop: '/media/grassland-loop.mp4' as string | null,
@@ -28,6 +30,10 @@ export const media = {
   trainingReplay: '/media/track-replay.mp4' as string | null,
   trainingPoster: '/media/track-replay.webp',
   running: '/media/hero.webp',
+  // 报头「双马对冲」用的两张图：已裁成马的竖幅肖像（见 scripts/crop-charge-horses.py），
+  // 直接 cover 铺满左右半屏。左边三匹马群头朝右，右边黄衣骑手头朝左。
+  chargeHorseLeft: '/media/charge-horse-left.webp',
+  chargeHorseRight: '/media/charge-horse-right.webp',
   hoof: '/media/hoof-in-grass.webp',
   dusk: '/media/return-at-dusk.webp',
 }

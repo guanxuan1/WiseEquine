@@ -66,7 +66,8 @@ h1, h2 {
 }
 
 .skip {
-  @apply fixed top-3 left-3 z-20 text-portal-ink;
+  /* z 要高于各页的吸顶条（智慧赛事导航条 z-20），否则聚焦时会被压住 */
+  @apply fixed top-3 left-3 z-40 text-portal-ink;
   background: var(--ivory);
   padding: .6rem 1rem;
   transform: translateY(-200%);

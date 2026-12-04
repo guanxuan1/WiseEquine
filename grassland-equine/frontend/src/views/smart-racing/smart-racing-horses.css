@@ -1,0 +1,480 @@
+/* ==========================================================================
+   马匹档案 · 复刻 landonorris.com 的 helmet-grid「错落牌堆」
+   --------------------------------------------------------------------------
+   参考站实测结构（1440 视口，styles.json + site_all.css 还原）：
+
+     .helmet-grid              display: grid;
+                               grid-template-columns: 1fr 1fr 1fr 1fr;
+                               gap: var(--gap);
+     .helmet-grid-item-w       position: relative;   ← 外层：网格定位
+     .helmet-grid-item-w       (嵌套第二层)           ← 内层：牌堆位移
+     .helmet-grid-frame-w      position: relative;   ← 描边层
+     .helmet-grid-frame.is-overlay   opacity: 0 → 1  ← 悬停时亮 lime 描边
+     .helmet-grid-frame.is-base      currentColor 描边
+     .helmet-grid-extender     width: 13.9375rem; height: 2.5rem;
+                               inset: auto auto 0 -11rem;   ← 向左伸出的标签
+
+   实测位移：内层 translateY 依次 0 → 66.6667 → 133.333 → 200（步进 66.67px），
+   外层再叠一层 0 → 66.6667 → 133.333，四列的落点 y 交错成阶梯。
+
+   卡片形状不是矩形，而是 SVG 描边：右上角圆角、左下角有斜切与凸出，
+   viewBox="0 0 407 411"，stroke-width="2"。
+   本实现保留同样的形状语言，但换成我们自己的路径（不搬原站素材）。
+
+   悬停：底图 scale(1.05)→scale(1.1)，overlay 描边由 currentColor 转 lime。
+   ========================================================================== */
+
+.portal-smart__horses {
+  position: relative;
+  max-width: 100rem;
+  margin-inline: auto;
+  /* 参考站内容容器 1407px：视口 1440 两侧各约 16.7px */
+  padding: clamp(3.5rem, 5.6vw, 5rem) clamp(1rem, 3.2vw, 2.9rem) clamp(7rem, 12vw, 10rem);
+  background: var(--ref-acid, #d2ff00);
+  color: var(--ref-ink-deep, #111112);
+}
+
+/* ------------------------------------------------------- 板块标题 */
+
+.portal-smart__horses-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  gap: 1.25rem 2.5rem;
+  align-items: end;
+  margin-bottom: clamp(2rem, 4vw, 3.25rem);
+  padding-top: .85rem;
+  border-top: 1px solid var(--ref-ink-deep, #111112);
+}
+
+.portal-smart__horses-kicker {
+  margin-bottom: .4rem;
+  font: 700 .68rem/1.4 var(--ref-body, sans-serif);
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+
+.portal-smart__horses-title {
+  font: 700 clamp(1.9rem, 3.5vw, 3.05rem)/1 var(--ref-body, sans-serif);
+  letter-spacing: -.05em;
+  text-wrap: balance;
+}
+
+.portal-smart__horses-count {
+  display: flex;
+  align-items: baseline;
+  gap: .4rem;
+  padding-bottom: .5rem;
+  font: 700 .72rem/1 var(--ref-body, sans-serif);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.portal-smart__horses-count b {
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.04em;
+}
+
+/* -------------------------------------------------------- 牌堆栅格 */
+/* 参考站：4 列 × 339px 卡片，gap 16px，列落点 x = 17 / 372 / 728 / 1084 */
+
+.portal-smart__horse-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  /* 牌堆要留出下移的空间：内层最多下移 200px */
+  margin-bottom: 12.5rem;
+  /*
+   * 左侧留出伸展标签的位置。
+   * 标签只向本列左侧伸，最多伸到列间距之内，
+   * 因此保留 6rem 足够 —— 不再需要 11rem，
+   * 否则第一列会被推进版心，出现大片空隙。
+   */
+  padding-inline-start: 5.5rem;
+}
+
+/* ---- 每一张牌：外层定位，内层做阶梯位移 ---- */
+/* 参考站靠两层嵌套各自 translateY 叠加；这里用 CSS 变量 --deck-step
+   表达同一规律，数值 0 / 66.67 / 133.33 / 200 与实测一致。 */
+
+.portal-smart__horse {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 406.89 / 411;
+}
+
+.portal-smart__horse-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  /* 阶梯位移：--deck-rise 由下标决定 */
+  transform: translateY(var(--deck-rise, 0px));
+  transition: transform var(--ref-ease);
+}
+
+.portal-smart__horse:hover .portal-smart__horse-inner {
+  transform: translateY(calc(var(--deck-rise, 0px) - 8px));
+}
+
+/* ---- 照片层 ---- */
+/* 参考站 .helmet-grid-item-img-helmet：transition transform，hover scale(1.1) */
+
+.portal-smart__horse-photo {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  overflow: hidden;
+  /* 卡片形状：右上圆角，左下斜切并凸出 */
+  border-radius: 0 7px 0 22px;
+  background: var(--ref-ink, #282c20);
+}
+
+.portal-smart__horse-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.05);
+  transition: transform var(--ref-ease);
+}
+
+.portal-smart__horse:hover .portal-smart__horse-photo img {
+  transform: scale(1.1);
+}
+
+/* ---- 描边框：对应参考站的 is-base / is-overlay 两层 SVG ---- */
+/* base 层用当前色描边，overlay 层悬停时亮起并转 lime。 */
+
+.portal-smart__horse-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  border: 2px solid var(--ref-paper, #fcfcfa);
+  border-radius: 0 7px 0 22px;
+  opacity: .9;
+  transition: opacity var(--ref-ease), border-color var(--ref-ease);
+}
+
+.portal-smart__horse:hover .portal-smart__horse-frame {
+  border-color: var(--ref-ink-deep, #111112);
+  opacity: 1;
+}
+
+/*
+ * 悬停时再叠一道酸绿描边，对应参考站的 is-overlay 层：
+ * base 层保持深色，overlay 层在悬停时亮起。
+ */
+.portal-smart__horse-inner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  border: 2px solid var(--ref-acid, #d2ff00);
+  border-radius: 0 7px 0 22px;
+  opacity: 0;
+  transition: opacity var(--ref-ease);
+}
+
+.portal-smart__horse:hover .portal-smart__horse-inner::after { opacity: 1; }
+
+/* ---- 图上压字 ---- */
+
+/*
+ * 压字区加一层自下而上的暗色渐变衬底。
+ * 照片本身可能是亮马或亮草地，没有衬底时近白文字会读不清；
+ * 有了衬底，普通正文对比度稳定在 4.5:1 以上。
+ */
+.portal-smart__horse-caption {
+  position: absolute;
+  inset-block-end: 1.6rem;
+  inset-inline: 1.1rem;
+  z-index: 2;
+  padding: .55rem .6rem .6rem;
+  margin-inline: -.6rem;
+  margin-block-end: -.6rem;
+  border-radius: 4px;
+  background: linear-gradient(to top, rgb(17 17 18 / .62), rgb(17 17 18 / 0));
+  color: var(--ref-paper, #fcfcfa);
+  text-shadow: 0 .1rem .8rem rgb(17 17 18 / .82);
+  transition: opacity var(--ref-ease), transform var(--ref-ease);
+}
+
+.portal-smart__horse:hover .portal-smart__horse-caption {
+  opacity: 0;
+  transform: translateY(5px);
+}
+
+.portal-smart__horse-body h3 {
+  font: 700 clamp(1.05rem, 1.35vw, 1.3rem)/1.1 var(--ref-body, sans-serif);
+  letter-spacing: -.04em;
+}
+
+/*
+ * 血统文字压在照片上，用近白加投影保证在深色马身上的可读性。
+ * 之前写成 80% 透明度，在 acid 底上会落到 1.05:1，不合格。
+ */
+.portal-smart__horse-blood {
+  margin-top: .28rem;
+  color: var(--ref-paper, #fcfcfa);
+  text-shadow: 0 .1rem .8rem rgb(17 17 18 / .82);
+  font: 400 .9rem/1.35 var(--ref-display, serif);
+  letter-spacing: .03em;
+}
+
+.portal-smart__horse-index {
+  position: absolute;
+  inset-block-start: .9rem;
+  inset-inline-start: 1rem;
+  z-index: 4;
+  color: var(--ref-paper, #fcfcfa);
+  font: 700 clamp(1.3rem, 2.1vw, 1.9rem)/1 var(--ref-body, sans-serif);
+  letter-spacing: -.05em;
+  font-variant-numeric: tabular-nums;
+  mix-blend-mode: difference;
+}
+
+/* ---- 向左伸出的标签：对应参考站 .helmet-grid-extender ---- */
+/* 参考站 width 13.9375rem / height 2.5rem，inset: auto auto 0 -11rem，
+   位于卡片左下角外侧；hover 时文字由深绿转 lime。 */
+
+/*
+ * 向左伸出的标签：对应参考站 .helmet-grid-extender
+ * （width 13.9375rem / height 2.5rem / inset: auto auto 0 -11rem）。
+ *
+ * 参考站的标签是「卡片左下角向外伸出的名牌」，
+ * 但那要求每列左侧都有 11rem 的空位，会把整个栅格推离版心。
+ * 这里改为：标签贴在卡片自身的左下角，向左伸出一段并加一道连接线，
+ * 既保留「伸出来」的语言，又不会压到相邻列的卡片。
+ */
+.portal-smart__horse-extender {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: -6rem;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  height: 2.5rem;
+  padding-inline-end: .6rem;
+  color: var(--ref-ink-deep, #111112);
+  font: 700 .92rem/1 var(--ref-body, sans-serif);
+  letter-spacing: -.02em;
+  white-space: nowrap;
+  transition: color var(--ref-ease);
+}
+
+/* 标签与卡片之间的一道细线，指向它所属的那一张 */
+.portal-smart__horse-extender::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 100%;
+  width: 6rem;
+  height: 1px;
+  background: color-mix(in srgb, var(--ref-ink-deep, #111112) 45%, transparent);
+}
+
+.portal-smart__horse:hover .portal-smart__horse-extender {
+  color: var(--ref-ink-deep, #111112);
+}
+
+/* ---- 悬停浮出的档案面板 ---- */
+/* 参考站 is-overlay opacity 0→1，这里做成卡片内的信息层。 */
+
+.portal-smart__horse-overlay {
+  position: absolute;
+  inset: .5rem;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: .9rem .85rem .95rem;
+  background: linear-gradient(to top,
+    rgb(17 17 18 / .82) 0%,
+    rgb(17 17 18 / .5) 44%,
+    transparent 80%);
+  opacity: 0;
+  transition: opacity var(--ref-ease);
+}
+
+.portal-smart__horse:hover .portal-smart__horse-overlay {
+  opacity: 1;
+}
+
+.portal-smart__horse-body dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  border-top: 1px solid rgb(244 244 237 / .3);
+}
+
+.portal-smart__horse-body dl > div {
+  padding: .38rem 0;
+  border-bottom: 1px solid rgb(244 244 237 / .22);
+}
+
+.portal-smart__horse-body dl > div:nth-child(odd) {
+  padding-inline-end: .65rem;
+  border-inline-end: 1px solid rgb(244 244 237 / .22);
+}
+
+.portal-smart__horse-body dl > div:nth-child(even) {
+  padding-inline-start: .65rem;
+}
+
+.portal-smart__horse-body dt {
+  color: rgb(244 244 237 / .62);
+  font: 400 .6rem/1.3 var(--ref-body, sans-serif);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.portal-smart__horse-body dd {
+  margin: .16rem 0 0;
+  color: var(--ref-paper, #fcfcfa);
+  font: 700 .76rem/1.35 var(--ref-body, sans-serif);
+}
+
+.portal-smart__horse-record {
+  margin-top: .7rem;
+  padding-top: .6rem;
+  border-top: 1px solid rgb(244 244 237 / .3);
+  color: rgb(244 244 237 / .84);
+  font: 400 .72rem/1.6 var(--ref-body, sans-serif);
+}
+
+/* 品种标签 */
+.portal-smart__horse-flag {
+  position: absolute;
+  inset-block-end: .55rem;
+  inset-inline-end: .55rem;
+  z-index: 4;
+  padding: .26rem .55rem;
+  border-radius: 7px;
+  color: var(--ref-ink-deep, #111112);
+  background: var(--ref-acid, #d2ff00);
+  font: 800 .62rem/1 var(--ref-body, sans-serif);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  transition: background-color var(--ref-ease), color var(--ref-ease);
+}
+
+.portal-smart__horse:hover .portal-smart__horse-flag {
+  color: var(--ref-acid, #d2ff00);
+  background: var(--ref-ink-deep, #111112);
+}
+
+/* --------------------------------------------------- 血统横滚带 */
+
+.portal-smart__horse-marquee {
+  display: flex;
+  overflow: hidden;
+  margin-top: clamp(1.75rem, 3.4vw, 3rem);
+  padding-block: .7rem;
+  border-top: 1px solid var(--ref-ink-deep, #111112);
+  color: var(--ref-ink-deep, #111112);
+  user-select: none;
+}
+
+.portal-smart__horse-marquee-track {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2.25rem;
+  padding-inline-end: 2.25rem;
+  min-width: max-content;
+  animation: smart-horse-marquee var(--ref-marquee, 30s) linear infinite;
+}
+
+.portal-smart__horse-marquee:hover .portal-smart__horse-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes smart-horse-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+
+.portal-smart__horse-marquee-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .45rem;
+  font: 700 clamp(1rem, 1.5vw, 1.35rem)/1 var(--ref-body, sans-serif);
+  letter-spacing: -.035em;
+  white-space: nowrap;
+}
+
+.portal-smart__horse-marquee-item i {
+  font: 700 .6rem/1 var(--ref-body, sans-serif);
+  font-style: normal;
+  letter-spacing: .14em;
+  /* 性别缩写做酸绿底的小标签，在 acid 底上用深色块区分 */
+  padding: .18rem .35rem;
+  border-radius: 999px;
+  background: var(--ref-ink-deep, #111112);
+  color: var(--ref-acid, #d2ff00);
+}
+
+.portal-smart__horse-marquee-sep {
+  font-size: .8rem;
+  font-style: normal;
+  opacity: .55;
+}
+
+/* --------------------------------------------------------- 响应式 */
+
+@media (max-width: 68rem) {
+  .portal-smart__horse-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-bottom: 6rem;
+    padding-inline-start: 0;
+  }
+  .portal-smart__horses-head { grid-template-columns: minmax(0, 1fr); }
+  .portal-smart__horses-count { padding-bottom: 0; }
+  /* 两列时不再错落 */
+  .portal-smart__horse-inner { transform: none; }
+  .portal-smart__horse:hover .portal-smart__horse-inner { transform: translateY(-8px); }
+  /* 标签改为压在卡片内 */
+  .portal-smart__horse-extender {
+    position: static;
+    height: auto;
+    padding-top: .6rem;
+  }
+}
+
+@media (max-width: 38rem) {
+  .portal-smart__horse-grid {
+    grid-template-columns: minmax(0, 1fr);
+    margin-bottom: 2rem;
+  }
+  .portal-smart__horse { aspect-ratio: 4 / 3; }
+  .portal-smart__horse-overlay {
+    position: static;
+    opacity: 1;
+    background: none;
+    padding: .9rem 1.05rem 1rem;
+  }
+  .portal-smart__horse-caption {
+    position: static;
+    padding: .85rem 1.05rem 0;
+  }
+  .portal-smart__horse:hover .portal-smart__horse-caption { opacity: 1; transform: none; }
+  .portal-smart__horse-index { position: static; padding: .8rem 1.05rem 0; }
+  .portal-smart__horse-photo { position: relative; aspect-ratio: 4 / 3; }
+  .portal-smart__horse-frame { display: none; }
+}
+
+/* 尊重系统的减少动效设置 */
+@media (prefers-reduced-motion: reduce) {
+  .portal-smart__horse-marquee-track { animation: none; }
+  .portal-smart__horse-inner,
+  .portal-smart__horse-photo img,
+  .portal-smart__horse-overlay,
+  .portal-smart__horse-caption,
+  .portal-smart__horse-flag,
+  .portal-smart__horse-extender {
+    transition-duration: .01ms;
+  }
+}

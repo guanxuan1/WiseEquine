@@ -512,6 +512,56 @@
 .breed-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 .breed-report { margin-top: 1.5rem; padding: 1.2rem; background: white; border-radius: 14px; }
 
+/* ---------------------------------------------------------------- 跑姿分析 */
+
+.gait-tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.gait-tab {
+  display: grid;
+  gap: .15rem;
+  min-width: 6.5rem;
+  padding: .6rem .9rem;
+  border: 1px solid rgb(87 99 67 / .28);
+  border-radius: 10px;
+  background: #fbfbf6;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.gait-tab:hover { border-color: var(--forest); }
+.gait-tab:focus-visible { outline: 2px solid var(--forest); outline-offset: 2px; }
+.gait-tab[aria-selected="true"] {
+  border-color: var(--forest);
+  background: var(--forest);
+  color: var(--ivory);
+  box-shadow: inset 0 -3px 0 var(--citron);
+}
+.gait-tab-label { font: 700 1.05rem/1.25 var(--display); }
+.gait-tab-english { font-size: .76rem; opacity: .7; }
+.gait-tab-beats { font-size: .78rem; font-variant-numeric: tabular-nums; opacity: .85; }
+
+.gait-panel { margin-top: 1.5rem; padding: clamp(1rem, 2.4vw, 1.8rem); background: #fbfbf6; border-radius: 14px; }
+.gait-panel__head { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; align-items: baseline; justify-content: space-between; }
+.gait-panel__head h3 { display: flex; gap: .6rem; align-items: baseline; margin: 0; font: 700 clamp(1.3rem, 2.1vw, 1.85rem)/1.25 var(--display); }
+.gait-panel__head h3 span { font-size: .8rem; font-weight: 400; color: var(--olive); }
+.gait-verdict { margin: 0; color: var(--olive); }
+.gait-note { max-width: 46em; margin: .7rem 0 0; }
+
+.gait-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1.2rem; margin-top: 1.4rem; }
+.gait-chart { margin: 0; }
+.gait-chart canvas { width: 100%; height: auto; aspect-ratio: 760 / 240; background: white; border-radius: 10px; }
+.gait-chart figcaption { margin-top: .35rem; font-size: .8rem; color: var(--olive); }
+
+.gait-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .8rem 1.4rem; margin: 1.4rem 0 0; }
+.gait-figures > div { padding-top: .5rem; border-top: 1px solid rgb(87 99 67 / .22); }
+.gait-figures dt { font-size: .78rem; color: var(--olive); }
+.gait-figures dd { margin: .2rem 0 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.gait-footnote { max-width: 46em; margin-top: .9rem; }
+.gait-checklist { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .9rem; margin: 0; padding: 0; list-style: none; }
+.gait-checklist li { padding: .8rem .95rem; background: #fbfbf6; border-left: 3px solid var(--citron); border-radius: 0 10px 10px 0; }
+.gait-checklist b { display: block; font-size: .95rem; }
+.gait-checklist span { display: block; margin-top: .25rem; font-size: .88rem; color: var(--olive); }
+
 .breed-drawer { width: min(28rem, 100vw); height: 100vh; max-height: 100vh; margin: 0 0 0 auto; padding: 0; border: 0; color: var(--ink); background: var(--ivory); }
 .breed-drawer::backdrop { background: rgb(17 22 15 / .46); }
 .breed-drawer__panel { height: 100%; overflow: auto; padding: 1.2rem; }

@@ -70,6 +70,32 @@ function installIms(imsRoot: string) {
   return installed.status === 0 && fs.existsSync(viteBin)
 }
 
+/**
+ * 递归复制目录。
+ *
+ * 不用 fs.cpSync：Node 22 在源路径含非 ASCII 字符（本仓库放在「马场」目录下）
+ * 且递归复制子目录时会直接崩掉，退出码 0xC0000409，没有堆栈。
+ * 这里逐层自己复制，路径逐个交给系统 API，避开那个缺陷。
+ */
+function copyTree(from: string, to: string) {
+  fs.mkdirSync(to, { recursive: true })
+  for (const entry of fs.readdirSync(from, { withFileTypes: true })) {
+    const source = path.join(from, entry.name)
+    const target = path.join(to, entry.name)
+    if (entry.isDirectory()) {
+      copyTree(source, target)
+      continue
+    }
+    if (entry.isSymbolicLink()) {
+      const link = fs.readlinkSync(source)
+      fs.rmSync(target, { force: true })
+      fs.symlinkSync(link, target)
+      continue
+    }
+    fs.copyFileSync(source, target)
+  }
+}
+
 function equineImsBuild(imsRoot: string): Plugin {
   return {
     name: 'equine-ims-build',
@@ -85,7 +111,7 @@ function equineImsBuild(imsRoot: string): Plugin {
         console.warn('[ims] 构建失败，基因星图和繁育厅不会进入本次构建')
         return
       }
-      fs.cpSync(path.join(imsRoot, 'dist'), path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'dist', 'ims'), { recursive: true })
+      copyTree(path.join(imsRoot, 'dist'), path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'dist', 'ims'))
     },
   }
 }
