@@ -191,12 +191,6 @@
   text-shadow: 0 1px 6px rgb(8 13 8 / .8);
 }
 
-.sunflower-gallery__photo figcaption span:last-child {
-  font-family: ui-monospace, Consolas, monospace;
-  font-weight: 450;
-  color: #b9c2ae;
-}
-
 /* 通栏标题：插在照片带中间，读到才出现。 */
 .sunflower-gallery__note {
   flex: none;
@@ -311,11 +305,6 @@
   .sunflower-gallery__photo figcaption {
     display: block;
     line-height: 1.5;
-  }
-
-  .sunflower-gallery__photo figcaption span:last-child {
-    display: block;
-    opacity: .8;
   }
 }
 

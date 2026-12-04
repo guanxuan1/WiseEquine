@@ -35,7 +35,7 @@ export function SunflowerGallery() {
     </header>
 
     <div className="sunflower-gallery__viewport" ref={windowRef}
-      aria-label="草原影像手记，图注时间对应门户影片">
+      aria-label="草原影像手记，太阳花马专题的现场画面">
       <div className="sunflower-gallery__track" ref={trackRef}>
         {sunflowerGalleryPlates.map((plate, index) => {
           // 第三格前插入通栏标题，照片带读到中间才出现这一句。
@@ -49,7 +49,8 @@ export function SunflowerGallery() {
             {note}
             <img src={galleryPhoto(plate.key)} alt={plate.alt} loading={index < 3 ? 'eager' : 'lazy'}
               decoding="async" style={{ objectPosition: galleryFocus(plate.key) }} />
-            <figcaption><span>{plate.title}</span><span>{plate.time}</span></figcaption>
+            {/* 图注只留画面主句。 */}
+            <figcaption><span>{plate.title}</span></figcaption>
           </figure>
         })}
       </div>

@@ -1,11 +1,11 @@
+import { media } from '../../content/home'
+
 /** 一格影像。 */
 export interface SunflowerGalleryPlate {
   /** 图片键，同时用于取文件与查图注。 */
   key: string
   /** 图注主句。 */
   title: string
-  /** 图注时间码，对应门户影片中的位置。 */
-  time: string
   /** 替代文字，写画面里实际有的内容。 */
   alt: string
   /** 该格在照片带里的排布序号，决定宽度与高低错落。 */
@@ -14,20 +14,75 @@ export interface SunflowerGalleryPlate {
 
 /**
  * 草原影像手记的一组照片。
- * 图注时间码对应门户影片 `media.film`（`grassland-film.mp4`）中的位置，
- * 顺序按影片推进：牧群、侧脸、白马、疾驰、现场记录、牵马、采食、梳理、落蹄。
+ *
+ * 这一节原先用参考站的同一批草原素材讲通用画面，与太阳花马专题自身的内容脱节。
+ * 改为就地取材本专题已有的画面与主题：每一格都对应专题里真实的一章或一段实践，
+ * 读者顺带看过去就能知道这匹马从哪来、经过什么、去了哪里。
+ *
+ * 图注只写画面里的动作，不加时间码。
+ * 画面为创作图的地方按项目惯例标为「场景示意」，不作个体身份的凭据。
  */
 export const sunflowerGalleryPlates: SunflowerGalleryPlate[] = [
-  { key: 'meadow', title: '林间牧群', time: '00:00.55', alt: '山坡与林带间散布的马群', variant: 0 },
-  { key: 'bridle', title: '马的侧脸', time: '00:03.65', alt: '棕色马的眼睛与笼头近景', variant: 1 },
-  { key: 'white-herd', title: '草原白马', time: '00:06.25', alt: '白马回望，远处有低头吃草的同伴', variant: 2 },
-  { key: 'gallop', title: '旷野疾驰', time: '00:13.70', alt: '扬起鬃毛的马向前奔跑', variant: 3 },
-  { key: 'field-check', title: '现场记录', time: '00:17.65', alt: '工作人员用量尺记录马匹体貌', variant: 0 },
-  { key: 'paddock', title: '牵马入场', time: '00:19.80', alt: '工作人员牵着马走过围栏', variant: 1 },
-  { key: 'grazing', title: '水草间', time: '00:22.45', alt: '几匹马在开满小花的草场上低头采食', variant: 2 },
-  { key: 'mare-foal', title: '母马与幼驹', time: '00:24.95', alt: '一匹成年马与幼驹相互靠近', variant: 3 },
-  { key: 'grooming', title: '梳理被毛', time: '00:26.65', alt: '手持刷具顺着马背梳理被毛', variant: 0 },
-  { key: 'hooves', title: '落蹄', time: '00:40.15', alt: '逆光中马蹄踏过草尖', variant: 1 },
+  {
+    key: 'pasture-mark',
+    title: '太阳花印记',
+    alt: '草地上的母马低头，幼驹贴近它的额头',
+    variant: 0,
+  },
+  {
+    key: 'ancestry-study',
+    title: '鬃毛与毛色',
+    alt: '侧光中的栗色马眼、鬃毛与皮革笼头',
+    variant: 1,
+  },
+  {
+    key: 'research-yard',
+    title: '体尺记录',
+    alt: '围栏旁，两名工作人员为栗色马测量体尺',
+    variant: 2,
+  },
+  {
+    key: 'selection',
+    title: '草场上的骑乘',
+    alt: '草场上一列骑手向右奔跑，马与马之间留着间距',
+    variant: 3,
+  },
+  {
+    key: 'breeding-partnership',
+    title: '牵马出栏',
+    alt: '马场围栏旁，两名牧人陪一匹深色马走过',
+    variant: 0,
+  },
+  {
+    key: 'race-plan',
+    title: '两马并行',
+    alt: '草地上，两名骑手俯身前倾，马匹并行向右',
+    variant: 1,
+  },
+  {
+    key: 'winter-herd',
+    title: '雪地里的马群',
+    alt: '覆雪草地上的马群，近处一匹白马朝向镜头',
+    variant: 2,
+  },
+  {
+    key: 'daily-care',
+    title: '梳鬃',
+    alt: '牧人手握木刷，沿着栗色马颈梳理鬃毛',
+    variant: 3,
+  },
+  {
+    key: 'auction',
+    title: '围栏边看马',
+    alt: '围栏内的马和买家手中翻开的图册',
+    variant: 0,
+  },
+  {
+    key: 'ten-kilometres',
+    title: '落地的一蹄',
+    alt: '低机位拍摄的落地蹄部与草籽',
+    variant: 1,
+  },
 ]
 
 /** 照片带里插在第三格前的通栏标题。 */
@@ -49,26 +104,43 @@ export const sunflowerGalleryCover = {
 /** 背景照片的取景焦点，主体压在画面下缘，给标题让出上半幅。 */
 export const sunflowerGalleryCoverFocus = 'center 62%'
 
-/** 取景焦点：不同格的主体落点，避免裁切后只剩空景。 */
-const focus: Record<string, string> = {
-  meadow: 'center 46%',
-  bridle: 'center 42%',
-  'white-herd': 'center 40%',
-  gallop: 'center 45%',
-  'field-check': 'center 44%',
-  paddock: 'center 46%',
-  grazing: 'center 52%',
-  'mare-foal': 'center 44%',
-  grooming: 'center 46%',
-  hooves: 'center 50%',
+/**
+ * 每一格用的图片。
+ * 全部取自本专题已在使用的公开素材，不新增图片文件。
+ */
+const photo: Record<string, string> = {
+  'pasture-mark': media.mareFoal,
+  'ancestry-study': media.bloodline,
+  'research-yard': media.fieldStudy,
+  selection: media.fieldRace,
+  'breeding-partnership': media.studYard,
+  'race-plan': media.racing,
+  'winter-herd': media.winterHerd,
+  'daily-care': media.dailyCare,
+  auction: media.marketCatalogue,
+  'ten-kilometres': media.hoof,
 }
 
 /**
- * 照片带用的图片地址。
- * 图片放在 public/media 下，文件名与影片时间码一致。
+ * 取景焦点：不同格的主体落点，避免裁切后只剩空景。
+ * 数值沿用该图在本专题其他位置的取景登记。
  */
+const focus: Record<string, string> = {
+  'pasture-mark': '50% 45%',
+  'ancestry-study': '52% 46%',
+  'research-yard': '55% 48%',
+  selection: '55% 45%',
+  'breeding-partnership': '54% 45%',
+  'race-plan': '55% 45%',
+  'winter-herd': '52% 46%',
+  'daily-care': 'center 50%',
+  auction: '52% 50%',
+  'ten-kilometres': '50% 50%',
+}
+
+/** 该格用的图片地址。 */
 export function galleryPhoto(key: string) {
-  return `/media/${key}.webp`
+  return photo[key] ?? '/media/dusk.webp'
 }
 
 /** 该格的取景焦点。 */
