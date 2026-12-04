@@ -1,13 +1,13 @@
 @reference "../../../styles/global.css";
 
 /*
- * 视频放大播放层。
+ * 影像放大层。
  *
  * 调子跟跑姿分析弹框一致：暗底、1px 细线分区、强调色只在酸绿。
  * 它压在流动影像带上面，画面本身占满主体位置，控件用浏览器原生那套。
  */
 
-.video-lightbox {
+.media-lightbox {
   width: min(76rem, 100vw);
   max-width: 100vw;
   height: auto;
@@ -20,11 +20,11 @@
   overflow: visible;
 }
 
-.video-lightbox::backdrop {
+.media-lightbox::backdrop {
   background: rgb(11 15 9 / .84);
 }
 
-.video-lightbox__panel {
+.media-lightbox__panel {
   display: flex;
   flex-direction: column;
   max-height: min(92svh, 60rem);
@@ -33,7 +33,7 @@
 
 /* ---------------------------------------------------------------- 抬头 */
 
-.video-lightbox__head {
+.media-lightbox__head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -42,26 +42,31 @@
   border-bottom: 1px solid color-mix(in srgb, var(--ivory) 22%, transparent);
 }
 
-/* AIGC 角标：沿用影像带上的配色，让来源一眼可辨 */
-.video-lightbox__tag {
+/* 角标：AIGC 用暖橙，示意图用酸绿，让来源一眼可辨 */
+.media-lightbox__tag {
   display: inline-block;
   margin: 0 0 .45rem;
   padding: .16rem .5rem;
   border-radius: 999px;
-  color: var(--ivory);
-  background: rgb(196 122 44 / .92);
-  box-shadow: inset 0 0 0 1px rgb(245 220 170 / .45);
+  color: var(--night);
+  background: var(--citron);
   font: 700 .68rem/1.4 var(--display);
   letter-spacing: .06em;
 }
 
-.video-lightbox__title {
+.media-lightbox__tag--aigc {
+  color: var(--ivory);
+  background: rgb(196 122 44 / .92);
+  box-shadow: inset 0 0 0 1px rgb(245 220 170 / .45);
+}
+
+.media-lightbox__title {
   margin: 0;
   font: 700 clamp(1.15rem, 2vw, 1.65rem)/1.2 var(--display);
   letter-spacing: -.03em;
 }
 
-.video-lightbox__close {
+.media-lightbox__close {
   flex: 0 0 auto;
   width: 2.4rem;
   height: 2.4rem;
@@ -75,20 +80,20 @@
   transition: border-color .3s ease, color .3s ease, background .3s ease;
 }
 
-.video-lightbox__close:hover {
+.media-lightbox__close:hover {
   border-color: var(--citron);
   color: var(--night);
   background: var(--citron);
 }
 
-.video-lightbox__close:focus-visible {
+.media-lightbox__close:focus-visible {
   outline: 2px solid var(--citron);
   outline-offset: 3px;
 }
 
 /* ---------------------------------------------------------------- 画面 */
 
-.video-lightbox__stage {
+.media-lightbox__stage {
   flex: 1 1 auto;
   min-height: 0;
   display: grid;
@@ -97,7 +102,7 @@
   background: #050705;
 }
 
-.video-lightbox__video {
+.media-lightbox__video {
   display: block;
   width: 100%;
   max-height: min(64svh, 40rem);
@@ -105,9 +110,18 @@
   background: #050705;
 }
 
+/* 静态示意图：放大后保持原比例，不裁切 */
+.media-lightbox__image {
+  display: block;
+  max-width: 100%;
+  max-height: min(64svh, 40rem);
+  border-radius: 8px;
+  object-fit: contain;
+}
+
 /* ---------------------------------------------------------------- 说明 */
 
-.video-lightbox__note {
+.media-lightbox__note {
   margin: 0;
   padding: clamp(.8rem, 1.6vw, 1.1rem) clamp(1.1rem, 2.2vw, 1.8rem);
   border-top: 1px solid color-mix(in srgb, var(--ivory) 16%, transparent);
@@ -119,23 +133,24 @@
 /* ---------------------------------------------------------------- 动效 */
 
 @media (prefers-reduced-motion: no-preference) {
-  .video-lightbox[open] .video-lightbox__panel {
-    animation: video-lightbox-in .3s cubic-bezier(.22, .7, .3, 1);
+  .media-lightbox[open] .media-lightbox__panel {
+    animation: media-lightbox-in .3s cubic-bezier(.22, .7, .3, 1);
   }
 }
 
-@keyframes video-lightbox-in {
+@keyframes media-lightbox-in {
   from { opacity: 0; transform: translateY(1.1rem) scale(.985); }
   to { opacity: 1; transform: none; }
 }
 
 /* 窄屏：弹框贴底，标题与说明收窄 */
 @media (max-width: 44rem) {
-  .video-lightbox {
+  .media-lightbox {
     max-height: 94svh;
   }
 
-  .video-lightbox__video {
+  .media-lightbox__video,
+  .media-lightbox__image {
     max-height: 60svh;
   }
 }

@@ -54,6 +54,12 @@
   transition: transform .6s ease;
 }
 
+/* 静态示意图在按钮里：铺满卡片 */
+.race-scene__still {
+  display: block;
+  background: var(--forest);
+}
+
 /* 视频层：铺满卡片，播放时不描边 */
 .race-scene__video {
   display: block;
@@ -118,7 +124,6 @@
 .race-scene__set li:focus-within .race-scene__video {
   transform: scale(1.06);
 }
-
 /* 说明压在画面下缘 */
 .race-scene__set figcaption {
   position: absolute;

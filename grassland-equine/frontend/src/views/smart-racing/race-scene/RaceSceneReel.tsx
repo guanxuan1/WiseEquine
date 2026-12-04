@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { media } from '../../../features/portal/content/home'
-import { VideoLightbox } from './VideoLightbox'
+import { MediaLightbox } from './MediaLightbox'
 import './race-scene-reel.css'
 
 /**
@@ -157,15 +157,20 @@ export function RaceSceneReel() {
       {rows.map((row, index) => <div key={row[0].tag} className={index === 0 ? 'race-scene__row' : 'race-scene__row race-scene__row--back'}>
         <div className="race-scene__track">
           <SceneSet scenes={row} onOpenVideo={setZoom} />
-          <SceneSet scenes={row} hidden />
+          {/* 副本也要能点开：轨道是循环平移的，滚到后半程，
+              屏幕上露出的就是这一份，漏了处理器就表现为「有的点不动」。 */}
+          <SceneSet scenes={row} hidden onOpenVideo={setZoom} />
         </div>
       </div>)}
     </div>
 
-    {zoom?.video && <VideoLightbox
+    {/* key 跟着场景走：换一张就重建整个弹层，
+        这样上一张的视频不会留在新一层里继续播。 */}
+    {zoom && <MediaLightbox
+      key={`${zoom.tag}-${zoom.video ?? zoom.src}`}
       open
       title={zoom.tag}
-      tag={zoom.aigc ? 'AIGC 动态影像' : '赛事影像'}
+      tag={zoom.aigc ? 'AIGC 动态影像' : '示意图'}
       note={zoom.note}
       video={zoom.video}
       poster={zoom.src}
@@ -190,28 +195,32 @@ function SceneSet({
   return <ul className="race-scene__set" aria-hidden={hidden || undefined}>
     {items.map((scene, index) => <li key={`${scene.tag}-${index}`}>
       <figure>
-        {scene.video
-          ? <button
-            type="button"
-            className="race-scene__play"
-            onClick={() => onOpenVideo?.(scene)}
-            aria-label={`放大播放：${scene.tag}`}
-          >
-            <video
-              className="race-scene__video"
-              src={scene.video}
-              poster={scene.src}
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-              aria-hidden="true"
-              tabIndex={-1}
-            />
-            <span className="race-scene__play-icon" aria-hidden="true" />
-          </button>
-          : <img src={scene.src} alt="" width="480" height="640" loading="lazy" />}
+        {/* 有视频的整张卡是播放按钮；静态示意图同样能点开放大，
+            免得带子里出现「有的点得动、有的点不动」。 */}
+        <button
+          type="button"
+          className="race-scene__play"
+          onClick={() => onOpenVideo?.(scene)}
+          aria-label={scene.video ? `放大播放：${scene.tag}` : `放大查看：${scene.tag}`}
+        >
+          {scene.video
+            ? <>
+              <video
+                className="race-scene__video"
+                src={scene.video}
+                poster={scene.src}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
+                aria-hidden="true"
+                tabIndex={-1}
+              />
+              <span className="race-scene__play-icon" aria-hidden="true" />
+            </>
+            : <img className="race-scene__still" src={scene.src} alt="" width="480" height="640" loading="lazy" />}
+        </button>
         <figcaption>
           <span className={scene.aigc ? 'race-scene__tag race-scene__tag--aigc' : 'race-scene__tag'}>
             {scene.tag}
