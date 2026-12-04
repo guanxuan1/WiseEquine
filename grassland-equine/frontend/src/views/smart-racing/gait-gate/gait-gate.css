@@ -1,0 +1,271 @@
+/*
+ * AI 跑姿入口。整屏贴住。
+ * 滚轮把两侧影像和标题从画面两边收到中间，进度来自章节滚动，不是定时播放。
+ * 减动效或矮屏时直接停在收拢后的一屏。
+ */
+
+.gait-gate {
+  --meet: 1;
+  --copy: 1;
+  position: relative;
+  z-index: 2;
+  min-height: 100svh;
+  scroll-margin-top: calc(var(--smart-rail-h, 0px) + 1rem);
+}
+
+.gait-gate__pin {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  overflow: clip;
+}
+
+.gait-gate__lines {
+  position: absolute;
+  inset: -8% -6%;
+  z-index: 0;
+  width: 112%;
+  height: 116%;
+  color: color-mix(in srgb, var(--ink) 24%, var(--ivory));
+  pointer-events: none;
+}
+
+.gait-gate__photos {
+  display: contents;
+}
+
+.gait-gate__shot {
+  position: absolute;
+  z-index: 1;
+  bottom: 0;
+  margin: 0;
+  pointer-events: none;
+}
+
+.gait-gate__shot img {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: none;
+  filter: drop-shadow(0 .8rem .9rem rgb(28 32 20 / 20%));
+}
+
+.gait-gate__shot--face-right {
+  inset-inline-start: -27vw;
+  height: 72%;
+  bottom: 3%;
+  transform: translate3d(calc((1 - var(--meet)) * -58vw), 0, 0);
+}
+
+.gait-gate__shot--face-left {
+  inset-inline-end: -18vw;
+  height: 76%;
+  bottom: 4%;
+  transform: translate3d(calc((1 - var(--meet)) * 58vw), 0, 0);
+}
+
+.gait-gate__heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.gait-gate__stage {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: clamp(1.6rem, 4vw, 4.2rem);
+  row-gap: clamp(1rem, 2.2vh, 1.6rem);
+  width: min(48rem, 54vw);
+}
+
+.gait-gate__word--a { grid-area: 1 / 1; }
+.gait-gate__col--a { grid-area: 2 / 1; }
+.gait-gate__word--b { grid-area: 1 / 2; }
+.gait-gate__col--b { grid-area: 2 / 2; }
+.gait-gate__go { grid-area: 3 / 1 / 4 / -1; justify-self: center; }
+.gait-gate__note { grid-area: 4 / 1 / 5 / -1; }
+
+.gait-gate__word {
+  position: relative;
+  color: var(--smart-text);
+  font: 700 clamp(4.6rem, 8.6vw, 8.6rem)/.82 var(--ref-display);
+  letter-spacing: -.05em;
+}
+
+.gait-gate__word--a {
+  transform: translate3d(calc((1 - var(--meet)) * -46vw), 0, 0);
+  opacity: var(--meet);
+}
+
+.gait-gate__word--b {
+  transform: translate3d(calc((1 - var(--meet)) * 46vw), 0, 0);
+  opacity: var(--meet);
+}
+
+.gait-gate__script {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: -.08em;
+  inset-inline-start: -.02em;
+  color: var(--ref-acid);
+  font-family: 'Segoe Script', 'Bradley Hand', 'Snell Roundhand', cursive;
+  font-size: .58em;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -.03em;
+  transform: rotate(-16deg);
+  -webkit-text-stroke: 1.5px #1c2014;
+  paint-order: stroke fill;
+}
+
+.gait-gate__col {
+  max-width: 16rem;
+  margin: 0;
+  color: var(--smart-muted);
+  font-size: clamp(.92rem, 1.05vw, 1.05rem);
+  line-height: 1.7;
+  opacity: var(--copy);
+}
+
+.gait-gate__col--a { transform: translate3d(calc((1 - var(--copy)) * -8vw), 0, 0); }
+.gait-gate__col--b { transform: translate3d(calc((1 - var(--copy)) * 8vw), 0, 0); }
+
+.gait-gate__go {
+  display: grid;
+  place-items: center;
+  width: 7.5rem;
+  height: 2.35rem;
+  margin-top: .15rem;
+  border-radius: .4rem;
+  background: var(--ref-acid);
+  color: #1c2014;
+  opacity: var(--copy);
+  transform: translate3d(0, calc((1 - var(--copy)) * 1.2rem), 0);
+  transition: transform .6s var(--ref-cubic, cubic-bezier(.65, .05, 0, 1));
+}
+
+.gait-gate__go svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.gait-gate__go:hover,
+.gait-gate__go:focus-visible {
+  transform: translateY(-3px);
+  opacity: 1;
+}
+
+.gait-gate__note {
+  max-width: 34rem;
+  justify-self: center;
+  margin-top: .2rem;
+  color: var(--smart-muted);
+  font-size: .78rem;
+  line-height: 1.65;
+  text-align: center;
+  opacity: var(--copy);
+}
+
+@media (max-width: 68rem) {
+  .gait-gate__shot--face-right { height: 60%; inset-inline-start: -24vw; }
+  .gait-gate__shot--face-left { height: 68%; bottom: 3%; inset-inline-end: -22vw; }
+  .gait-gate__stage { width: min(40rem, 72vw); }
+  .gait-gate__word { font-size: clamp(3.4rem, 8vw, 5.4rem); }
+}
+
+@media (max-width: 42rem) {
+  .gait-gate__shot--face-right { height: 40%; inset-inline-start: -26vw; bottom: 1%; }
+  .gait-gate__shot--face-left { height: 46%; bottom: 2%; inset-inline-end: -24vw; }
+
+  .gait-gate__stage {
+    width: min(22rem, 78vw);
+    column-gap: 1rem;
+  }
+
+  .gait-gate__word { font-size: clamp(2.8rem, 12vw, 3.8rem); }
+
+  .gait-gate__script {
+    inset-block-start: .02em;
+    font-size: .46em;
+  }
+
+  .gait-gate__col { max-width: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-height: 38rem) and (min-width: 20rem) {
+  .gait-gate {
+    height: 210svh;
+    --meet: clamp(0, calc(var(--progress, 0) / .78), 1);
+    --copy: clamp(0, calc((var(--progress, 0) - .42) / .4), 1);
+  }
+
+  .gait-gate__pin {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    min-height: 100dvh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gait-gate {
+    --meet: 1;
+    --copy: 1;
+    height: auto;
+  }
+
+  .gait-gate__go,
+  .gait-gate__shot,
+  .gait-gate__word,
+  .gait-gate__col { transition: none; }
+
+  .gait-gate__go:hover,
+  .gait-gate__go:focus-visible { transform: none; }
+}
+
+.gait-gate.is-title-traveling .gait-gate__word {
+  visibility: hidden;
+}
+
+/* 四个字落在马匹卡片页左上角。滚动时再被平移回入口中间。 */
+.gait-park {
+  --park: 1;
+  --meet: 1;
+  position: absolute;
+  z-index: 30;
+  top: clamp(1rem, 2.2vh, 1.5rem);
+  left: clamp(1.15rem, 2.4vw, 2rem);
+  display: flex;
+  align-items: flex-start;
+  column-gap: calc(.08em + (1 - var(--park)) * 14vw);
+  margin: 0;
+  color: var(--smart-text);
+  font: 700 calc(
+    clamp(2.35rem, 4vw, 3.35rem) * var(--park)
+    + clamp(4.6rem, 8.6vw, 8.6rem) * (1 - var(--park))
+  )/.82 var(--ref-display);
+  letter-spacing: -.05em;
+  pointer-events: none;
+}
+
+.gait-park__a,
+.gait-park__b { position: relative; }
+
+.gait-park__a {
+  transform: translate3d(calc((1 - var(--meet)) * -46vw), 0, 0);
+  opacity: var(--meet);
+}
+
+.gait-park__b {
+  transform: translate3d(calc((1 - var(--meet)) * 46vw), 0, 0);
+  opacity: var(--meet);
+}

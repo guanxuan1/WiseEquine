@@ -183,8 +183,17 @@ export function GaitCharts({ gait }: { gait: Gait }) {
     const footfall = footfallRef.current
     const signal = signalRef.current
     if (!footfall || !signal) return
-    drawFootfall(footfall, gait)
-    drawSignal(signal, gait)
+    // 弹框用 showModal 打开，子组件的首次绘制往往发生在对话框还没显示时，
+    // 这时画布宽度是 0。等它有了宽度再画。
+    const draw = () => {
+      if (footfall.clientWidth === 0) return
+      drawFootfall(footfall, gait)
+      drawSignal(signal, gait)
+    }
+    draw()
+    const observer = new ResizeObserver(draw)
+    observer.observe(footfall)
+    return () => observer.disconnect()
   }, [gait])
 
   return <div className="gait-charts">

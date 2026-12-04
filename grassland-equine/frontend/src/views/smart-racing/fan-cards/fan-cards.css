@@ -1,439 +1,286 @@
 /* ==========================================================================
-   折扇卡片组
+   折扇照片卡
    --------------------------------------------------------------------------
-   硬约束（不得违反）：
-     ① 容器 position:relative，卡片全部 position:absolute; bottom:0; left:50%
-     ② 统一 transform-origin:50% 100% —— 所有卡的底边中心落在同一点（共同支点）。
-        不允许每张卡单独设 origin，也不允许用 margin 错位。
-     ③ 6 张卡，角度 = (i - 2.5) × 6.5deg → −16.25° −9.75° −3.25° +3.25° +9.75° +16.25°
-        （比原站的 ±21° 小：我们的卡更高，同角度会把卡顶甩得更高）
-     ④ z-index = 10 − round(|i − 2.5|)，中心卡最高；悬停不改变任何卡的 z-index
-     ⑤ 卡宽 clamp(132px, 18.5vw, 240px)，高宽比 1.75 → 1.28（中心→最外），细长款
-     ⑥ 舞台高度 = 卡宽 × 1.75 × 1.42 + 3rem；标题 clamp(24px,4vw,56px)
-     ⑦ 不使用 grid / flex 分行排布卡片；不给卡片加任何弧形或扇形遮罩
-        —— 扇形是排列的结果，不是卡片的形状。
-
-   顶部轮廓必须呈「凸」形（中心最高、向两边递减）：
-     原站实测各卡顶部 y = 252 / 194 / 146 / 127（中心最高），
-     底边 y = 664 / 634 / 609 / 594（外侧本来就低）。
-     关键是「外侧卡更宽但更矮」——高宽比 1.75（中心）→ 1.28（最外），
-     跟真折扇一样；底边统一 bottom:0，中心卡靠 translateY 抬到最高。
-     如果外侧卡等比放大，卡会变高、底边掉出框架，
-     而底边出框又与「中心最高」互相矛盾 —— 无解。
+   圆角照片卡从共同的底边支点散开，整扇在这一屏里上下居中。
+   卡片是矩形照片，扇形只来自旋转和位移，不加扇形遮罩。
    ========================================================================== */
 
 .fan-cards {
-  --fan-card-w: clamp(132px, 18.5vw, 240px);
-  --fan-card-radius: 30px;
-  /*
-   * 卡宽：整组扇面按它同比缩放。
-   * 中心卡高宽比 1.75（细长款），最外 1.28 —— 见 FanCards.tsx 的 ratio。
-   */
-  /*
-   * 邻避让的弹簧曲线。
-   *
-   * 「Q 弹」的来源不是 cubic-bezier（它单调、无法过冲），
-   * 而是这条 linear() 曲线 —— 由参考站的实测逐帧数据反推：
-   *   0 → 31%   冲到过冲峰 1.10（比终值多 10%）
-   *   31% → 70%  回落到谷底 0.993
-   *   70% → 100% 微幅回摆收敛到 1.0
-   * 总时长 550ms，与参考站一致。
-   */
+  --fan-card-w: clamp(124px, min((100vw - 11rem) / 4.15, (100svh - 7.5rem) * 3 / 5.35), 360px);
+  --fan-card-radius: 28px;
   --fan-spring: linear(0.0000, 0.1392, 0.2661, 0.3813, 0.4854, 0.5789, 0.6624, 0.7365, 0.8017, 0.8586, 0.9078, 0.9498, 0.9851, 1.0145, 1.0383, 1.0573, 1.0719, 1.0827, 1.0903, 1.0953, 1.0982, 1.0996, 1.1000, 1.1000, 1.0994, 1.0982, 1.0963, 1.0937, 1.0906, 1.0869, 1.0826, 1.0779, 1.0728, 1.0674, 1.0617, 1.0558, 1.0498, 1.0437, 1.0377, 1.0318, 1.0261, 1.0206, 1.0155, 1.0107, 1.0065, 1.0027, 0.9995, 0.9969, 0.9950, 0.9937, 0.9931, 0.9930, 0.9930, 0.9931, 0.9932, 0.9934, 0.9936, 0.9938, 0.9940, 0.9943, 0.9946, 0.9950, 0.9953, 0.9957, 0.9962, 0.9966, 0.9970, 0.9975, 0.9980, 0.9985, 0.9990, 0.9995, 1.0000);
-  --fan-paper: var(--ivory);
   --fan-ink: var(--ink);
   --fan-muted: var(--olive);
-  /*
-   * 邻避让的整体缩放系数。
-   * 基准值 1 对应原站实测的像素位移（紧邻右卡 149px、左卡 50px），
-   * 窄屏时按比例收窄，否则最外卡会被推出视口。
-   */
   --fan-dodge-scale: 1;
-  color-scheme: light;
-  background: var(--fan-paper);
-  color: var(--fan-ink);
-}
-
-/*
- * 折扇这一段通栏铺开，与上下留白对齐到同一条对齐线。
- * 舞台本身不加左右内边距 —— 卡片要能探到版心之外，
- * 靠 .fan-cards__stage 的 padding-inline 留出外撇的余量。
- */
-.fan-cards__head {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: clamp(1rem, 3vw, 3rem);
-  max-width: 100rem;
-  margin-inline: auto;
-  padding: clamp(1.6rem, 3.4vw, 2.8rem) var(--margin) clamp(.9rem, 1.8vw, 1.4rem);
+  flex-direction: column;
+  min-height: 100svh;
+  justify-content: center;
+  overflow: visible;
+  color: var(--fan-ink);
+  background: transparent;
+  scroll-margin-top: 1rem;
 }
 
-.fan-cards__headline { min-width: 0; }
+.fan-cards[data-count="1"] {
+  min-height: 0;
+}
+
+.fan-cards__head {
+  flex: 0 0 auto;
+  max-width: 46rem;
+  margin-inline: auto;
+  padding: clamp(2.6rem, 5.5vh, 4rem) var(--margin) .35rem;
+  text-align: center;
+}
 
 .fan-cards__english {
+  margin: 0;
   color: var(--fan-muted);
-  font: 400 clamp(.82rem, 1.1vw, .95rem)/1.2 var(--body);
-  letter-spacing: .1em;
-  text-transform: uppercase;
-}
-
-/* ⑥ 标题：全大写衬线，基准站的排版语气。
-   中文标题保持正常字距 —— 104px 下压字距会把字挤在一起。 */
-.fan-cards__title {
-  margin-top: .45rem;
-  font: 700 clamp(24px, 4vw, 56px)/1 var(--ref-display);
-  letter-spacing: -.01em;
-  text-transform: uppercase;
+  font: 400 clamp(.78rem, 1vw, .92rem)/1.45 var(--body);
+  letter-spacing: .08em;
   text-wrap: balance;
 }
 
-.fan-cards__title[data-script="han"] { letter-spacing: 0; }
+.fan-cards__title {
+  margin: .35rem 0 0;
+  font: 700 clamp(64px, 8vw, 108px)/.88 var(--ref-display);
+  letter-spacing: -.04em;
+  text-wrap: balance;
+}
 
-/* 出场计数：大号数字 + 小字标签，与参照站的统计排版一致 */
+.fan-cards__title[data-script="han"] { letter-spacing: -.03em; }
+
 .fan-cards__count {
   display: flex;
   align-items: baseline;
-  gap: .5rem;
-  flex: 0 0 auto;
-  margin: 0;
-  padding-bottom: .5rem;
-  border-bottom: 3px solid var(--citron);
+  justify-content: center;
+  gap: .45rem;
+  margin: .85rem 0 0;
   color: var(--fan-muted);
 }
 
 .fan-cards__count b {
   color: var(--fan-ink);
-  font: 700 clamp(2rem, 3.6vw, 3.2rem)/.9 var(--display);
+  font: 700 clamp(1.35rem, 2vw, 1.7rem)/1 var(--display);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -.045em;
+  letter-spacing: -.04em;
 }
 
-.fan-cards__count span { font-size: .78rem; }
+.fan-cards__count span { font-size: .82rem; }
 
-/* 提示行：说明卡片可以点开 */
 .fan-cards__hint {
-  max-width: 100rem;
-  margin: 0;
-  padding: 0 var(--margin) .6rem;
+  max-width: 34rem;
+  margin: .7rem auto 0;
   color: var(--fan-muted);
-  font-size: .8rem;
-  letter-spacing: .02em;
-}
-
-.fan-cards__hint::before {
-  content: "";
-  display: inline-block;
-  width: 3px;
-  height: .8em;
-  margin-right: .55rem;
-  vertical-align: -.05em;
-  background: var(--citron);
+  font-size: .82rem;
+  line-height: 1.6;
 }
 
 /* ------------------------------------------------------------- 折扇舞台 */
 
 .fan-cards__stage {
-  /* ① 容器 relative，卡片以它为定位基准 */
   position: relative;
-  /*
-   * ⑥ 高度要装得下整组扇面。
-   *
-   * 卡片全部 bottom: 0 对齐（底边同一条线），中心卡靠 translateY 抬到最高，
-   * 外侧卡抬得少 —— 顶部轮廓自然散成一条外凸的弧线。
-   * 于是「舞台高度 = 中心卡高度 + 中心卡的抬升量」，
-   * 整组卡恰好填满舞台，不会掉出框架，也不会留大片空白。
-   *
-   * 中心卡的高宽比是 1.75（细长款），所以卡高 = 卡宽 × 1.75。
-   */
-  min-height: calc(var(--fan-card-w) * 1.75 * 1.42 + 3rem);
-  /*
-   * 两侧留白要够：最外一张卡既有 ±16° 的旋转，
-   * 又有 translateX 的横向位移，旋转后还会再往外扩。
-   * 用 11rem 保险，避免最外卡被容器裁掉。
-   */
-  padding-inline: clamp(4rem, 11vw, 12rem);
-  padding-block-end: clamp(1.5rem, 3vw, 3rem);
+  flex: 0 0 auto;
+  width: 100%;
+  height: calc(var(--fan-card-w) * 5.35 / 3 + 4.6rem);
+  min-height: 0;
+  overflow: visible;
 }
 
-/*
- * ② 统一支点：所有卡共用 50% 100%，底边中心即折扇的轴。
- *
- * transform 的构成（顺序固定，不能调换）：
- *   translateX(-50%)              把卡自身对齐到 50% 锚点
- *   translateX(offset%)           扇形的静态横向展开
- *   translateX(dodge)             邻避让的动态横向推挤
- *   translateY(-lift)             扇形顶部散成弧线的静态抬升
- *   translateY(-focus-lift)       焦点卡的上浮
- *   rotate(base + dodge-deg)      静态角度 + 避让的额外角度
- *   scale(focus-scale)            焦点卡的交互放大
- *
- * 扇形的纵深（外侧卡更大更近）靠 width 调整实现，不用 scale：
- * scale 会让渲染宽度超出布局宽度，导致相邻卡重叠过深、外侧卡溢出视口。
- * 改成 width 后布局宽 = 渲染宽，transform 的百分比基准也跟着变准。
- */
+.fan-cards[data-count="1"] .fan-cards__stage {
+  min-height: 68vh;
+}
+
 .fan-cards__card {
   position: absolute;
-  /*
-   * ① 硬约束：底对齐、水平居中锚点。
-   * 所有卡的底边落在同一条线上（bottom: 0），
-   * 中心卡靠 translateY 抬到最高 → 顶部轮廓是凸的弧线。
-   */
-  bottom: 0;
+  bottom: 5.2rem;
   left: 50%;
   z-index: var(--fan-z, 1);
-  /* 纵深：外侧卡更宽更近（照原站 267→323px 的比例） */
-  width: calc(var(--fan-card-w) * var(--fan-card-scale, 1));
-  /*
-   * ⑤ 整张卡的比例：中心高宽比 1.75（细长款）；
-   * 外侧卡按 --fan-card-ratio 递减（更宽更扁，照原站 1.749 → 1.276），
-   * 这样扇片才是真正的扇片形状，而不是一排等大的矩形。
-   */
-  aspect-ratio: 3 / calc(3 * var(--fan-card-ratio, 1.75));
+  width: var(--fan-card-w);
+  aspect-ratio: 3 / 5.35;
   margin: 0;
   border-radius: var(--fan-card-radius);
-  background: var(--fan-paper);
-  /* 参照站靠 1px 线分隔，不用阴影 */
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fan-ink) 16%, transparent);
+  background: #1c1914;
+  box-shadow: 0 18px 36px rgb(28 24 16 / 18%);
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  /* ② 统一 transform-origin：全体共用同一支点 */
   transform-origin: 50% 100%;
-  /* ① + ②：姿态、间距与抬升都由 transform 承担，不靠 margin */
   transform:
     translateX(-50%)
     translateX(calc(var(--fan-offset) * var(--fan-card-w)))
     translateX(calc(var(--fan-dodge-x, 0px) * var(--fan-dodge-scale, 1)))
-    translateY(calc(var(--fan-lift, 0px) * -1))
+    translateY(var(--fan-lift, 0px))
     translateY(calc(var(--fan-focus-lift, 0px) * -1))
     rotate(calc(var(--fan-deg) + var(--fan-dodge-deg, 0deg)))
     scale(var(--fan-focus-scale, 1));
-  /* 入场：单卡 900ms，延迟由组件按 |i-2.5| × 70ms 注入 */
-  transition: transform 900ms cubic-bezier(.2, .8, .2, 1), box-shadow .5s var(--ref-cubic);
+  transition: transform 900ms cubic-bezier(.2, .8, .2, 1);
   will-change: transform;
 }
 
-/* ⑦ 卡片不带任何弧形或扇形遮罩，扇形来自排列本身。 */
-
-/* 入场前：全部叠在中心，旋转角为 0 */
+/* 入场前：收在中轴下方，滚进视口后再散开 */
 .fan-cards__stage[data-entered="false"] .fan-cards__card {
   transform:
     translateX(-50%)
+    translateX(calc(var(--fan-offset) * var(--fan-card-w) * .25))
     translateX(0)
-    translateX(0)
+    translateY(18%)
     translateY(0)
-    translateY(0)
-    rotate(0deg)
+    rotate(calc(var(--fan-deg) * .2))
     scale(1);
 }
 
-/* 入场后：展开到终值 */
 .fan-cards__stage[data-entered="true"] .fan-cards__card {
   transform:
     translateX(-50%)
     translateX(calc(var(--fan-offset) * var(--fan-card-w)))
     translateX(calc(var(--fan-dodge-x, 0px) * var(--fan-dodge-scale, 1)))
-    translateY(calc(var(--fan-lift, 0px) * -1))
+    translateY(var(--fan-lift, 0px))
     translateY(calc(var(--fan-focus-lift, 0px) * -1))
     rotate(calc(var(--fan-deg) + var(--fan-dodge-deg, 0deg)))
     scale(var(--fan-focus-scale, 1));
+  transition: transform 550ms var(--fan-spring);
 }
 
-/*
- * ==========================================================================
- * ② 邻避让（hover）
- * --------------------------------------------------------------------------
- * 需求：悬浮到某张卡后，其余卡片「向周围避让」——
- *       该卡左边的往左避让，右边的往右边避让。
- *
- * 实现：位移与角度由 React 按「离焦点卡的距离」算出，
- *       注入 --fan-dodge-x / --fan-dodge-deg，
- *       CSS 只负责把两个状态平滑插值。
- *
- * 位移衰减曲线（照原站实测 149 → 85 → 36px 反推）：
- *   d=1 → 149px，d=2 → 85px，d=3 → 36px，d≥4 → 0
- *   即紧邻的卡让得最多，越远让得越少，像波浪推开。
- *   左侧只让到 d=1（−50px），因为原站左边更挤。
- *
- * z 序：悬停不改变任何卡的 z-index（原站实测 Δz 全为 0）。
- * 焦点卡的完整可见靠邻居被推开实现，而不是把它提到最上层。
- *
- * 特异性说明：hover 规则必须与上面的入场态规则同权重（0,3,0），
- * 且声明在其后，否则 transform 会被压过。
- * ========================================================================== */
-.fan-cards__stage[data-entered="true"] .fan-cards__card {
-  transition: transform 550ms var(--fan-spring), box-shadow .4s var(--ref-cubic);
-}
-
-/* 焦点卡：上浮、放大、描边转酸绿。
-   角度保持不变（原站实测悬停卡自身 deg 不变），只是抬起并放大。
-   注意：这里不设 z-index —— 悬停不改变上下覆盖次序。 */
-.fan-cards__stage .fan-cards__card[data-hovered="true"] {
-  transform:
-    translateX(-50%)
-    translateX(calc(var(--fan-offset) * var(--fan-card-w)))
-    translateX(calc(var(--fan-dodge-x, 0px) * var(--fan-dodge-scale, 1)))
-    translateY(calc(var(--fan-lift, 0px) * -1))
-    translateY(calc(var(--fan-focus-lift, 0px) * -1))
-    rotate(calc(var(--fan-deg) + var(--fan-dodge-deg, 0deg)))
-    scale(var(--fan-focus-scale, 1));
-  /* 悬停时描边转酸绿，与参照站的 is-overlay 描边一致 */
-  box-shadow: inset 0 0 0 2px var(--citron);
-}
-
-/*
- * 左侧卡：向左避让（负位移）+ 逆时针微转。
- * 右侧卡：向右避让（正位移）+ 顺时针微转。
- *
- * 这两条规则的 transform 与静止态完全一致，
- * 差别只来自 --fan-dodge-x / --fan-dodge-deg 的取值，
- * 因此这里不再重复写 transform，只保证过渡时长生效。
- */
-.fan-cards__stage[data-entered="true"] .fan-cards__card[data-side="left"],
-.fan-cards__stage[data-entered="true"] .fan-cards__card[data-side="right"] {
-  transition: transform 550ms var(--fan-spring), box-shadow .4s var(--ref-cubic);
-}
-
-/* 被推开的卡略微降低存在感，焦点卡的层次更干净 */
-.fan-cards__stage .fan-cards__card[data-side="left"],
-.fan-cards__stage .fan-cards__card[data-side="right"] {
-  filter: saturate(.92);
-}
-
-.fan-cards__stage .fan-cards__card[data-hovered="true"] {
-  filter: none;
-}
-
-/* 可点的卡：悬停时描边转酸绿，指针变手型 */
-.fan-cards__card[data-actionable="true"] {
+.fan-cards__nav {
+  position: absolute;
+  z-index: 30;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  color: var(--ivory);
+  background: var(--night);
   cursor: pointer;
 }
 
-.fan-cards__card[data-actionable="true"]:focus-visible {
+.fan-cards__nav svg { width: 1.15rem; height: 1.15rem; }
+
+.fan-cards__nav--prev { left: clamp(.8rem, 2vw, 1.8rem); }
+.fan-cards__nav--next { right: clamp(.8rem, 2vw, 1.8rem); }
+
+.fan-cards__nav:hover { background: color-mix(in srgb, var(--night) 82%, var(--citron)); }
+
+.fan-cards__nav:focus-visible {
   outline: 2px solid var(--citron);
   outline-offset: 3px;
 }
 
+.fan-cards__card[data-actionable="true"] { cursor: pointer; }
+
+.fan-cards__card[data-actionable="true"]:focus-visible {
+  outline: 2px solid var(--citron);
+  outline-offset: 4px;
+}
+
+.fan-cards__stage .fan-cards__card[data-side="left"],
+.fan-cards__stage .fan-cards__card[data-side="right"] {
+  filter: saturate(.94);
+}
+
+.fan-cards__stage .fan-cards__card[data-hovered="true"] { filter: none; }
+
 .fan-cards__media {
+  position: absolute;
+  inset: 0;
   margin: 0;
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: hidden;
-  background: var(--forest);
 }
 
 .fan-cards__media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 40%;
   transition: transform 700ms cubic-bezier(.2, .8, .2, 1);
 }
 
-.fan-cards__card[data-hovered="true"] .fan-cards__media img { transform: scale(1.08); }
-.fan-cards__body {
-  position: relative;
-  flex: 0 0 auto;
-  padding: clamp(.7rem, 1.2vw, 1rem) clamp(.8rem, 1.4vw, 1.2rem) clamp(.9rem, 1.6vw, 1.3rem);
-  /* 说明文字限高并截断，避免顶出卡片 */
-  min-height: 0;
-  overflow: hidden;
+.fan-cards__card[data-hovered="true"] .fan-cards__media img { transform: scale(1.06); }
+
+.fan-cards__overlay {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: .35rem .45rem;
+  padding: .7rem .75rem 1.8rem;
+  color: #f7f4ea;
+  background: linear-gradient(rgb(16 14 10 / 72%), transparent 82%);
+}
+
+.fan-cards__card[data-fan-side="right"] .fan-cards__overlay {
+  justify-content: flex-end;
 }
 
 .fan-cards__badge {
-  display: inline-block;
-  margin-bottom: .45rem;
-  padding: .2rem .55rem;
+  padding: .18rem .48rem;
   border-radius: 999px;
   color: var(--night);
   background: var(--citron);
   font: 700 .68rem/1 var(--display);
   font-variant-numeric: tabular-nums;
-  letter-spacing: .06em;
+  letter-spacing: .04em;
 }
 
 .fan-cards__card-title {
-  font: 700 clamp(1rem, 1.4vw, 1.3rem)/1.2 var(--display);
-  letter-spacing: -.025em;
+  font: 700 clamp(1.05rem, 1.4vw, 1.35rem)/1.15 var(--display);
+  letter-spacing: -.02em;
+  text-shadow: 0 1px 10px rgb(0 0 0 / 35%);
 }
 
-.fan-cards__card-subtitle {
-  margin-top: .28rem;
-  color: var(--fan-muted);
-  font-size: .78rem;
-  line-height: 1.5;
-}
-
-.fan-cards__card-caption {
-  margin-top: .5rem;
-  color: var(--fan-muted);
-  font-size: .76rem;
-  line-height: 1.6;
-  /* 限三行，超出省略 */
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  overflow: hidden;
-}
-
-/* 成绩：数字用等宽字形，逐行比较才准 */
 .fan-cards__card-meta {
-  margin-top: .65rem;
-  padding-top: .55rem;
-  border-top: 1px solid color-mix(in srgb, var(--fan-ink) 12%, transparent);
-  color: var(--fan-ink);
-  font-size: .76rem;
+  flex: 1 0 100%;
+  margin: 0;
+  color: rgb(247 244 234 / 86%);
+  font-size: .75rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  letter-spacing: .01em;
 }
 
-/* ------------------------------------------------------------- 响应式 */
-
-/*
- * 窄屏时折扇的横向余量要跟着收，
- * 否则最外两张卡会被挤出视口。
- *
- * 注意：这里不能覆盖 .fan-cards__stage 的 min-height 公式
- * （那行是按卡高 + 凸形落差算出来的），窄屏只需缩小卡宽即可，
- * 高度公式会跟着卡宽一起缩。
- */
 @media (max-width: 62rem) {
-  .fan-cards__stage {
-    padding-inline: clamp(2.5rem, 9vw, 6rem);
-  }
-  .fan-cards__card { --fan-card-w: clamp(118px, 19vw, 165px); }
-  /* 卡变窄，避让量按比例收，避免最外卡被推出视口 */
-  .fan-cards { --fan-dodge-scale: .68; }
+  .fan-cards { --fan-card-w: clamp(112px, min((100vw - 8rem) / 4.3, (100svh - 7.5rem) * 3 / 5.35), 260px); --fan-dodge-scale: .7; }
 }
 
 @media (max-width: 44rem) {
-  .fan-cards__stage {
-    padding-inline: clamp(1.6rem, 7vw, 3rem);
+  .fan-cards {
+    --fan-card-w: clamp(96px, min((100vw - 6rem) / 4.2, (100svh - 6.5rem) * 3 / 5.35), 150px);
+    --fan-card-radius: 20px;
+    --fan-dodge-scale: .45;
   }
-  .fan-cards__card { --fan-card-w: clamp(96px, 22vw, 126px); }
-  .fan-cards { --fan-dodge-scale: .42; }
-  /* 窄屏读说明文字吃力，收起说明，保留马名与成绩 */
-  .fan-cards__card-caption { display: none; }
-  .fan-cards__card-subtitle { font-size: .72rem; }
-  /* 计数条改为排在标题下方 */
-  .fan-cards__head { flex-direction: column; align-items: flex-start; gap: .9rem; }
-  .fan-cards__count { padding-bottom: .35rem; }
+
+  .fan-cards__stage {
+    flex: none;
+    height: calc(var(--fan-card-w) * 5.35 / 3 + 3.4rem);
+    min-height: 0;
+    margin-top: 0;
+  }
+
+  .fan-cards__card { bottom: 2.8rem; }
+
+  .fan-cards__title { font-size: clamp(48px, 14vw, 72px); }
+  .fan-cards__card-meta { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fan-cards__card { transition: none; }
+  .fan-cards__card,
+  .fan-cards__media img { transition: none; }
+
   .fan-cards__stage[data-entered="false"] .fan-cards__card,
   .fan-cards__stage[data-entered="true"] .fan-cards__card {
     transform:
       translateX(-50%)
       translateX(calc(var(--fan-offset) * var(--fan-card-w)))
       translateX(0)
-      translateY(calc(var(--fan-lift, 0px) * -1))
+      translateY(var(--fan-lift, 0px))
       translateY(0)
       rotate(var(--fan-deg))
       scale(1);
   }
-  .fan-cards__media img { transition: none; }
 }

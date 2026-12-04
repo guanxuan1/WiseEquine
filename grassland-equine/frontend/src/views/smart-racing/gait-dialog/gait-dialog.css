@@ -12,7 +12,7 @@
   width: min(64rem, 100vw);
   max-width: 100vw;
   height: auto;
-  max-height: min(90svh, 52rem);
+  max-height: min(92svh, 64rem);
   margin: auto;
   padding: 0;
   border: 0;
@@ -29,7 +29,7 @@
 .gait-dialog__panel {
   display: flex;
   flex-direction: column;
-  max-height: min(90svh, 52rem);
+  max-height: min(92svh, 64rem);
   overflow: hidden;
 }
 
@@ -92,7 +92,100 @@
   padding: clamp(1.2rem, 2.6vw, 2.2rem);
 }
 
-/* 成绩摘要：三项并排，数字用等宽字形 */
+.gait-dialog__block + .gait-dialog__block {
+  margin-top: clamp(1.3rem, 2.4vw, 1.8rem);
+  padding-top: clamp(1.1rem, 2vw, 1.5rem);
+  border-top: 1px solid color-mix(in srgb, var(--ivory) 16%, transparent);
+}
+
+.gait-dialog__section {
+  margin: 0 0 .85rem;
+  color: var(--citron);
+  font: 700 .78rem/1.2 var(--display);
+  letter-spacing: .12em;
+}
+
+.gait-dialog__section + .gait-dialog__section,
+.gait-dialog__stance + .gait-dialog__section,
+.gait-dialog__aside + .gait-dialog__section {
+  margin-top: 1.35rem;
+}
+
+.gait-dialog__where {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem .8rem;
+  margin: 0 0 1rem;
+  color: var(--smoke);
+  font-size: .82rem;
+  line-height: 1.6;
+}
+
+.gait-dialog__where span { color: var(--ivory); }
+
+.gait-dialog__report {
+  margin: .2rem 0 0;
+  color: var(--ivory);
+  font-size: .95rem;
+  line-height: 1.75;
+}
+
+.gait-dialog__aside {
+  margin: .15rem 0 1rem;
+  color: var(--smoke);
+  font-size: .86rem;
+  line-height: 1.75;
+}
+
+.gait-dialog__beats {
+  display: grid;
+  gap: .45rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.gait-dialog__beats li {
+  display: grid;
+  grid-template-columns: 4.2rem minmax(0, 1fr) auto;
+  gap: .6rem 1rem;
+  align-items: baseline;
+  padding-top: .45rem;
+  border-top: 1px solid color-mix(in srgb, var(--ivory) 16%, transparent);
+  color: var(--smoke);
+  font-size: .86rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.gait-dialog__beats b {
+  color: var(--ivory);
+  font-weight: 700;
+}
+
+.gait-dialog__splits {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .86rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.gait-dialog__splits th,
+.gait-dialog__splits td {
+  padding: .5rem .4rem .5rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--ivory) 14%, transparent);
+  text-align: left;
+  font-weight: 400;
+}
+
+.gait-dialog__splits thead th {
+  color: var(--smoke);
+  font-size: .74rem;
+  font-weight: 700;
+}
+
+.gait-dialog__splits tbody th { color: var(--ivory); }
+
+/* 成绩摘要：数字用等宽字形 */
 .gait-dialog__figures {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
@@ -242,5 +335,13 @@
 
   .gait-dialog__body {
     padding: 1.1rem;
+  }
+
+  .gait-dialog__beats li {
+    grid-template-columns: 3.6rem minmax(0, 1fr);
+  }
+
+  .gait-dialog__beats li span:last-child {
+    grid-column: 2;
   }
 }

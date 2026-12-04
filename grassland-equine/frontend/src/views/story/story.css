@@ -58,6 +58,7 @@
 .story-feature--pasture .story-cover__photo figcaption { padding-inline: var(--margin); }
 .story-feature--pasture .story-reader__plate { margin-inline-start: 8%; }
 .story-feature--pasture .story-reader__plate img { height: auto; }
+.story-feature--pasture :is(.story-cover__photo, .story-reader__plate) { overflow: clip; }
 
 /* The race report's wide course sits between a dark masthead and the reading column. */
 .story-feature--racing .story-cover { display: grid; grid-template-columns: 1fr; isolation: isolate; }
@@ -208,4 +209,77 @@
 
 @media print {
   .story-toc ol { max-height: none; overflow: visible; }
+}
+
+/* Pasture photographs follow the scroll. No drawn stand-ins. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .story-feature--pasture .story-cover__photo img {
+      transform-origin: center 57%;
+      animation: pasture-hero linear both;
+      animation-timeline: view();
+      animation-range: cover 0% exit 85%;
+    }
+    .story-feature--pasture #hay-reserve .story-reader__plate img {
+      animation: pasture-mask linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 42%;
+    }
+    .story-feature--pasture #shared-herds .story-reader__plate img {
+      transform-origin: center;
+      animation: pasture-pan linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 70%;
+    }
+    .story-feature--pasture #mare-dairy .story-reader__plate img {
+      transform-origin: center 40%;
+      animation: pasture-product linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+    .story-feature--pasture #milk-products .story-reader__plate img {
+      transform-origin: center 60%;
+      animation: pasture-lift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 40%;
+    }
+    .story-feature--pasture #auction-ring .story-reader__plate img {
+      animation: pasture-page linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 40%;
+    }
+  }
+}
+
+@keyframes pasture-hero {
+  from { transform: scale(1.14); object-position: center 42%; }
+  to { transform: scale(1); object-position: center 57%; }
+}
+@keyframes pasture-mask {
+  from { clip-path: inset(14% 10%); transform: scale(1.06); }
+  to { clip-path: inset(0); transform: scale(1); }
+}
+@keyframes pasture-pan {
+  from { object-position: 28% center; transform: scale(1.14); }
+  to { object-position: 72% center; transform: scale(1.14); }
+}
+@keyframes pasture-product {
+  from { transform: scale(1.18) translateY(6%); }
+  to { transform: none; }
+}
+@keyframes pasture-lift {
+  from { transform: translateY(10%) scale(1.05); }
+  to { transform: none; }
+}
+@keyframes pasture-page {
+  from { clip-path: inset(0 0 36% 0); }
+  to { clip-path: inset(0); }
+}
+
+@media (prefers-reduced-motion: reduce), print {
+  .story-feature--pasture :is(.story-cover__photo, .story-reader__plate) img {
+    animation: none;
+    clip-path: none;
+    transform: none;
+  }
 }

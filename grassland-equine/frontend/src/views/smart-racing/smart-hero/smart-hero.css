@@ -1,0 +1,386 @@
+@reference "../../../styles/global.css";
+
+/*
+ * 进入智慧赛事后的第一屏。
+ * 结构对齐公开服务页的做法：斜置的竖幅影像墙缓慢错向滚动，
+ * 标题、入口和数字压在左侧暗角，右侧留出画面。
+ */
+
+.smart-hero {
+  position: relative;
+  z-index: 2;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 100svh;
+  overflow: hidden;
+  background: #050805;
+  color: var(--ivory);
+}
+
+.smart-hero__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: #050805;
+}
+
+.smart-hero__bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / .92) 0%, rgb(0 0 0 / .72) 36%, rgb(0 0 0 / .22) 68%, rgb(0 0 0 / .08)),
+    linear-gradient(0deg, #000 0%, rgb(0 0 0 / .74) 22%, transparent 54%),
+    linear-gradient(rgb(0 0 0 / .58), transparent 24%);
+}
+
+.smart-hero__wall {
+  position: absolute;
+  inset: -16% -8%;
+  display: flex;
+  gap: 14px;
+  transform: rotate(-7deg);
+}
+
+.smart-hero__col {
+  flex: 1 1 0;
+  align-self: flex-start;
+  width: 0;
+  min-width: 9.5rem;
+  height: max-content;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: smart-hero-wall var(--wall-duration, 70s) linear infinite;
+}
+
+.smart-hero__col:nth-child(even) {
+  margin-top: -28%;
+  animation-direction: reverse;
+}
+
+.smart-hero.is-off .smart-hero__col,
+.smart-hero.is-off .smart-hero__tile img.is-next {
+  animation-play-state: paused;
+}
+
+.smart-hero__tile {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 100%;
+  overflow: hidden;
+  aspect-ratio: 9 / 16;
+  border: 1px solid rgb(255 255 255 / .08);
+  border-radius: 18px;
+  background: #111;
+}
+
+.smart-hero__tile img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.smart-hero__tile img.is-next {
+  animation: smart-hero-cycle var(--cycle, 9s) ease-in-out var(--cycle-delay, 0s) infinite;
+}
+
+@keyframes smart-hero-cycle {
+  0%, 38% { opacity: 0; }
+  50%, 88% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes smart-hero-wall {
+  to { transform: translateY(calc(-50% - 7px)); }
+}
+
+.smart-hero__in {
+  position: relative;
+  z-index: 1;
+  padding: calc(clamp(4.5rem, 7.8vw, 6.4rem) + 1.4rem) var(--margin) 5.6rem;
+}
+
+.smart-hero__kicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem .8rem;
+  margin-bottom: 1.05rem;
+  color: var(--parchment);
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+}
+
+.smart-hero__kicker [lang="en"] {
+  text-transform: uppercase;
+  color: rgb(233 231 217 / .72);
+}
+
+.smart-hero__title {
+  max-width: 11em;
+  font: 700 clamp(2.8rem, 6.6vw, 7.1rem) / .96 var(--display);
+  letter-spacing: -.045em;
+}
+
+/*
+ * 标题按行裁切，字从行框下沿顶上来。
+ * 浅色第二行不位移，一道亮带从右扫到左，扫完留下象牙色。
+ */
+.smart-hero__line {
+  display: block;
+  overflow: hidden;
+  line-height: 1.05;
+  padding-block: .08em;
+  margin-block: -.08em;
+}
+
+.smart-hero__line > .smart-hero__rise,
+.smart-hero__title-em {
+  white-space: nowrap;
+}
+
+.smart-hero__line > .smart-hero__rise {
+  display: inline-block;
+  transform: translateY(105%);
+  animation: smart-hero-rise 1s cubic-bezier(.4, 0, .2, 1) var(--d, 0ms) forwards;
+}
+
+.smart-hero__kicker,
+.smart-hero__lead,
+.smart-hero__note,
+.smart-hero__actions,
+.smart-hero__stats,
+.smart-hero__rail {
+  opacity: 0;
+  transform: translateY(40px);
+  animation: smart-hero-rise 1s cubic-bezier(.4, 0, .2, 1) var(--d, 0ms) forwards;
+}
+
+@keyframes smart-hero-rise {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.smart-hero__title-em {
+  display: inline-block;
+  font-size: 1em;
+  color: transparent;
+  background-image:
+    linear-gradient(100deg, transparent 38%, rgb(255 252 245 / .95) 50%, transparent 62%),
+    linear-gradient(43deg, var(--ivory) 0%, var(--parchment) 100%);
+  background-size: 250% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  background-position: 0 0, 0 0;
+  background-clip: text;
+  -webkit-background-clip: text;
+  animation: smart-hero-shine 1.7s cubic-bezier(.45, 0, .25, 1) forwards;
+}
+
+@keyframes smart-hero-shine {
+  from { background-position: 100% 0, 0 0; }
+  to { background-position: 0 0, 0 0; }
+}
+
+.smart-hero__lead {
+  max-width: 36rem;
+  margin-top: 1.15rem;
+  color: rgb(246 245 233 / .82);
+  font-size: clamp(1rem, 1.35vw, 1.15rem);
+  line-height: 1.7;
+}
+
+.smart-hero__note {
+  margin-top: .45rem;
+  color: rgb(197 202 186 / .78);
+  font-size: .82rem;
+}
+
+.smart-hero__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem 2.4rem;
+  flex-wrap: wrap;
+  margin-top: 1.7rem;
+  padding-top: 1.35rem;
+  border-top: 1px solid rgb(246 245 233 / .16);
+}
+
+.smart-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem;
+}
+
+.smart-hero__go,
+.smart-hero__talk {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  min-height: 2.9rem;
+  padding: .7rem 1.25rem;
+  border-radius: 999px;
+  font-size: .84rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-decoration: none;
+}
+
+.smart-hero__go {
+  background: var(--parchment);
+  color: var(--ink);
+}
+
+.smart-hero__go:hover {
+  background: var(--citron);
+}
+
+.smart-hero__arrow {
+  width: .95rem;
+  height: .95rem;
+}
+
+.smart-hero__talk {
+  border: 1px solid rgb(246 245 233 / .34);
+  color: var(--ivory);
+}
+
+.smart-hero__talk:hover {
+  border-color: var(--ivory);
+  background: rgb(246 245 233 / .08);
+}
+
+.smart-hero__dot {
+  width: .55rem;
+  height: .55rem;
+  border-radius: 50%;
+  background: var(--citron);
+  box-shadow: 0 0 0 .28rem rgb(220 240 157 / .22);
+}
+
+.smart-hero__stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .2rem 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.smart-hero__stats li {
+  display: flex;
+  align-items: baseline;
+  gap: .35rem;
+}
+
+.smart-hero__stats li + li::before {
+  content: "·";
+  margin-inline: .85rem .15rem;
+  color: rgb(246 245 233 / .4);
+}
+
+.smart-hero__stats b {
+  font-size: clamp(1.55rem, 2.2vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -.04em;
+  line-height: 1;
+}
+
+.smart-hero__stats span {
+  color: rgb(246 245 233 / .72);
+  font-size: .9rem;
+}
+
+.smart-hero__rail {
+  position: absolute;
+  z-index: 1;
+  right: var(--margin);
+  bottom: 1.05rem;
+  left: var(--margin);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem 1.4rem;
+  flex-wrap: wrap;
+}
+
+.smart-hero__rail a {
+  color: rgb(246 245 233 / .62);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-decoration: none;
+}
+
+.smart-hero__rail a[aria-current="page"] {
+  color: var(--ivory);
+}
+
+.smart-hero__rail a[aria-current="page"]::before {
+  content: "";
+  display: inline-block;
+  width: .42rem;
+  height: .42rem;
+  margin-right: .45rem;
+  border-radius: 50%;
+  background: var(--citron);
+  transform: translateY(-.05rem);
+}
+
+.smart-hero__rail a:hover {
+  color: var(--ivory);
+}
+
+.smart-hero__rail-side {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem 1.35rem;
+}
+
+@media (max-width: 720px) {
+  .smart-hero__title {
+    font-size: clamp(2.55rem, 12vw, 3.6rem);
+  }
+
+  .smart-hero__in {
+    padding-bottom: 6.4rem;
+  }
+
+  .smart-hero__bar {
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .smart-hero__col,
+  .smart-hero__kicker,
+  .smart-hero__lead,
+  .smart-hero__note,
+  .smart-hero__actions,
+  .smart-hero__stats,
+  .smart-hero__rail,
+  .smart-hero__line > .smart-hero__rise,
+  .smart-hero__title-em,
+  .smart-hero__tile img.is-next {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .smart-hero__tile img.is-next {
+    opacity: 0;
+  }
+}

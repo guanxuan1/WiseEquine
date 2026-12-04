@@ -1,28 +1,21 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { media } from '../../../features/portal/content/home'
 import { MediaLightbox } from './MediaLightbox'
 import './race-scene-reel.css'
 
 /**
- * 赛事超现场：两行横向流动的现场影像带。
+ * 赛事超现场：夜色底上的竖屏手机墙。
  *
- * 做法照「数字育种 → 全部演示马」那套骑卷（HorseReel）：
- *   · 一排卡片排成一条长轨，轨道整体平移，末尾接一份一模一样的副本，
- *     平移半个轨道宽度就等于无缝循环；
- *   · 上下两排方向相反（上一排向左、下排向右），画面更活；
- *   · 鼠标悬停时暂停，方便看清某一张。
- *
- * 素材说明：其中带「AIGC」角标的为 AI 生成的动态影像（自动播放、循环、静音），
- * 其余为示意图，不对应某一场比赛的实拍。
+ * 十只手机都有影像。进入视口且系统允许动效时循环播放，离开或减动效时停在封面。
+ * 带「AIGC」角标的两只是生成影像。固定机位是页面原有的赛道侧拍。
+ * 另外七只是接上的场景短片，不对应本页某一场或某一匹马的实拍记录。
+ * 点开任何一只都放大：有影像的用原生控件播放，示意图只放大、没有播放控件。
  */
-
-/** 一行里放几张。 */
-const PER_ROW = 6
 
 interface Scene {
   /** 静态图地址（AIGC 卡片用它做封面 / 兜底） */
   src: string
-  /** 视频地址。有值就渲染 <video> 自动循环播放。 */
+  /** 视频地址。有值就在手机屏里循环播放。 */
   video?: string | null
   alt: string
   /** 角标：赛事或场地 */
@@ -33,87 +26,8 @@ interface Scene {
   aigc?: boolean
 }
 
-const SCENES: Scene[] = [
-  {
-    src: media.racingPoster,
-    video: media.racingLoop,
-    alt: '草地跑道上，两名骑手俯身策马向前',
-    tag: 'AIGC 冲线',
-    note: 'AIGC 生成：出闸后的第一个直道，两匹马贴着内栏并肩。',
-    aigc: true,
-  },
-  {
-    src: media.fieldRace,
-    alt: '几名骑手在草原上拉开距离，马匹沿平缓草坡向前',
-    tag: '草原分组',
-    note: '分组赛里马群拉成一条线，间距由起跑反应决定。',
-  },
-  {
-    src: media.hoof,
-    alt: '逆光下马蹄即将落向草地',
-    tag: '蹄部特写',
-    note: '每一步的落地瞬间，蹄铁与草皮接触的那一下。',
-  },
-  {
-    src: media.trainingPoster,
-    video: media.trainingReplay,
-    alt: '固定机位下，骑手随马群沿白色护栏从左向右跑过',
-    tag: 'AIGC 固定机位',
-    note: 'AIGC 生成：侧面机位跑出的赛段计时，就是从这里一段段读出来的。',
-    aigc: true,
-  },
-  {
-    src: media.pasture,
-    alt: '六匹马分散在起伏的草坡上低头采食',
-    tag: '赛前放牧',
-    note: '开赛前 马匹在草坡上散开，状态各不相同。',
-  },
-  {
-    src: media.dusk,
-    alt: '暮色里牵马人带着马群走回牧场',
-    tag: '赛后归场',
-    note: '比赛散场以后，牵马人把马带回棚下。',
-  },
-  {
-    src: media.studYard,
-    alt: '一名牵马人从草原围栏旁带出一匹戴笼头的马',
-    tag: '备赛区',
-    note: '备赛区里戴笼头出场的是下一场的马。',
-  },
-  {
-    src: media.winterHerd,
-    alt: '几匹马在覆盖积雪的草地采食',
-    tag: '越冬草场',
-    note: '同一片草场，冬天只剩下几匹，档案还留着编号。',
-  },
-  {
-    src: media.raceTack,
-    alt: '赛事鞍具与缰具的静物',
-    tag: '鞍具',
-    note: '每一场的鞍具编号，都在成绩单上对得上。',
-  },
-  {
-    src: media.chargeHorseLeft,
-    alt: '三匹棕色赛马在草坡上向右冲',
-    tag: '对冲开场',
-    note: '报头那组对冲画面的左半屏，取的就是这张。',
-  },
-  {
-    src: media.chargeHorseRight,
-    alt: '黄衣骑手俯身策马向左冲',
-    tag: '对冲开场',
-    note: '右半屏。两匹马隔缝相望，滚动时向中缝逼近。',
-  },
-  {
-    src: media.running,
-    alt: '暮云下的草原上，一匹栗色马侧身腾跃',
-    tag: '档案图',
-    note: '马匹档案里的示意图，与成绩单上的名字一一对应。',
-  },
-]
-
-/** AIGC 生成的动态影像：排在前面，跟着第一排走 */
-const AIGC_SCENES: Scene[] = [
+/** 两行、每行五只，十只都播放。 */
+const WALL_SCENES: Scene[] = [
   {
     src: media.hero,
     video: media.heroLoop,
@@ -123,111 +37,165 @@ const AIGC_SCENES: Scene[] = [
     aigc: true,
   },
   {
-    src: media.filmPoster,
-    video: media.film,
-    alt: '草原上马群缓慢行进的电影感镜头',
-    tag: 'AIGC 影片',
-    note: 'AIGC 生成：归场路上的慢镜，草浪和马鬃一起动。',
+    src: media.trainingPoster,
+    video: media.trainingReplay,
+    alt: '固定机位下，骑手随马群沿白色护栏从左向右跑过',
+    tag: '固定机位',
+    note: '侧面机位里，骑手沿白栏从左向右跑过。',
+  },
+  {
+    src: media.racingPoster,
+    video: media.racingLoop,
+    alt: '草地跑道上，两名骑手俯身策马向前',
+    tag: 'AIGC 冲线',
+    note: 'AIGC 生成：出闸后的第一个直道，两匹马贴着内栏并肩。',
     aigc: true,
+  },
+  {
+    src: '/media/scene-gate.webp',
+    video: '/media/scene-gate.mp4',
+    alt: '闸门打开，一匹戴绿号衣的马贴着闸杆冲出',
+    tag: '出闸',
+    note: '闸门拉开，绿号衣的马贴着闸杆冲出去。',
+  },
+  {
+    src: '/media/scene-hoof.webp',
+    video: '/media/scene-hoof.mp4',
+    alt: '低机位看马蹄掠过草皮，尘土跟着扬起',
+    tag: '落地',
+    note: '低机位里，马蹄掠过草皮，尘土跟着起来。',
+  },
+  {
+    src: '/media/scene-rail.webp',
+    video: '/media/scene-rail.mp4',
+    alt: '一匹深色马贴着白色护栏跑过，骑手伏在颈侧',
+    tag: '护栏',
+    note: '深色马贴着白护栏跑过，骑手伏在颈侧。',
+  },
+  {
+    src: '/media/scene-mud.webp',
+    video: '/media/scene-mud.mp4',
+    alt: '一匹灰马的前蹄踏进泥水，泥点溅开',
+    tag: '泥地',
+    note: '灰马的前蹄踏进泥水，泥点溅起来。',
+  },
+  {
+    src: '/media/scene-night.webp',
+    video: '/media/scene-night.mp4',
+    alt: '夜里一匹马从灯光下掠过，湿跑道反着光',
+    tag: '夜赛',
+    note: '夜里一匹马从灯光下掠过，跑道反着光。',
+  },
+  {
+    src: '/media/scene-beam.webp',
+    video: '/media/scene-beam.mp4',
+    alt: '几道光柱打在夜跑道上，一匹马从光里跑过',
+    tag: '光柱',
+    note: '几道光打在跑道上，一匹马从光里跑过。',
+  },
+  {
+    src: '/media/scene-pair.webp',
+    video: '/media/scene-pair.mp4',
+    alt: '两匹马沿着白栏并排，靠前的一匹鞍布上是 3 号',
+    tag: '并排',
+    note: '两匹马沿着白栏并排，靠前的一匹鞍布上是 3 号。',
   },
 ]
 
-const ALL_SCENES: Scene[] = [...AIGC_SCENES, ...SCENES]
-
 export function RaceSceneReel() {
-  const mid = Math.ceil(ALL_SCENES.length / 2)
-  const rows = [ALL_SCENES.slice(0, mid), ALL_SCENES.slice(mid)].filter(row => row.length > 0)
-
-  // 点开哪一张动态影像，就放大成一层播放。
-  const [zoom, setZoom] = useState<Scene | null>(null)
-
-  // 放大层打开时，带子上的小视频全停下，
-  // 免得两层同时出声、同时动。
-  useEffect(() => {
-    const videos = Array.from(document.querySelectorAll<HTMLVideoElement>('.race-scene__video'))
-    if (zoom) {
-      for (const video of videos) video.pause()
-      return
-    }
-    for (const video of videos) void video.play()?.catch(() => {})
-  }, [zoom])
+  const [open, setOpen] = useState<Scene | null>(null)
 
   return <>
-    <div className="race-scene">
-      {rows.map((row, index) => <div key={row[0].tag} className={index === 0 ? 'race-scene__row' : 'race-scene__row race-scene__row--back'}>
-        <div className="race-scene__track">
-          <SceneSet scenes={row} onOpenVideo={setZoom} />
-          {/* 副本也要能点开：轨道是循环平移的，滚到后半程，
-              屏幕上露出的就是这一份，漏了处理器就表现为「有的点不动」。 */}
-          <SceneSet scenes={row} hidden onOpenVideo={setZoom} />
-        </div>
-      </div>)}
-    </div>
-
-    {/* key 跟着场景走：换一张就重建整个弹层，
-        这样上一张的视频不会留在新一层里继续播。 */}
-    {zoom && <MediaLightbox
-      key={`${zoom.tag}-${zoom.video ?? zoom.src}`}
+    <ul className="race-scene">
+      {WALL_SCENES.map(scene => <li key={`${scene.tag}-${scene.src}`}>
+        <ScenePhone scene={scene} quiet={open !== null} onOpen={() => setOpen(scene)} />
+      </li>)}
+    </ul>
+    {open && <MediaLightbox
+      key={`${open.tag}-${open.video ?? open.src}`}
       open
-      title={zoom.tag}
-      tag={zoom.aigc ? 'AIGC 动态影像' : '示意图'}
-      note={zoom.note}
-      video={zoom.video}
-      poster={zoom.src}
-      alt={zoom.alt}
-      onClose={() => setZoom(null)}
+      title={open.tag}
+      tag={open.aigc ? 'AIGC 动态影像' : '示意图'}
+      note={open.note}
+      video={open.video}
+      poster={open.src}
+      alt={open.alt}
+      onClose={() => setOpen(null)}
     />}
   </>
 }
 
-function SceneSet({
-  scenes,
-  hidden = false,
-  onOpenVideo,
-}: {
-  scenes: Scene[]
-  hidden?: boolean
-  onOpenVideo?: (scene: Scene) => void
-}) {
-  // 一行里按 PER_ROW 循环取，凑够宽度。
-  const items = Array.from({ length: PER_ROW }, (_, index) => scenes[index % scenes.length])
+function ScenePhone({ scene, quiet, onOpen }: { scene: Scene, quiet: boolean, onOpen: () => void }) {
+  const frame = useRef<HTMLDivElement>(null)
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const [playing, setPlaying] = useState(false)
 
-  return <ul className="race-scene__set" aria-hidden={hidden || undefined}>
-    {items.map((scene, index) => <li key={`${scene.tag}-${index}`}>
-      <figure>
-        {/* 有视频的整张卡是播放按钮；静态示意图同样能点开放大，
-            免得带子里出现「有的点得动、有的点不动」。 */}
-        <button
-          type="button"
-          className="race-scene__play"
-          onClick={() => onOpenVideo?.(scene)}
-          aria-label={scene.video ? `放大播放：${scene.tag}` : `放大查看：${scene.tag}`}
-        >
-          {scene.video
-            ? <>
-              <video
-                className="race-scene__video"
-                src={scene.video}
-                poster={scene.src}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="auto"
-                aria-hidden="true"
-                tabIndex={-1}
-              />
-              <span className="race-scene__play-icon" aria-hidden="true" />
-            </>
-            : <img className="race-scene__still" src={scene.src} alt="" width="480" height="640" loading="lazy" />}
-        </button>
-        <figcaption>
-          <span className={scene.aigc ? 'race-scene__tag race-scene__tag--aigc' : 'race-scene__tag'}>
-            {scene.tag}
-          </span>
-          <span className="race-scene__note">{scene.note}</span>
-        </figcaption>
-      </figure>
-    </li>)}
-  </ul>
+  useEffect(() => {
+    const box = frame.current
+    const video = videoRef.current
+    if (!scene.video || !box || !video || !('IntersectionObserver' in window)) return
+    const motion = matchMedia('(prefers-reduced-motion: reduce)')
+    let visible = false
+
+    function sync() {
+      if (!video || !scene.video) return
+      if (!visible || document.hidden || motion.matches || quiet) {
+        video.pause()
+        return
+      }
+      video.muted = true
+      if (!video.getAttribute('src')) video.src = scene.video
+      video.play().catch(() => {})
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      sync()
+    }, { threshold: 0.2 })
+    observer.observe(box)
+    document.addEventListener('visibilitychange', sync)
+    motion.addEventListener('change', sync)
+    return () => {
+      observer.disconnect()
+      document.removeEventListener('visibilitychange', sync)
+      motion.removeEventListener('change', sync)
+      video.pause()
+    }
+  }, [scene.video, quiet])
+
+  const label = scene.video ? `放大播放：${scene.tag}` : `放大查看：${scene.tag}`
+
+  return <div className="race-phone">
+    <button type="button" className="race-phone__hit" aria-label={`${label}。${scene.note}`} onClick={onOpen} />
+    <div className="race-phone__bezel">
+      <div className="race-phone__screen" ref={frame}>
+        <span className="race-phone__island" aria-hidden="true" />
+        <img
+          className="race-phone__media"
+          src={scene.src}
+          alt={scene.video ? '' : scene.alt}
+          width="480"
+          height="1040"
+          loading="lazy"
+        />
+        {scene.video && <video
+          ref={videoRef}
+          className={playing ? 'race-phone__media race-phone__media--on' : 'race-phone__media race-phone__media--film'}
+          muted
+          loop
+          playsInline
+          preload="none"
+          aria-label={scene.alt}
+          onPlaying={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+        />}
+      </div>
+    </div>
+    <span className="race-phone__caption" aria-hidden="true">
+      <span className={scene.aigc ? 'race-phone__tag race-phone__tag--aigc' : 'race-phone__tag'}>
+        {scene.tag}
+      </span>
+      <span className="race-phone__note">{scene.note}</span>
+    </span>
+  </div>
 }

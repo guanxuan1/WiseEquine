@@ -265,6 +265,62 @@ export const smartEvents: SmartEvent[] = [
       },
     ],
   },
+  {
+    id: 'E004',
+    name: '呼伦贝尔金秋速度赛',
+    english: 'Hulunbuir Autumn Speed Race',
+    date: '2025-09-06',
+    venue: '海拉尔',
+    status: '已结束',
+    source: '演示样本 · 不对应协会赛报',
+    heats: [
+      {
+        id: 'HT-HL-2',
+        label: '第二场',
+        className: '体高 1.52 米及以下组',
+        distance: 1600,
+        condition: '草地 · 干',
+        starters: 5,
+        results: [
+          {
+            rank: 1, horse: '恩希格', horseId: null, gate: 3, rider: '—',
+            time: '1:56.800', timeMs: 116800,
+            note: '演示样本。出闸后沿内栏领跑，不是协会赛报记录。',
+            photo: media.racing, photoAlt: '草地跑道上，两名骑手俯身策马向前',
+            splits: [],
+          },
+          {
+            rank: 2, horse: '坦克300', horseId: null, gate: 5, rider: '—',
+            time: '1:58.240', timeMs: 118240,
+            note: '演示样本。最后 200 米仍在追，未能超过。',
+            photo: media.trainingPoster, photoAlt: '固定机位下，骑手随马群沿白色护栏从左向右跑过',
+            splits: [],
+          },
+          {
+            rank: 3, horse: '阿木尔', horseId: null, gate: 1, rider: '—',
+            time: '1:59.910', timeMs: 119910,
+            note: '演示样本。体高 1.52 米及以下组第三位完赛。',
+            photo: media.pasture, photoAlt: '六匹马分散在起伏的草坡上低头采食',
+            splits: [],
+          },
+          {
+            rank: 4, horse: '格日乐', horseId: null, gate: 6, rider: '—',
+            time: '2:01.450', timeMs: 121450,
+            note: '演示样本。体高 1.52 米及以下组第四位完赛。',
+            photo: media.dusk, photoAlt: '暮色里牵马人带着马群走回牧场',
+            splits: [],
+          },
+          {
+            rank: 5, horse: '赛罕', horseId: null, gate: 2, rider: '—',
+            time: '2:03.180', timeMs: 123180,
+            note: '演示样本。体高 1.52 米及以下组第五位完赛。',
+            photo: media.winterHerd, photoAlt: '几匹马在覆盖积雪的草地采食',
+            splits: [],
+          },
+        ],
+      },
+    ],
+  },
 ]
 
 export const smartHorses: SmartHorse[] = [
@@ -347,35 +403,13 @@ export interface SmartStat {
   note: string
 }
 
-export const smartStats: SmartStat[] = [
-  { label: '已记录场次', value: '3', unit: '个场次', note: '3 个场次记录，拆自 2 场公开赛事，覆盖 2025 年。' },
-  { label: '冠军马匹', value: '2', unit: '匹', note: '东北虎、爆克斯，各自在体高组夺冠。' },
-  { label: '最快赛段均速', value: '57.1', unit: '千米/小时', note: '追风 · 最后弯道 · 300 米。' },
-  { label: '建档马匹', value: '9', unit: '匹', note: '太阳花马联合演示样本的登记个体。' },
-]
-
-export interface SmartSeason {
-  year: string
-  note: string
-  eventIds: string[]
-}
-
-export const smartSeasons: SmartSeason[] = [
-  { year: '2025', note: '夏季公开赛 · 呼和浩特冠军赛', eventIds: ['E002', 'E001'] },
-]
-
-/** 全部赛段的均速基准，用于成绩条的长度对比。 */
-export const smartTopSpeed = Math.max(
-  ...smartEvents.flatMap(event => event.heats.flatMap(heat => heat.results.flatMap(result => result.splits.map(s => s.speed)))),
-)
-
 /** 全页场次总数：赛事概览的导语直接读这个数，避免手写。 */
 export const smartHeatTotal = smartEvents.reduce(
   (sum, event) => sum + event.heats.length,
   0,
 )
 
-/** 赛事年份序列，由赛事日期倒序推导，概览导语不写死年份。 */
+/** 赛事年份序列，由已录入成绩的赛事日期倒序推导。 */
 export const smartYears = Array.from(
   new Set(smartEvents.map(event => event.date.slice(0, 4))),
 ).sort((a, b) => Number(b) - Number(a))
@@ -387,6 +421,110 @@ export const smartYears = Array.from(
 export const smartYearSpan = smartYears.length > 1
   ? `${smartYears[smartYears.length - 1]} 至 ${smartYears[0]} 年`
   : `${smartYears[0]} 年`
+
+/** 呼和浩特站整场来自协会赛报；出处里的「演示样本」只指同场未公布的名次。 */
+const officialEvent = (event: SmartEvent) => event.source.startsWith('协会赛报')
+
+const officialHeatTotal = smartEvents
+  .filter(officialEvent)
+  .reduce((sum, event) => sum + event.heats.length, 0)
+
+function championNames(sample: boolean) {
+  const names: string[] = []
+  for (const event of smartEvents) {
+    if (officialEvent(event) === sample) continue
+    for (const heat of event.heats) {
+      const winner = heat.results.find(result => result.rank === 1)
+      if (winner && !names.includes(winner.horse)) names.push(winner.horse)
+    }
+  }
+  return names
+}
+
+const officialChampions = championNames(false)
+const sampleChampions = championNames(true)
+
+function fastestSplit() {
+  let best: { speed: number, horse: string, name: string, meters: number } | null = null
+  for (const event of smartEvents) {
+    for (const heat of event.heats) {
+      for (const result of heat.results) {
+        for (const piece of result.splits) {
+          if (best && piece.speed <= best.speed) continue
+          best = {
+            speed: piece.speed,
+            horse: result.horse,
+            name: piece.name,
+            meters: piece.toM - piece.fromM,
+          }
+        }
+      }
+    }
+  }
+  return best
+}
+
+const fastest = fastestSplit()
+
+export const smartStats: SmartStat[] = [
+  {
+    label: '已记录场次',
+    value: String(smartHeatTotal),
+    unit: '个场次',
+    note: `${smartHeatTotal} 个场次，拆自 ${smartEvents.length} 场。其中 ${officialHeatTotal} 个场次来自协会赛报，其余为演示样本。`,
+  },
+  {
+    label: '冠军马匹',
+    value: String(new Set([...officialChampions, ...sampleChampions]).size),
+    unit: '匹',
+    note: `赛报：${officialChampions.join('、')}。演示：${sampleChampions.join('、')}。`,
+  },
+  {
+    label: '最快赛段均速',
+    value: fastest ? fastest.speed.toFixed(1) : '—',
+    unit: '千米/小时',
+    note: fastest ? `${fastest.horse} · ${fastest.name} · ${fastest.meters} 米。` : '尚无赛段计时。',
+  },
+  { label: '建档马匹', value: '9', unit: '匹', note: '太阳花马联合演示样本的登记个体。' },
+]
+
+export interface SmartFixture {
+  id: string
+  date: string
+  /** 跨日赛程的结束日，形如 2026-07-06 */
+  endDate?: string
+  name: string
+  venue: string
+  status: '已结束' | '待赛' | '报名中'
+  /** 已写入成绩档案时指向赛事，日程行可以点进跑姿 */
+  eventId?: string
+  /** 赛报为可核对的协会记录；报道为公开活动日但本页未录入成绩；演示为模拟日程 */
+  origin: '赛报' | '报道' | '演示'
+}
+
+/**
+ * 赛事日程。已结束且带 eventId 的行与成绩档案是同一场；
+ * 其余日期只排日程，不补造名次。
+ */
+export const smartFixtures: SmartFixture[] = [
+  { id: 'F2025-0706', date: '2025-07-06', name: '四子王旗草地邀请赛', venue: '乌兰花', status: '已结束', origin: '演示' },
+  { id: 'F2025-0719', date: '2025-07-19', name: '夏季草地公开赛', venue: '北原示范马场', status: '已结束', eventId: 'E002', origin: '演示' },
+  { id: 'F2025-0809', date: '2025-08-09', name: '鄂尔多斯草原速度赛', venue: '伊金霍洛', status: '已结束', origin: '演示' },
+  { id: 'F2025-0824', date: '2025-08-24', name: '中国速度赛马冠军赛 · 呼和浩特站', venue: '呼和浩特', status: '已结束', eventId: 'E001', origin: '赛报' },
+  { id: 'F2025-0906', date: '2025-09-06', name: '呼伦贝尔金秋速度赛', venue: '海拉尔', status: '已结束', eventId: 'E004', origin: '演示' },
+  { id: 'F2026-0613', date: '2026-06-13', name: '锡林郭勒那达慕速度赛', venue: '锡林浩特', status: '已结束', origin: '演示' },
+  { id: 'F2026-0705', date: '2026-07-05', endDate: '2026-07-06', name: '阿巴嘎旗太阳花马一万米性能测试', venue: '阿巴嘎旗', status: '已结束', origin: '报道' },
+  { id: 'F2026-0718', date: '2026-07-18', name: '夏季草地公开赛', venue: '北原示范马场', status: '已结束', origin: '演示' },
+  { id: 'F2026-0816', date: '2026-08-16', name: '呼和浩特金秋速度赛', venue: '呼和浩特', status: '已结束', origin: '演示' },
+  { id: 'F2027-0612', date: '2027-06-12', name: '锡林郭勒那达慕速度赛', venue: '锡林浩特', status: '报名中', origin: '演示' },
+  { id: 'F2027-0717', date: '2027-07-17', name: '夏季草地公开赛', venue: '北原示范马场', status: '待赛', origin: '演示' },
+  { id: 'F2027-0821', date: '2027-08-21', name: '呼和浩特速度赛', venue: '呼和浩特', status: '待赛', origin: '演示' },
+]
+
+/** 全部赛段的均速基准，用于成绩条的长度对比。 */
+export const smartTopSpeed = Math.max(
+  ...smartEvents.flatMap(event => event.heats.flatMap(heat => heat.results.flatMap(result => result.splits.map(s => s.speed)))),
+)
 
 /**
  * 专题正文的章节。叙事直接取自「奔向终点」专题，避免同一段文字写两遍；

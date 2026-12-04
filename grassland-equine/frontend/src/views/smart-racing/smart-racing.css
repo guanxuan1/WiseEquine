@@ -1,11 +1,11 @@
 @reference "../../styles/global.css";
 
-/* 智慧赛事页沿用门户的暗色底与象牙白纸面，色彩只取自全局令牌。 */
+/* 首屏影像墙自己铺暗色。整页底色由滚动位置混出，默认先落在象牙纸面上。 */
 .portal-smart {
   --smart-paper: var(--ivory);
   --smart-text: var(--ink);
   --smart-muted: var(--olive);
-  --smart-line: color-mix(in srgb, var(--smart-text) 26%, var(--smart-paper));
+  --smart-line: rgb(36 41 29 / .16);
   /* 卡片弧度取自 Lando Norris 站：大圆角（约 3.3rem）+ 穹顶 clip-path */
   --smart-radius: clamp(1.4rem, 2.6vw, 2.4rem);
   --smart-radius-lg: clamp(2rem, 3.8vw, 3.316rem);
@@ -48,161 +48,11 @@
   color: var(--smart-text);
 }
 
+.portal-smart[data-tone='dark'] { color-scheme: dark; }
+.portal-smart[data-tone='light'] { color-scheme: light; }
+
 .portal-smart :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 .portal-smart [tabindex="-1"]:focus { outline: none; }
-
-/* ---------------------------------------------------------------- 报头 */
-
-/*
- * 参照站的报头是「暗底 + 巨大标题压在一张画面上」，
- * 画面本身用 clip-path 椭圆揭示，标题靠负字距拉开层级。
- */
-.portal-smart__masthead {
-  position: sticky;
-  top: 0;
-  /*
-   * 层级低于下面那节赛事概览（z-index 2）：
-   * 报头钉在视口顶，直到跑道走完才被壳推走。
-   */
-  z-index: 1;
-  isolation: isolate;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  /* 报头高度：整幅高，让对冲画面有足够呼吸，标题不压死画面 */
-  height: 100dvh;
-  color: var(--ivory);
-  /*
-   * 底色是**透明**的：夜景底色压在 race-charge 的画面层上，
-   * 而那一层带光圈遮罩，挖掉的地方要能透出下面那层纸面。
-   * 报头自己若是实底，就会把纸面整块盖住，揭示就看不见了。
-   */
-  background: transparent;
-  /*
-   * 报头钉在视口里，会整块压住下面那节，
-   * 所以这里不接事件，免得挡住下面那节的点击。
-   */
-  pointer-events: none;
-}
-
-/*
- * 标题随光圈张开而退场：
- * 揭示段里纸面正从画面中间漫出来，标题就该像墨迹一样淡掉。
- */
-.portal-smart__masthead-type {
-  opacity: clamp(0, calc(1 - var(--race-open, 0) * 1.8), 1);
-}
-
-/*
- * 标题随揭示淡出：
- * 揭示段里概览正从视口底升上来，标题就该像墨迹一样退掉。
- */
-.portal-smart__masthead-type {
-  opacity: clamp(0, calc(1 - var(--race-reveal, 0) * 2.2), 1);
-  pointer-events: auto;
-}
-
-/*
- * 对冲画面的承载位。
- *
- * 报头是 sticky 的，但光靠 sticky 会让它**永远钉在视口顶** ——
- * 因为它的父容器是整页，页面滚到哪儿它都跟着走，
- * 后面的赛事管理内容就被压在下面了。
- *
- * 解法：给报头外面套一层壳，壳比报头高出一截「跑道」。
- * 报头在壳里 sticky，壳还有多高，报头就能钉住多久；
- * 壳滚完后报头被推走，对冲画面退场，赛事管理区接管。
- */
-.portal-smart__masthead-shell {
-  position: relative;
-  /*
-   * 层级要**低于**下面那节赛事概览（z-index 2）：
-   * 概览的纸面靠这层的 z-index 差从中间长出来盖住画面。
-   */
-  z-index: 1;
-}
-
-/*
- * 跑道：壳的底部留出一段空白。
- * 这段高度就是对冲动画播完所需的滚动量：
- *   前段 = 两匹马对冲（--race-dash）
- *   末段 = 一整屏的揭示行程，赛事概览正好从视口底升到视口顶
- */
-.portal-smart__masthead-runway {
-  /*
-   * 跑道 = 两屏：
-   *   第一屏（对冲段）—— 两匹马从中缝两头跑到一起；
-   *   第二屏（揭示段）—— 光圈从画面中间长出来，把画面盖成纸面。
-   *
-   * 跑道走完时，报头正好被壳推走，
-   * 下面那节赛事概览紧跟着从视口底升上来 —— 纸面接纸面，无缝。
-   */
-  height: 200dvh;
-}
-
-/*
- * 报头自己不再压暗：暗调交给 race-charge 画面层里的压暗层，
- * 那一层带光圈遮罩，压暗只留在没被揭开的地方。
- */
-.portal-smart__masthead::after {
-  content: none;
-}
-
-/* 报头标题区：贴左下，巨大字号压住画面一角 */
-.portal-smart__masthead-type {
-  position: relative;
-  z-index: 1;
-  align-self: end;
-  max-width: 100rem;
-  width: 100%;
-  margin-inline: auto;
-  padding: clamp(3.2rem, 8vw, 8.5rem) var(--margin) clamp(2.4rem, 5.4vw, 5rem);
-}
-
-.portal-smart__kicker {
-  display: flex;
-  align-items: center;
-  gap: .7rem;
-  color: var(--citron);
-  font-size: .74rem;
-  font-weight: 700;
-  letter-spacing: .18em;
-  text-transform: uppercase;
-}
-
-/* kicker 后接一道细线，指向画面深处 */
-.portal-smart__kicker::after {
-  content: "";
-  flex: 1;
-  max-width: 9rem;
-  height: 1px;
-  background: color-mix(in srgb, var(--citron) 55%, transparent);
-}
-
-/* 主标题：巨标，负字距。参照站的 -2.5 ~ -3.3px 是「高级感」来源 */
-.portal-smart__masthead h1 {
-  margin-top: .9rem;
-  font: 700 clamp(2.1rem, 4vw, 3.5rem)/1 var(--display);
-  letter-spacing: -.045em;
-  text-wrap: balance;
-}
-
-/* 英文署名：衬线点缀，参照站用 Brier 的少数段落 */
-.portal-smart__english {
-  margin-top: .5rem;
-  color: var(--smoke);
-  font: 400 clamp(1rem, 1.9vw, 1.5rem)/1.15 var(--ref-display);
-  letter-spacing: .02em;
-}
-
-.portal-smart__subtitle {
-  max-width: 32rem;
-  margin-top: 1.5rem;
-  padding-left: 1.1rem;
-  border-left: 2px solid var(--citron);
-  color: var(--smoke);
-  font-size: clamp(.95rem, 1.3vw, 1.15rem);
-  line-height: 1.85;
-}
 
 /*
  * 板块大标题：参照站的字号阶里，区块标题用 97.5px/700/字距 -2.92px。
@@ -231,116 +81,13 @@
 }
 
 /* ============================================================ 赛事概览 */
-/*
- * 参照站（landonorris.com）的做法：用 1px 线分区、靠字号与字距做层级，
- * 不用阴影与厚重圆角卡片。这里的指标条与赛季时间线都按这个语言重排。
- */
 
-/*
- * 报头下方的内容：整块粘在视口里，随滚动从报头下方「升」上来。
- *
- * 揭示语言跟首页「牧场手记」一致（views/home/chapter-transitions.css）：
- *   报头里那层画面被一道柔边光圈从下往上吃掉，
- *   纸面内容同时从视口底升上来，两者叠在一起就是「撞开一道门」。
- *
- * 层级：概览 z-index 2，报头 z-index 3 ——
- *   报头里那层画面（带遮罩）在上面，被遮罩镂空的地方就露出概览。
- */
 .portal-smart__overview {
   position: relative;
   z-index: 2;
-  background: var(--smart-paper);
   max-width: 100rem;
   margin-inline: auto;
   padding: clamp(3rem, 6.4vw, 6.4rem) var(--margin) clamp(2.6rem, 5vw, 4.6rem);
-}
-
-/*
- * 揭示段里纸面内容的显影（首页那套「墨迹随进度显形」）：
- * 光圈张开一点，纸面上的字才慢慢浮出来。
- *
- * 同时把内容抬到光圈层之上：光圈只负责吃掉画面，
- * 纸面内容始终压在它上面，两层合起来才是「揭开」。
- */
-.portal-smart__overview > * {
-  position: relative;
-}
-
-
-/*
- * 揭示段的「门」。
- *
- * 一枚柔边光圈从画面中间长出来，把报头里那层对冲画面盖住，
- * 纸面内容顺着它漫上来 —— 与首页「给草原上的白马建档」那页的
- * iris 揭示同源（views/home/chapter-transitions.css）：
- *     clip-path: ellipse(Rx% Ry% at X% Y%)
- *
- * 层级：报头 z-index 1，这一层 z-index 2，概览内容 z-index 3 ——
- * 光圈在画面上盖住两匹马，纸面内容压在光圈之上字才读得到。
- *
- * 椭圆很宽、纵向半径略大于横向，所以边沿在视口里是一道**很扁的弧** ——
- * 中间高、两侧略低，正是首页那道 iris 的读法。
- */
-.portal-smart__iris {
-  /*
-   * fixed：这一层要始终贴着视口，光圈的圆心才在画面正中。
-   * 层级在报头壳里最低（z-index 0，报头 z-index 1）：
-   * 对冲画面（race-charge）压在上面，而画面自己带一层遮罩，
-   * 遮罩挖掉的地方就露出这一层纸面。
-   * 这样「揭开」是画面被擦开，而不是拿纸盖上去 ——
-   * 与首页那套 iris 揭示同一套做法。
-   */
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background: var(--smart-paper);
-  /*
-   * 圆心在画面正中间，半径随 --race-open 长大：
-   *   0 的时候一点都看不见（对冲画面完整）；
-   *   1 的时候整块铺满（纸面完整）。
-   *
-   * 纵向半径略大于横向，所以边沿在视口里是一道**很扁的弧** ——
-   * 中间高、两侧略低，正是首页那道 iris 的读法。
-   */
-  clip-path: ellipse(
-    calc(132% * var(--race-open, 0)) calc(124% * var(--race-open, 0)) at 50% 50%
-  );
-}
-
-/*
- * 弧边上的暖光：光圈张开时沿着边沿漏出的一圈光，
- * 读起来像「画面被撞开一道口子，里面透着光」。
- */
-.portal-smart__iris::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(
-    ellipse calc(132% * var(--race-open, 0)) calc(124% * var(--race-open, 0)) at 50% 50%,
-    transparent 0 96%,
-    color-mix(in srgb, var(--citron, #d2ff00) 55%, transparent) 99.2%,
-    transparent 100%
-  );
-  opacity: calc(var(--race-open, 0) * (1 - var(--race-open, 0) * .55));
-}
-
-/*
- * 光圈边沿再罩一层柔光：揭开处是「软」的，
- * 不是一道剪出来的硬边 —— 首页那套 iris 的质感就在这儿。
- */
-.portal-smart__iris::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(
-    ellipse calc(132% * var(--race-open, 0)) calc(124% * var(--race-open, 0)) at 50% 50%,
-    transparent 0 88%,
-    rgb(246 245 233 / .55) 97%,
-    transparent 100%
-  );
 }
 
 /* ------------------------------------------------------------ 概览抬头 */
@@ -351,7 +98,7 @@
   gap: clamp(1.2rem, 3vw, 3.4rem);
   align-items: end;
   padding-bottom: clamp(1.1rem, 2vw, 1.6rem);
-  border-bottom: 1px solid var(--smart-text);
+  border-bottom: 1px solid var(--smart-line);
 }
 
 .portal-smart__overview-kicker {
@@ -366,7 +113,7 @@
 }
 
 .portal-smart__overview-kicker span:first-child {
-  color: var(--olive);
+  color: var(--smart-mark, var(--olive));
   font-variant-numeric: tabular-nums;
 }
 
@@ -393,7 +140,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
   margin: 0;
-  border-bottom: 1px solid var(--smart-text);
+  border-bottom: 1px solid var(--smart-line);
 }
 
 .portal-smart__figure {
@@ -472,35 +219,37 @@
  * 不给 scroll-margin 的话，点导航会把板块标题正好推到导航条底下。
  */
 .portal-smart__overview,
-.portal-smart__events,
-.portal-smart__scene,
-.portal-smart__story,
-.portal-smart__horses {
+.portal-smart__gait,
+.portal-smart__scene {
   scroll-margin-top: calc(var(--smart-rail-h) + 1rem);
 }
 
-.portal-smart__events,
-.portal-smart__horses {
-  max-width: 100rem;
-  margin-inline: auto;
-  padding: clamp(2.8rem, 6vw, 6rem) var(--margin);
+.portal-smart__gait {
+  position: relative;
+  z-index: 2;
+  max-width: none;
+  margin-inline: 0;
+  padding: 0;
+}
+
+.portal-smart__gait .portal-smart__event,
+.portal-smart__gait .portal-smart__heat {
+  margin: 0;
 }
 
 /* ============================================================ 赛事超现场 */
 
 /*
- * 赛事超现场：横向流动的 AIGC 影像带。
- *
- * 抬头沿用概览那套编辑式排版（编号 + 标题 + 导语），
- * 影像带本身通栏 —— 骑卷要能探出版心，不然两侧的留白会把节奏切碎。
+ * 赛事超现场：底色接跑姿分析的羊皮纸，不另铺一块夜色。
+ * 字色跟整页走，手机框自己仍是深色。
  */
 .portal-smart__scene {
   position: relative;
   z-index: 2;
-  max-width: 100rem;
-  margin-inline: auto;
-  padding: clamp(2.4rem, 5vw, 4.6rem) 0 clamp(2.8rem, 6vw, 6rem);
-  background: var(--smart-paper);
+  max-width: none;
+  margin-inline: 0;
+  padding: clamp(2.8rem, 6vw, 5rem) 0 clamp(3rem, 7vw, 6.2rem);
+  background: transparent;
 }
 
 .portal-smart__scene-head {
@@ -508,8 +257,10 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
   gap: clamp(1.2rem, 3vw, 3.4rem);
   align-items: end;
+  max-width: 100rem;
+  margin-inline: auto;
   padding: 0 var(--margin) clamp(1.4rem, 2.6vw, 2rem);
-  border-bottom: 1px solid var(--smart-text);
+  border-bottom: 1px solid var(--smart-line);
 }
 
 .portal-smart__timeline {
@@ -522,7 +273,7 @@
   justify-content: space-between;
   gap: 1rem;
   padding-bottom: .9rem;
-  border-bottom: 1px solid var(--smart-text);
+  border-bottom: 1px solid var(--smart-line);
 }
 
 .portal-smart__timeline-head h3 {
@@ -593,11 +344,20 @@
 
 .portal-smart__timeline-events li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1.5fr) auto auto auto;
   gap: .6rem 1.4rem;
   align-items: baseline;
   padding: .75rem 0;
   border-top: 1px solid var(--smart-line);
+}
+
+.portal-smart__timeline-name {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: .98rem;
+  font-weight: 700;
+  line-height: 1.55;
 }
 
 .portal-smart__timeline-link {
@@ -611,13 +371,14 @@
 }
 
 .portal-smart__timeline-link:hover {
-  color: var(--olive);
+  color: var(--smart-mark, var(--olive));
   text-decoration: underline;
   text-underline-offset: .24em;
   text-decoration-thickness: 1px;
 }
 
 .portal-smart__timeline-meta,
+.portal-smart__timeline-status,
 .portal-smart__timeline-heats {
   color: var(--smart-muted);
   font-size: .82rem;
@@ -625,9 +386,11 @@
   white-space: nowrap;
 }
 
+.portal-smart__timeline-status.is-open { color: var(--smart-mark, var(--forest)); }
+
 /* 场次数量做成小小的标签，与赛事名拉开层次 */
 .portal-smart__timeline-heats {
-  min-width: 4.6rem;
+  min-width: 5.6rem;
   text-align: right;
 }
 
@@ -644,7 +407,7 @@
   gap: 1rem 2rem;
   align-items: end;
   padding-bottom: 1.1rem;
-  border-bottom: 1px solid var(--smart-text);
+  border-bottom: 1px solid var(--smart-line);
 }
 
 .portal-smart__event-date {
@@ -1014,7 +777,8 @@
 }
 
 @media (max-width: 60rem) {
-  .portal-smart__overview-head { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .portal-smart__overview-head,
+  .portal-smart__scene-head { grid-template-columns: minmax(0, 1fr); align-items: start; }
   .portal-smart__overview-lead { max-width: 40rem; }
 }
 
@@ -1024,7 +788,8 @@
   .portal-smart__story-toc ol { max-height: none; }
   .portal-smart__timeline-item { grid-template-columns: minmax(0, 1fr); gap: .7rem; }
   .portal-smart__timeline-events li { grid-template-columns: minmax(0, 1fr) auto; }
-  .portal-smart__timeline-meta { grid-column: 1 / -1; }
+  .portal-smart__timeline-meta,
+  .portal-smart__timeline-status { grid-column: 1 / -1; }
   .portal-smart__timeline-heats { grid-row: 1; grid-column: 2; }
   .portal-smart__figure { border-left: 0; border-top: 1px solid var(--smart-line); }
   .portal-smart__figure:first-child { border-top: 0; }

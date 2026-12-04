@@ -15,7 +15,6 @@ const links: { href: string, label: string, end?: boolean, reload?: boolean }[] 
   { href: genomeHallHref, label: '基因与生理', reload: true },
   { href: breedingHallHref, label: '繁育管理', reload: true },
   { href: '/breeding/analysis', label: '育种辅助分析' },
-  { href: '/breeding/gait', label: '跑姿分析' },
 ]
 
 function HomeChapterLink() {
