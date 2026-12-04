@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react'
 import { media } from '../../../features/portal/content/home'
+import { VideoLightbox } from './VideoLightbox'
 import './race-scene-reel.css'
 
 /**
@@ -136,17 +138,52 @@ export function RaceSceneReel() {
   const mid = Math.ceil(ALL_SCENES.length / 2)
   const rows = [ALL_SCENES.slice(0, mid), ALL_SCENES.slice(mid)].filter(row => row.length > 0)
 
-  return <div className="race-scene">
-    {rows.map((row, index) => <div key={row[0].tag} className={index === 0 ? 'race-scene__row' : 'race-scene__row race-scene__row--back'}>
-      <div className="race-scene__track">
-        <SceneSet scenes={row} />
-        <SceneSet scenes={row} hidden />
-      </div>
-    </div>)}
-  </div>
+  // 点开哪一张动态影像，就放大成一层播放。
+  const [zoom, setZoom] = useState<Scene | null>(null)
+
+  // 放大层打开时，带子上的小视频全停下，
+  // 免得两层同时出声、同时动。
+  useEffect(() => {
+    const videos = Array.from(document.querySelectorAll<HTMLVideoElement>('.race-scene__video'))
+    if (zoom) {
+      for (const video of videos) video.pause()
+      return
+    }
+    for (const video of videos) void video.play()?.catch(() => {})
+  }, [zoom])
+
+  return <>
+    <div className="race-scene">
+      {rows.map((row, index) => <div key={row[0].tag} className={index === 0 ? 'race-scene__row' : 'race-scene__row race-scene__row--back'}>
+        <div className="race-scene__track">
+          <SceneSet scenes={row} onOpenVideo={setZoom} />
+          <SceneSet scenes={row} hidden />
+        </div>
+      </div>)}
+    </div>
+
+    {zoom?.video && <VideoLightbox
+      open
+      title={zoom.tag}
+      tag={zoom.aigc ? 'AIGC 动态影像' : '赛事影像'}
+      note={zoom.note}
+      video={zoom.video}
+      poster={zoom.src}
+      alt={zoom.alt}
+      onClose={() => setZoom(null)}
+    />}
+  </>
 }
 
-function SceneSet({ scenes, hidden = false }: { scenes: Scene[], hidden?: boolean }) {
+function SceneSet({
+  scenes,
+  hidden = false,
+  onOpenVideo,
+}: {
+  scenes: Scene[]
+  hidden?: boolean
+  onOpenVideo?: (scene: Scene) => void
+}) {
   // 一行里按 PER_ROW 循环取，凑够宽度。
   const items = Array.from({ length: PER_ROW }, (_, index) => scenes[index % scenes.length])
 
@@ -154,17 +191,26 @@ function SceneSet({ scenes, hidden = false }: { scenes: Scene[], hidden?: boolea
     {items.map((scene, index) => <li key={`${scene.tag}-${index}`}>
       <figure>
         {scene.video
-          ? <video
-            className="race-scene__video"
-            src={scene.video}
-            poster={scene.src}
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="auto"
-            aria-label={scene.alt}
-          />
+          ? <button
+            type="button"
+            className="race-scene__play"
+            onClick={() => onOpenVideo?.(scene)}
+            aria-label={`放大播放：${scene.tag}`}
+          >
+            <video
+              className="race-scene__video"
+              src={scene.video}
+              poster={scene.src}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              aria-hidden="true"
+              tabIndex={-1}
+            />
+            <span className="race-scene__play-icon" aria-hidden="true" />
+          </button>
           : <img src={scene.src} alt="" width="480" height="640" loading="lazy" />}
         <figcaption>
           <span className={scene.aigc ? 'race-scene__tag race-scene__tag--aigc' : 'race-scene__tag'}>
