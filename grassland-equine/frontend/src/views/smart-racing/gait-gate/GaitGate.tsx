@@ -21,6 +21,8 @@ export function GaitParkTitle() {
     const motion = window.matchMedia(motionQuery)
     const word = gate.querySelector<HTMLElement>('.gait-gate__word--a')
     if (!word) return
+    // 取到之后另存一份，闭包里不再受空值收窄的局限。
+    const anchorWord: HTMLElement = word
     let frame = 0
     let homeX = 0
     let homeY = 0
@@ -67,7 +69,7 @@ export function GaitParkTitle() {
       const meet = clamp01(-gateTop / travel / 0.78)
       const park = clamp01(1 - fanBox.top / vh)
       if (fanBox.top >= vh - 1) {
-        const box = word.getBoundingClientRect()
+        const box = anchorWord.getBoundingClientRect()
         if (box.width > 0) {
           anchorX = box.left
           anchorY = box.top
