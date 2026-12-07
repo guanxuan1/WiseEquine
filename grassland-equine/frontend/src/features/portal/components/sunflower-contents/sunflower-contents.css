@@ -324,9 +324,12 @@
   color: var(--ivory);
 }
 
-/* 章首：分类、时间标注与全名标题。 */
+/* 章首：分类、时间标注与全名标题。标题压成一组，左侧一道金色竖线做锚。 */
 .sunflower-contents__chapter {
-  max-width: 52ch;
+  position: relative;
+  max-width: 56ch;
+  padding-left: 1.1rem;
+  border-left: 2px solid var(--wall-accent);
 }
 
 .sunflower-contents__kindline {
@@ -337,7 +340,7 @@
 }
 
 .sunflower-contents__period {
-  margin: .5rem 0 0;
+  margin: .45rem 0 0;
   color: rgb(246 245 233 / .62);
   font: 600 .92rem/1.5 var(--condensed);
   font-variant-numeric: tabular-nums;
@@ -361,7 +364,7 @@
 
 /* 正文段落：限制每行字数，保持中文可读的行距。 */
 .sunflower-contents__body {
-  max-width: 52ch;
+  max-width: 56ch;
   margin-top: 1.5rem;
 }
 
@@ -373,7 +376,7 @@
 }
 
 .sunflower-contents__section .sunflower-contents__chapter {
-  max-width: 52ch;
+  max-width: 56ch;
 }
 
 .sunflower-contents__section .sunflower-contents__period {
@@ -381,7 +384,7 @@
 }
 
 .sunflower-contents__section h4 {
-  margin: .45rem 0 1.15rem;
+  margin: .35rem 0 1.15rem;
   font: 700 clamp(1.15rem, 2.1vw, 1.6rem)/1.28 var(--display);
   letter-spacing: -.02em;
   color: var(--ivory);
@@ -396,12 +399,13 @@
   margin-top: 1.15rem;
 }
 
-.sunflower-contents__section .sunflower-contents__records {
+.sunflower-contents__section .sunflower-contents__records,
+.sunflower-contents__section .sunflower-contents__records-label {
   margin-top: 1.35rem;
 }
 
 .sunflower-contents__section .sunflower-contents__sources {
-  margin-top: 1.35rem;
+  margin-top: 1.5rem;
 }
 
 .sunflower-contents__body p {
@@ -415,10 +419,19 @@
   margin-bottom: 0;
 }
 
-/* 条目对照：沿用正文的 dl 分栏，但压暗以适配深色面板。 */
+/* 关键事实：正文之后、资料出处之前的一张小表，把数字和条件对齐成可读的一栏。 */
+.sunflower-contents__records-label {
+  margin: 1.8rem 0 0;
+  max-width: 56ch;
+  font: 900 .6rem/1.4 var(--body);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--wall-accent);
+}
+
 .sunflower-contents__records {
-  max-width: 52ch;
-  margin: 1.6rem 0 0;
+  max-width: 56ch;
+  margin: .6rem 0 0;
   border-top: 1px solid var(--wall-line);
 }
 
@@ -426,7 +439,7 @@
   display: grid;
   grid-template-columns: minmax(6rem, .6fr) minmax(0, 1.4fr);
   gap: .3rem 1.4rem;
-  padding: .85rem 0;
+  padding: .8rem 0;
   border-bottom: 1px solid var(--wall-line);
 }
 
@@ -442,35 +455,47 @@
   overflow-wrap: anywhere;
 }
 
-/* 资料出处：链接指向原始依据。 */
+/* 资料出处：编号列出，链接指向原始依据。 */
 .sunflower-contents__sources {
-  display: flex;
-  align-items: baseline;
-  gap: .8rem;
-  max-width: 52ch;
-  margin-top: 1.5rem;
+  max-width: 56ch;
+  margin-top: 1.8rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--wall-line);
   color: rgb(246 245 233 / .6);
   font: 400 .84rem/1.7 var(--body);
 }
 
-.sunflower-contents__sources > span {
-  flex: 0 0 auto;
-  font-weight: 700;
+.sunflower-contents__sources-label {
+  display: block;
+  margin-bottom: .5rem;
+  font: 900 .6rem/1.4 var(--body);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: rgb(246 245 233 / .5);
 }
 
-.sunflower-contents__sources ul {
+.sunflower-contents__sources ol {
   margin: 0;
   padding: 0;
   list-style: none;
+  counter-reset: sunflower-source;
 }
 
-.sunflower-contents__sources li + li {
-  margin-top: .45rem;
+.sunflower-contents__sources li {
+  display: grid;
+  grid-template-columns: 1.4rem minmax(0, 1fr);
+  gap: .1rem .5rem;
+  padding: .28rem 0;
+  counter-increment: sunflower-source;
+}
+
+.sunflower-contents__sources li::before {
+  content: counter(sunflower-source) ".";
+  color: var(--wall-accent);
+  font-variant-numeric: tabular-nums;
 }
 
 .sunflower-contents__sources a {
-  display: inline-block;
-  padding: .15rem 0;
   color: var(--wall-accent);
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -484,7 +509,7 @@
 
 /* 窗口末尾的出口：正文仍在下方，这里保留一个回跳入口。 */
 .sunflower-contents__tail {
-  max-width: 52ch;
+  max-width: 56ch;
   margin: 1.75rem 0 0;
 }
 
@@ -570,11 +595,11 @@
 
   .sunflower-contents__records > div {
     grid-template-columns: 1fr;
+    gap: .15rem;
   }
 
-  .sunflower-contents__sources {
-    flex-direction: column;
-    gap: .4rem;
+  .sunflower-contents__sources li {
+    grid-template-columns: 1.2rem minmax(0, 1fr);
   }
 
   .sunflower-contents__browser {
