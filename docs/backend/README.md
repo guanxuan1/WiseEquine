@@ -70,7 +70,6 @@ Java 包使用全小写，类型用 PascalCase，方法和字段用 lowerCamelCa
   "data": [
     {"slug": "bloodlines", "title": "种源与血统"},
     {"slug": "sunflower", "title": "太阳花马档案"},
-    {"slug": "pasture", "title": "草原牧养与流通"},
     {"slug": "racing", "title": "赛场与冠军马"}
   ]
 }

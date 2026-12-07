@@ -14,7 +14,7 @@ npm run dev
 
 开发默认通过 Vite 代理向本机 8080 端口读取专题目录。启动服务需要 JDK 21，见[后端构建与启动说明](backend/README.md)。只开发页面时可在 `frontend/.env.development.local` 设置 `VITE_PORTAL_API_ENABLED=false`，修改后重启 Vite。服务暂时不可用时，公共头与页脚均显示随站点发布的四条专题链接。
 
-访问终端显示的本机地址。公告和联系页分别位于 `/notices` 与 `/contact`。专题路径为 `/stories/bloodlines`、`/stories/pasture`、`/stories/racing`、`/stories/sunflower`。执行 `npm run build` 检查 TypeScript 并生成 `frontend/dist/`，使用 `npm run preview` 预览。发布到静态服务器时，为应用页面配置回退到 `index.html`，以支持直接打开和刷新各公开页面。静态文件按实际路径和状态返回。生产构建默认可独立静态部署。需要在线读取专题目录时，在构建环境或 `.env.production.local` 设置 `VITE_PORTAL_API_ENABLED=true`，并在站点网关把 `/api/` 转发给后端。
+访问终端显示的本机地址。公告和联系页分别位于 `/notices` 与 `/contact`。专题路径为 `/stories/bloodlines`、`/stories/racing`、`/stories/sunflower`。执行 `npm run build` 检查 TypeScript 并生成 `frontend/dist/`，使用 `npm run preview` 预览。发布到静态服务器时，为应用页面配置回退到 `index.html`，以支持直接打开和刷新各公开页面。静态文件按实际路径和状态返回。生产构建默认可独立静态部署。需要在线读取专题目录时，在构建环境或 `.env.production.local` 设置 `VITE_PORTAL_API_ENABLED=true`，并在站点网关把 `/api/` 转发给后端。
 
 ## 2026-12-02 本机联机复验
 

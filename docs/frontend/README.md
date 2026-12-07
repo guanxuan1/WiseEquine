@@ -72,10 +72,10 @@ main.tsx → App.tsx → router → views（路由与页面组合）
 
 ## 公开路由与内容维护
 
-- 首页 `/`、系统公告 `/notices`、联系我们 `/contact`、产业市场 `/market` 与 `/market/:horseId`，以及四条专题路径 `/stories/bloodlines`、`/stories/pasture`、`/stories/racing`、`/stories/sunflower` 支持直接打开和刷新。用 React Router 的 `Link` 做站内跨页导航，文章目录用真实片段链接，外部出处使用可复制的原站链接。产业市场的报价是随页面发布的演示序列。
+- 首页 `/`、系统公告 `/notices`、联系我们 `/contact`、产业市场 `/market` 与 `/market/:horseId`，以及三条专题路径 `/stories/bloodlines`、`/stories/racing`、`/stories/sunflower` 支持直接打开和刷新。用 React Router 的 `Link` 做站内跨页导航，文章目录用真实片段链接，外部出处使用可复制的原站链接。产业市场的报价是随页面发布的演示序列。
 - 公告示例与机构联络渠道位于[公开信息配置](../../grassland-equine/frontend/src/features/portal/content/public-information.ts)。示例赛事就地标明性质。邮箱和电话分别维护，缺项显示“待公布”，取得适合公开的真实资料后再启用对应链接。
 - 首页章节使用 `#home`、`#bloodline`、`#pedigree`、`#sunflower`、`#pasture`、`#racing`、`#race-results`、`#cinema`、`#equine-uses`、`#industry`、`#data-studio` 和 `#portal-footer`。年鉴导入和四份事件可分别定位到 `#sunflower-origins`、`#sunflower-2023`、`#sunflower-2025-plan`、`#sunflower-2025` 和 `#sunflower-2026`。文章内每节有稳定且唯一的 `section.id`。改标题、调画面顺序时核对旧链接，分别验证刷新、浏览器后退及专题返回原章。
-- 修改专题时核对 `StoryId`、章节、插图映射、公共头及页脚的专题链接和相邻文章。每个 `section.sourceIds` 都须能解析到本篇 `sources` 中的真实记录。日期、地点、组别、单位和报道时点跟随数字。缺成绩仍为未知。首页摘录与专题的事实一致，图像身份证明及发布授权见内容资料。[研究与出处](../../prd/公众门户/研究与出处.md) · [媒体交付单](../../prd/公众门户/媒体交付.md)
+- 修改专题时核对 `StoryId`、章节、插图映射、公共头及页脚的专题链接和相邻文章。撤下的专题在 `stories.ts` 里标记 `withdrawn: true`，正文与出处留档但不再进路由与目录接口，`useStoryPage` 只在未撤下的篇目里查找。每个 `section.sourceIds` 都须能解析到本篇 `sources` 中的真实记录。日期、地点、组别、单位和报道时点跟随数字。缺成绩仍为未知。首页摘录与专题的事实一致，图像身份证明及发布授权见内容资料。[研究与出处](../../prd/公众门户/研究与出处.md) · [媒体交付单](../../prd/公众门户/媒体交付.md)
 - 种源档案库、牧场管理、产销服务和赛事数据的展示地址分别由 `VITE_BREEDING_SITE_URL`、`VITE_RANCH_SITE_URL`、`VITE_TRADE_SITE_URL`、`VITE_RACING_SITE_URL` 提供。采用 Vite 构建时配置，本地修改后重启，已发布站点需要重新构建。缺地址显示普通文本“待接入”。[页脚备案配置](../../grassland-equine/frontend/src/features/portal/content/footer.ts)分别维护 `filings[].number` 与 `href`。缺号显示“待补充”，仅有号码时展示普通文本。
 - 各公开页面共用页头和页脚。专题导览与产业服务采用下拉菜单，页头和页脚使用同一目录。系统公告与联系我们提供直接链接。现有首页锚点继续支持分享与专题返回。站内链接在当前标签页导航，产业服务的正式地址在新标签页打开（`target="_blank"`、`rel="noopener noreferrer"`）。数字育种栏目中的“血统谱系”在当前标签页打开 `/breeding/pedigree`。“基因与生理”和“繁育管理”打开 `/ims/system/?hall=opc` 与 `/ims/system/?hall=training`。这两厅的源码在 `grassland-equine/ims`，随仓库推送；开发服务器负责启动，生产构建复制到 `/ims/`。业务系统在各自前端项目设计界面，统一账户由后续认证接入提供。[系统边界](../architecture.md#独立产业系统与统一账户)
 
