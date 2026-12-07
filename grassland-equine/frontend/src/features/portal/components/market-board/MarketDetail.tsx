@@ -139,7 +139,6 @@ export function MarketDetail({ horse }: { horse: MarketHorse }) {
             </dl>
             <p className="market-exits">
               <Link to={`/breeding/horses/${horse.id}`}>在数字育种中查看档案</Link>
-              <Link to="/stories/pasture#market">阅读牧养专题的市场章节</Link>
             </p>
           </div>
           <HorseHex key={horse.id} reading={reading} horseId={horse.id} role={horse.role} name={horse.name} />

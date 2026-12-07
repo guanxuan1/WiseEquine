@@ -24,6 +24,8 @@ export interface PortalStory {
   excerpt: string
   sections: StorySection[]
   sources: StorySource[]
+  /** 已撤下但保留原文的专题：不进路由、不进目录接口，内容留档待后续处置。 */
+  withdrawn?: boolean
 }
 
 const registration: StorySource = {
@@ -111,6 +113,9 @@ export const stories: PortalStory[] = [
     english: 'Life on the Range',
     intro: '在东乌珠穆沁旗的一项田野调查里，牧户被请来画出自家的草场，指认哪些地方适合哪个季节。地图上的河流、缓坡与背风处连起来，也就能读出马群为什么在这里停驻，又为什么离开。',
     excerpt: '春季的向阳地、夏天的河岸和冬日的背风处，写在牧户亲手画下的草场图里。',
+    // 2026-12-07 撤下专题导览里的「草原牧场与流通」：正文与出处留档，
+    // 不再进路由、不再进目录接口，等后续处置。
+    withdrawn: true,
     sections: [
       {
         id: 'spring-summer',

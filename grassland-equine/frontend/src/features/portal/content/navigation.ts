@@ -7,7 +7,6 @@ export const informationPages = [
 
 export const guideModules = [
   { label: '太阳花马', href: '/stories/sunflower' },
-  { label: '草原牧场与流通', href: '/stories/pasture' },
   { label: '数字育种', href: '/breeding' },
   { label: '智慧赛事', href: '/smart-racing' },
   { label: '产业市场', href: '/market' },
@@ -31,7 +30,6 @@ export interface PortalTopic {
 export const publishedTopics: PortalTopic[] = [
   { slug: 'bloodlines', title: '种源与血统' },
   { slug: 'sunflower', title: '太阳花马档案' },
-  { slug: 'pasture', title: '草原牧养与流通' },
   { slug: 'racing', title: '赛场与冠军马' },
 ]
 
