@@ -8,5 +8,4 @@ CREATE TABLE portal_topic (
 INSERT INTO portal_topic (slug, title, published, display_order) VALUES
     ('bloodlines', '种源与血统', TRUE, 10),
     ('sunflower', '太阳花马档案', TRUE, 20),
-    ('pasture', '草原牧养与流通', TRUE, 30),
     ('racing', '赛场与冠军马', TRUE, 40);
