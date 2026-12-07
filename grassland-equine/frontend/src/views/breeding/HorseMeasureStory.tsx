@@ -45,6 +45,7 @@ export function HorseMeasureStory({ horse, growth, races }: {
   const [passWheel, setPassWheel] = useState(false)
   const [eventBeat, setEventBeat] = useState(0)
   const [eventReady, setEventReady] = useState(false)
+  const [peek, setPeek] = useState<Sheet | null>(null)
   const eventHoldRef = useRef(false)
   sheetRef.current = sheet
   const mine = growth.filter(item => item.horse_id === horse.horse_id)
@@ -56,6 +57,9 @@ export function HorseMeasureStory({ horse, growth, races }: {
   const eventHolding = sheet === 'event' && !eventReady
   eventHoldRef.current = eventHolding
   const edge = eventHolding ? 'mid' : active <= 0 ? 'start' : active >= sheets.length - 1 ? 'end' : 'mid'
+  const pile = sheets.slice(0, active + 1)
+  const focusSheet = peek && pile.includes(peek) ? peek : sheet
+  const fanStep = pile.length <= 2 ? 7 : pile.length <= 4 ? 8 : 6.5
 
   const series = (code: MetricCode): MeasurePoint[] => {
     const real = mine
@@ -83,10 +87,12 @@ export function HorseMeasureStory({ horse, growth, races }: {
   useEffect(() => {
     setSheet('home')
     setOpen(null)
+    setPeek(null)
     setEntered({ home: true })
   }, [horse.horse_id])
 
   useEffect(() => {
+    setPeek(null)
     setEntered(current => current[sheet] ? current : { ...current, [sheet]: true })
   }, [sheet])
 
@@ -196,15 +202,50 @@ export function HorseMeasureStory({ horse, growth, races }: {
       <figure className="hm-pin">
         <img src={horse.photo} alt="" />
         <figcaption>示意图，不是 {horse.horse_id} 的实拍</figcaption>
-        <div className="hm-float-pile">
-          {sheets.slice(0, active + 1).map((code, index, list) => {
-            const depth = list.length - 1 - index
-            const front = depth === 0
+        <div
+          className="hm-float-pile"
+          onPointerLeave={event => {
+            if (event.currentTarget.contains(event.relatedTarget as Node | null)) return
+            setPeek(null)
+          }}
+        >
+          {pile.map((code, index) => {
+            const front = code === focusSheet
+            const fan = (index - (pile.length - 1) / 2) * fanStep
             const item = crumb(code)
-            return <aside key={code} className="hm-float" data-front={front ? 'true' : 'false'} style={{ '--hm-depth': depth } as CSSProperties} aria-label={front ? undefined : `${item.label} ${item.value}${item.unit}`}>
+            const title = `${item.label} ${item.value}${item.unit ? ` ${item.unit}` : ''}`
+            return <aside
+              key={code}
+              className="hm-float"
+              data-front={front ? 'true' : 'false'}
+              style={{
+                '--hm-fan': fan,
+                zIndex: front ? pile.length + 2 : index + 1,
+              } as CSSProperties}
+              tabIndex={0}
+              role="button"
+              aria-pressed={front}
+              aria-label={title}
+              onPointerEnter={() => setPeek(code)}
+              onFocus={() => setPeek(code)}
+              onBlur={event => {
+                if (event.currentTarget.parentElement?.contains(event.relatedTarget as Node | null)) return
+                setPeek(null)
+              }}
+              onClick={() => jump(code)}
+              onKeyDown={event => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault()
+                  jump(code)
+                }
+              }}
+            >
               {front
                 ? <FloatCopy label={item.label} value={item.value} unit={item.unit} lines={frontLines(code)} />
-                : <p className="hm-float__crumb">{item.label} {item.value}{item.unit ? ` ${item.unit}` : ''}</p>}
+                : <>
+                  <p className="hm-float__label">{item.label}</p>
+                  <p className="hm-float__crumb">{item.value}{item.unit ? ` ${item.unit}` : ''}</p>
+                </>}
             </aside>
           })}
         </div>
