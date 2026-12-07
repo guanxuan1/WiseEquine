@@ -24,6 +24,8 @@ import {
   type MarketSpan,
   type QuotePoint,
 } from '../../content/market'
+import { HorseCloserLook } from './HorseCloserLook'
+import { HorseRaceDeck } from './HorseRaceDeck'
 import { PriceSpark } from './PriceSpark'
 import { useMarketRise } from './MarketRise'
 import './market-board.css'
@@ -149,24 +151,14 @@ export function MarketDetail({ horse }: { horse: MarketHorse }) {
     <div className="market-wrap">
       <section ref={readingRef} className="market-reading market-rise" aria-labelledby="market-reading-title">
         <h2 id="market-reading-title">马匹分析</h2>
-        <ul>{reading.advantages.map(item => <li key={item}>{item}</li>)}</ul>
+        <HorseCloserLook key={horse.id} facets={reading.facets} horse={horse} />
       </section>
 
       <section ref={racesRef} className="market-races market-rise" aria-labelledby="market-races-title">
         <h2 id="market-races-title">相关比赛</h2>
-        {reading.races.length ? <div className="market-race-scroll"><table className="market-race-table" aria-labelledby="market-races-title">
-          <thead>
-            <tr><th scope="col">日期</th><th scope="col">赛事</th><th scope="col">距离</th><th scope="col">结果</th></tr>
-          </thead>
-          <tbody>
-            {reading.races.map(race => <tr key={`${race.date}-${race.meet}`}>
-              <td><time dateTime={race.date}>{race.date}</time></td>
-              <td>{race.meet}</td>
-              <td>{race.distance}</td>
-              <td>{race.place}</td>
-            </tr>)}
-          </tbody>
-        </table></div> : <p>没有出场。</p>}
+        {reading.races.length
+          ? <HorseRaceDeck races={reading.races} horseName={horse.name} />
+          : <p>没有出场。</p>}
       </section>
 
       <section ref={chartRef} className="market-chart market-rise" aria-labelledby="market-chart-title">
