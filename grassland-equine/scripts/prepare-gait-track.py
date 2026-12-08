@@ -1,10 +1,14 @@
 """把逐帧关键点数据转成 TypeScript 模块。
 
 源文件（放在 scripts/assets/）：
-    track_data_v2.json  18 个节点 × 124 帧的坐标，已映射到 viewBox 1536 × 1024
+    track_data_v2.json  18 个节点 × 124 帧的坐标，已映射到源画幅 1536 × 1024
 
 输出：
     frontend/src/features/breeding/gait/gait-track.ts
+
+上下裁切：
+    与 prepare-gait-media.py 同步裁掉上下水印带，把 y 平移到新 viewBox。
+    源 JSON 仍保留完整 1536 × 1024 标定，裁切只在生成时发生。
 
 为什么要转成模块而不是放进 public/：
     这份坐标是骨架叠加的动画数据，要随构建打包进 JS。
@@ -25,6 +29,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "scripts" / "assets"
 TARGET = ROOT / "frontend" / "src" / "features" / "breeding" / "gait" / "gait-track.ts"
+
+# 相对源标定 1536×1024。须与 prepare-gait-media.py 的影片裁切比例一致
+# （影片 56/88 @ 768 → 海报/轨迹 75/117 @ 1024）。
+CROP_TOP = 75
+CROP_BOTTOM = 117
+SOURCE_HEIGHT = 1024
 
 # 节点顺序固定，输出与读取都用这一份。
 NODES = [
@@ -57,14 +67,14 @@ LABELS = {
 }
 
 VIEWBOX_WIDTH = 1536
-VIEWBOX_HEIGHT = 1024
+VIEWBOX_HEIGHT = SOURCE_HEIGHT - CROP_TOP - CROP_BOTTOM
 
 
 def flatten(points: list[list[int]]) -> list[int]:
     out: list[int] = []
     for point in points:
         out.append(point[0])
-        out.append(point[1])
+        out.append(point[1] - CROP_TOP)
     return out
 
 
@@ -96,7 +106,8 @@ def main() -> None:
         "/**",
         " * 逐帧姿态关键点轨迹。",
         " *",
-        " * 18 个节点 × 124 帧，坐标按 1536 × 1024 的基准图标定。",
+        f" * 18 个节点 × 124 帧，坐标按裁切后的 {VIEWBOX_WIDTH} × {VIEWBOX_HEIGHT} 基准图标定。",
+        f" * 源标定 1536 × 1024，生成时裁掉上 {CROP_TOP}、下 {CROP_BOTTOM}，与影片同一画幅。",
         " * 影片同样是 124 帧，所以骨架能逐帧对到画面上。",
         " *",
         " * **数据性质**：这是人工精读的 25 个锚帧，加上过锚点的周期样条插值出来的",
