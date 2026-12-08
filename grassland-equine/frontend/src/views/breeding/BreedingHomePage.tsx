@@ -12,7 +12,6 @@ const abilities: { title: string, text: string, to?: string, image: string, relo
   { title: '血统谱系', text: '在一张图里看全部在册马的父母和后代。', to: '/breeding/pedigree', image: '/media/bloodline.webp' },
   { title: '基因与生理', text: '进入太阳花马基因星图，对照白音锡勒的耐力与印记。', to: genomeHallHref, image: '/media/pasture-measure.webp', reload: true },
   { title: '繁育管理', text: '进入太阳花马繁育厅，查看种公马吉祥如意与母马。', to: breedingHallHref, image: '/media/mare-foal.webp', reload: true },
-  { title: '育种辅助分析', text: '对照双方已录入资料，列出已知、缺失和需要复核的事项。', image: '/media/stud-yard.webp' },
 ]
 
 function RunningField() {
