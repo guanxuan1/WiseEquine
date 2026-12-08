@@ -1,5 +1,6 @@
 import { GaitCharts } from '../../../features/breeding/gait/GaitCharts'
-import { gaitById, limbLabel } from '../../../features/breeding/gait/gait.data'
+import { GaitFilm } from '../../../features/breeding/gait/GaitFilm'
+import { gaitById, limbLabel, suspensionOf } from '../../../features/breeding/gait/gait.data'
 import type { SmartGaitProfile } from '../../../features/portal/content/smart-gait'
 import type { SmartResult } from '../../../features/portal/content/smart-racing'
 
@@ -37,7 +38,7 @@ export function GaitAnalysis({
     : null
   const cycleMs = 1000 / profile.cadence
   const supportMs = gait.duty * cycleMs
-  const flightShare = 1 - gait.duty
+  const flightShare = suspensionOf(gait)
   const kinematic = profile.cadence * profile.strideLength * 3.6
   const raceSpeed = (race.distance / (result.timeMs / 1000)) * 3.6
   const pairing = gait.lateral === 'lateral' ? '同侧步' : '对角步'
@@ -146,6 +147,20 @@ export function GaitAnalysis({
       </p>
     </section>
 
+    <section className="gait-dialog__block" aria-labelledby="gait-film-title">
+      <h3 id="gait-film-title" className="gait-dialog__section">跑姿影像</h3>
+      <p className="gait-dialog__aside">
+        影片演示{gait.label}的落蹄顺序：骨架上的点是每一帧的关节位置，着地的腿会亮起来。
+        下面四行是蹄印时间轴，横条是蹄子撑在地上的时间，斜纹带是四蹄全离的腾空期。
+      </p>
+      <GaitFilm
+        gait={gait}
+        src="/media/gait-loop.mp4"
+        poster="/media/gait-poster.webp"
+        alt={`${gait.label}的跑姿演示影片：侧拍奔跑的马匹，身上叠加关键点骨架`}
+      />
+    </section>
+
     <section className="gait-dialog__block" aria-labelledby="gait-chart-title">
       <h3 id="gait-chart-title" className="gait-dialog__section">示意图</h3>
       <p className="gait-dialog__aside">
@@ -193,6 +208,7 @@ export function GaitAnalysis({
     <p className="gait-dialog__note">
       出处：{race.source}。
       落蹄顺序、支撑期和步频步长由前端按{gait.label}的节律生成，用来讲解拍数和支撑的关系，不代表这一匹马的实测传感记录。
+      上面的影片与骨架演示的是通用步态形态，同样不对应这一匹马。
     </p>
   </>
 }
