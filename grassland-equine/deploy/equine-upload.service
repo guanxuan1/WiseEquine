@@ -1,0 +1,15 @@
+[Unit]
+Description=Grassland Equine archive deployment
+After=docker.service
+Requires=docker.service
+
+[Service]
+User=equine-deploy
+ExecStart=/usr/bin/python3 /opt/grassland-equine/deploy-package.py
+Restart=on-failure
+RestartSec=5s
+KillMode=mixed
+TimeoutStopSec=10min
+
+[Install]
+WantedBy=multi-user.target
