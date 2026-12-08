@@ -361,9 +361,14 @@ export interface MarketSite {
   score: number
 }
 
+export interface MarketFacet {
+  name: (typeof MARKET_SITES)[number]
+  text: string
+}
+
 export interface MarketReading {
   sites: MarketSite[]
-  advantages: string[]
+  facets: MarketFacet[]
   races: MarketRace[]
   reviews: MarketReview[]
 }
@@ -380,6 +385,8 @@ export interface MarketRace {
   meet: string
   distance: string
   place: string
+  photo: string
+  note: string
 }
 
 function resultScore(place: string) {
@@ -454,41 +461,42 @@ function traitSites(horse: MarketHorse, races: MarketRace[]): MarketSite[] {
   ]
 }
 
-function advantageLines(horse: MarketHorse, sites: MarketSite[]) {
+function advantageLines(horse: MarketHorse, sites: MarketSite[]): MarketFacet[] {
   const score = (name: string) => sites.find(site => site.name === name)?.score ?? 0
   const high = (name: string) => score(name) >= 78
   const unshown = horse.role === '幼驹' || horse.role === '待定'
-  return [
-    horse.sire !== '待补充' && horse.dam !== '待补充'
+  const texts: Record<(typeof MARKET_SITES)[number], string> = {
+    血统: horse.sire !== '待补充' && horse.dam !== '待补充'
       ? high('血统') ? '血统清晰，亲本来源可以核对。' : '血统可核，完整程度一般。'
       : '血统模糊，亲本记录不完整。',
-    horse.role === '待定'
+    类型: horse.role === '待定'
       ? '用途尚未确定，类型暂不评定。'
       : high('类型') ? `类型明确，符合${horse.role}方向。` : `类型可归入${horse.role}，品种特征尚不突出。`,
-    horse.height
+    体尺: horse.height
       ? high('体尺') ? '体尺已测定，比例协调。' : '体尺已测定，比例中等。'
       : '体尺资料不全，暂不评定。',
-    high('外貌') ? '外貌匀称，肢蹄端正。' : score('外貌') >= 68 ? '外貌基本整齐，肢势存在轻微偏差。' : '外貌发育尚未充分，肢势有待观察。',
-    unshown
+    外貌: high('外貌') ? '外貌匀称，肢蹄端正。' : score('外貌') >= 68 ? '外貌基本整齐，肢势存在轻微偏差。' : '外貌发育尚未充分，肢势有待观察。',
+    步法: unshown
       ? '尚无出场记录，步法仅依牵行观察。'
       : high('步法') ? '步法规则，左右对称。' : '步法规则，弹性与步幅一般。',
-    unshown
+    性能: unshown
       ? '尚无实测成绩，性能暂不评定。'
       : high('性能') ? '性能已经出场验证，表现稳定。' : '已有出场记录，性能处于中等。',
-    horse.status !== 'quoting'
+    健康: horse.status !== 'quoting'
       ? '健康仅能依据离场前状态评定。'
       : high('健康') ? '健康状况稳定，未见需要停用的情形。' : '健康状况尚可，仍需持续观察。',
-    high('性情') ? '性情稳定，对环境变化反应平稳。' : '性情稳定，但更换环境会出现紧张情绪。',
-    horse.role === '种用' || horse.role === '繁殖'
+    性情: high('性情') ? '性情稳定，对环境变化反应平稳。' : '性情稳定，但更换环境会出现紧张情绪。',
+    繁殖: horse.role === '种用' || horse.role === '繁殖'
       ? high('繁殖') ? '繁殖性能符合留种要求。' : '繁殖性能基本具备，后裔表现尚待验证。'
       : horse.role === '幼驹' ? '个体尚未到达繁殖年龄，本项暂不评定。' : '繁殖不是当前主要用途。',
-  ]
+  }
+  return MARKET_SITES.map(name => ({ name, text: texts[name] }))
 }
 
 export function marketReading(horse: MarketHorse): MarketReading {
   const races = demoRaces(horse)
   const sites = traitSites(horse, races)
-  return { sites, advantages: advantageLines(horse, sites), races, reviews: demoReviews(horse, races) }
+  return { sites, facets: advantageLines(horse, sites), races, reviews: demoReviews(horse, races) }
 }
 
 export function roleSiteAverage(role: string): MarketSite[] {
@@ -602,11 +610,43 @@ const demoMeets = [
   { meet: '通辽那达慕赛马', distance: '3000 米' },
   { meet: '鄂尔多斯耐力赛', distance: '5000 米' },
   { meet: '阿拉善骑乘赛', distance: '1600 米' },
+  { meet: '乌兰察布草原赛', distance: '2400 米' },
+  { meet: '兴安盟速度赛', distance: '2800 米' },
+  { meet: '包头黄河骑乘赛', distance: '1800 米' },
+  { meet: '巴彦淖尔耐力赛', distance: '4200 米' },
 ]
+
+const racePhotos = [
+  '/media/racing.webp',
+  '/media/field-race.webp',
+  '/media/gallop.webp',
+  '/media/race-tack.webp',
+  '/media/track-replay.webp',
+  '/media/charge-horse-left.webp',
+  '/media/charge-horse-right.webp',
+  '/media/ring-presentation.webp',
+]
+
+function raceNote(place: string, meet: string, seed: number) {
+  if (place.startsWith('第')) {
+    const lines = [
+      `本场拿到${place}，出弯后仍能稳住节奏。`,
+      `${meet}全程表现完整，名次为${place}。`,
+      `冲线前保持体能，最终${place}。`,
+    ]
+    return lines[seed % lines.length] ?? lines[0]
+  }
+  const lines = [
+    '顺利完赛，途中未出现明显掉队。',
+    '全程跑完，步频与呼吸都比较整齐。',
+    '按既定节奏完赛，后程仍有余力。',
+  ]
+  return lines[seed % lines.length] ?? lines[0]
+}
 
 function demoRaces(horse: MarketHorse): MarketRace[] {
   if (horse.role === '幼驹' || horse.role === '待定') return []
-  const count = horse.role === '赛用' ? 5 : 3
+  const count = horse.role === '赛用' ? 8 : 6
   const leave = horse.quotes.at(-1)?.date ?? MARKET_AS_OF
   const used = new Set<string>()
   return Array.from({ length: count }, (_, index) => {
@@ -615,11 +655,14 @@ function demoRaces(horse: MarketHorse): MarketRace[] {
     while (used.has(demoMeets[slot]?.meet ?? '') && used.size < demoMeets.length) slot = (slot + 1) % demoMeets.length
     const meet = demoMeets[slot] ?? demoMeets[0]
     used.add(meet.meet)
+    const place = horse.role === '赛用' ? `第 ${1 + (seed % 6)} 名` : '完赛'
     return {
       date: shiftDate(leave, -(40 + index * 55 + (seed % 18))),
       meet: meet.meet,
       distance: meet.distance,
-      place: horse.role === '赛用' ? `第 ${1 + (seed % 6)} 名` : '完赛',
+      place,
+      photo: racePhotos[(seed + index) % racePhotos.length] ?? racePhotos[0],
+      note: raceNote(place, meet.meet, seed),
     }
   }).sort((left, right) => right.date.localeCompare(left.date))
 }
