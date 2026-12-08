@@ -1,5 +1,5 @@
 /*
- * AI 跑姿入口。整屏贴住。
+ * 跑姿入口。整屏贴住。
  * 滚轮把两侧影像和标题从画面两边收到中间，进度来自章节滚动，不是定时播放。
  * 减动效或矮屏时直接停在收拢后的一屏。
  */
@@ -110,22 +110,6 @@
   opacity: var(--meet);
 }
 
-.gait-gate__script {
-  position: absolute;
-  z-index: 1;
-  inset-block-start: -.08em;
-  inset-inline-start: -.02em;
-  color: var(--ref-acid);
-  font-family: 'Segoe Script', 'Bradley Hand', 'Snell Roundhand', cursive;
-  font-size: .58em;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -.03em;
-  transform: rotate(-16deg);
-  -webkit-text-stroke: 1.5px #1c2014;
-  paint-order: stroke fill;
-}
-
 .gait-gate__col {
   max-width: 16rem;
   margin: 0;
@@ -180,11 +164,6 @@
   }
 
   .gait-gate__word { font-size: clamp(2.8rem, 12vw, 3.8rem); }
-
-  .gait-gate__script {
-    inset-block-start: .02em;
-    font-size: .46em;
-  }
 
   .gait-gate__col { max-width: none; }
 }
