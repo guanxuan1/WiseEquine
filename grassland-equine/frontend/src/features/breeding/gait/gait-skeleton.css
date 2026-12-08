@@ -1,14 +1,14 @@
 /*
  * 跑姿影片上的骨架叠加。
  *
- * 影片 1152 × 768、海报 1536 × 1024，都是 3:2。
- * 骨架坐标按 1536 × 1024 标定，所以影片必须完整显示（contain），
- * 不能裁切 —— 裁切会让骨架与画面错位。
+ * 影片 1152 × 624、海报 1536 × 832（已裁掉上下「AI生成」水印）。
+ * 骨架坐标按同一画幅标定，所以影片必须完整显示（contain），
+ * 播放层不能再裁 —— 再裁会让骨架与画面错位。
  */
 
 .gait-skeleton {
   position: relative;
-  aspect-ratio: 3 / 2;
+  aspect-ratio: 1536 / 832;
   overflow: hidden;
   background: #10150f;
   border-radius: 2px;
