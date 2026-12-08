@@ -37,23 +37,17 @@ function vars(entries: Record<string, string | number>) {
 const roleInk: Record<string, string> = {
   种用: '#f73337',
   赛用: '#ff812e',
-  繁殖: '#ffd042',
   骑乘: '#7ee8dc',
-  育成: '#5a94e0',
-  幼驹: '#3ec4e6',
-  待定: '#ee5b78',
+  未定: '#ee5b78',
 }
 
-type MarkName = 'circle' | 'square' | 'triangle' | 'diamond' | 'pentagon' | 'star' | 'plus'
+type MarkName = 'circle' | 'square' | 'diamond' | 'plus'
 
 const roleMark: Record<string, MarkName> = {
   种用: 'circle',
   赛用: 'square',
-  繁殖: 'triangle',
   骑乘: 'diamond',
-  育成: 'pentagon',
-  幼驹: 'star',
-  待定: 'plus',
+  未定: 'plus',
 }
 
 function inkOf(role: string) {
@@ -117,14 +111,6 @@ function polygon(sides: number, x: number, y: number, radius: number, turn: numb
   }).join(' ')
 }
 
-function star(x: number, y: number, radius: number) {
-  return Array.from({ length: 10 }, (_, index) => {
-    const angle = -Math.PI / 2 + (index * Math.PI) / 5
-    const reach = index % 2 === 0 ? radius : radius * 0.45
-    return `${x + Math.cos(angle) * reach},${y + Math.sin(angle) * reach}`
-  }).join(' ')
-}
-
 function Mark({ shape, x, y, size, fill }: { shape: MarkName, x: number, y: number, size: number, fill: string }) {
   if (shape === 'circle') return <circle className="market-scatter__mark" cx={x} cy={y} r={size * 0.72} fill={fill} />
   if (shape === 'square') return <rect className="market-scatter__mark" x={x - size} y={y - size} width={size * 2} height={size * 2} fill={fill} />
@@ -132,10 +118,7 @@ function Mark({ shape, x, y, size, fill }: { shape: MarkName, x: number, y: numb
     const arm = size * 0.38
     return <path className="market-scatter__mark" fill={fill} d={`M${x - arm} ${y - size}H${x + arm}V${y - arm}H${x + size}V${y + arm}H${x + arm}V${y + size}H${x - arm}V${y + arm}H${x - size}V${y - arm}H${x - arm}Z`} />
   }
-  const points = shape === 'star'
-    ? star(x, y, size)
-    : polygon(shape === 'triangle' ? 3 : shape === 'diamond' ? 4 : 5, x, y, size, shape === 'diamond' ? Math.PI / 4 : -Math.PI / 2)
-  return <polygon className="market-scatter__mark" points={points} fill={fill} />
+  return <polygon className="market-scatter__mark" points={polygon(4, x, y, size, Math.PI / 4)} fill={fill} />
 }
 
 function RoleScatter({ roles }: { roles: string[] }) {

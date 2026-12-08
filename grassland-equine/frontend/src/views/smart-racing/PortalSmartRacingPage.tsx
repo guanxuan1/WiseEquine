@@ -30,7 +30,7 @@ const horsePortraits: Record<string, { image: string, alt: string, position: str
   东北虎: { image: '/media/horses/horse-03.webp', alt: '示意图：一匹马的头部侧面，不对应东北虎的实拍', position: '62% 38%' },
   恩希格: { image: '/media/horses/horse-08.webp', alt: '示意图：一匹马的头部，不对应恩希格的实拍', position: '60% 34%' },
   爆克斯: { image: '/media/horses/horse-21.webp', alt: '示意图：一匹马的正面头部，不对应爆克斯的实拍', position: 'center 38%' },
-  坦克300: { image: '/media/horses/horse-12.webp', alt: '示意图：一匹马的正面头部，不对应坦克300的实拍', position: '48% 52%' },
+  铁蹄: { image: '/media/horses/horse-12.webp', alt: '示意图：一匹马的正面头部，不对应铁蹄的实拍', position: '48% 52%' },
   阿木尔: { image: '/media/horses/horse-02.webp', alt: '示意图：一匹马迎面跑来的全身，不对应阿木尔的实拍', position: 'center 40%' },
   格日乐: { image: '/media/bridle.webp', alt: '示意图：一匹马的头部侧面，不对应格日乐的实拍', position: '18% 48%' },
   敖包: { image: '/media/white-herd.webp', alt: '示意图：一匹马的头部，不对应敖包的实拍', position: '80% 40%' },

@@ -251,36 +251,71 @@ interface QuotePreset {
 }
 
 const quotePresets: Record<string, QuotePreset> = {
-  'SHM-0002': { role: '种用', anchor: 186000, drift: 0.08, wave: 0.028, phase: 0.4, summary: '档案里的种用公马。报价停在高位，用来看一条缓升的曲线。' },
-  'SHM-0004': { role: '种用', anchor: 164000, drift: 0.02, wave: 0.02, phase: 1.4, summary: '年长种用公马。报价长期停在高位，起伏比赛马小。' },
-  'SHM-0006': { role: '赛用', anchor: 142000, drift: -0.05, wave: 0.07, phase: 2.2, summary: '赛用公马。报价起伏更大，用来和种用马的平稳曲线对照。' },
-  'SHM-0001': { role: '繁殖', anchor: 128000, drift: 0.06, wave: 0.032, phase: 0.9, summary: '繁殖母马。报价随近月缓缓上行，中间没有缺测。' },
-  'SHM-0014': { role: '赛用', anchor: 104000, drift: 0.11, wave: 0.045, phase: 4.1, summary: '赛用公马。报价处在中位，近月有一次明显抬升。' },
-  'SHM-0015': { role: '繁殖', anchor: 91000, drift: 0.03, wave: 0.034, phase: 3.3, summary: '繁殖母马。报价在中位来回，没有单日跳空。' },
-  'SHM-0003': { role: '繁殖', anchor: 86000, drift: -0.01, wave: 0.018, phase: 5.1, summary: '繁殖母马。报价变化不大，用来看一条几乎走平的线。' },
-  'SHM-0022': { role: '骑乘', anchor: 74000, drift: -0.1, wave: 0.03, phase: 1.8, summary: '骑乘公马。报价从序列开头的位置慢慢回落。' },
-  'SHM-0023': { role: '育成', anchor: 68000, drift: 0.22, wave: 0.04, phase: 2.7, summary: '育成母马。报价从较低的位置抬上来，涨幅在这组样例里偏大。' },
-  'SHM-0021': { role: '育成', anchor: 52000, drift: 0.14, wave: 0.036, phase: 4.6, gaps: [20, 19, 18], summary: '育成母马。2026 年 11 月有三日没有报价，缺测日留空，不记成 0 元。' },
-  'SHM-0020': { role: '幼驹', anchor: 36000, drift: 0.16, wave: 0.05, phase: 0.6, summary: '2024 年出生的幼驹。报价低于同场的成年马。' },
-  'SHM-0016': { role: '骑乘', anchor: 69000, drift: 0.01, wave: 0.03, phase: 1.1, summary: '骟马。档案在 2025 年 3 月 1 日记为已转出，此后不再报价。' },
+  'SHM-0002': { role: '种用', anchor: 189000, drift: 0.08, wave: 0.028, phase: 0.4, summary: '档案里的种用公马。报价停在高位，用来看一条缓升的曲线。' },
+  'SHM-0004': { role: '种用', anchor: 167200, drift: 0.02, wave: 0.02, phase: 1.4, summary: '年长种用公马。报价长期停在高位，起伏比赛马小。' },
+  'SHM-0006': { role: '赛用', anchor: 148000, drift: -0.05, wave: 0.07, phase: 2.2, summary: '赛用公马。报价起伏更大，用来和种用马的平稳曲线对照。' },
+  'SHM-0001': { role: '种用', anchor: 131500, drift: 0.06, wave: 0.032, phase: 0.9, summary: '种用母马。报价随近月缓缓上行，中间没有缺测。' },
+  'SHM-0014': { role: '赛用', anchor: 98100, drift: 0.11, wave: 0.045, phase: 4.1, summary: '赛用公马。报价处在中位，近月有一次明显抬升。' },
+  'SHM-0015': { role: '种用', anchor: 88700, drift: 0.03, wave: 0.034, phase: 3.3, summary: '种用母马。报价在中位来回，没有单日跳空。' },
+  'SHM-0003': { role: '种用', anchor: 85100, drift: -0.01, wave: 0.018, phase: 5.1, summary: '种用母马。报价变化不大，用来看一条几乎走平的线。' },
+  'SHM-0022': { role: '骑乘', anchor: 76000, drift: -0.1, wave: 0.03, phase: 1.8, summary: '骑乘公马。报价从序列开头的位置慢慢回落。' },
+  'SHM-0023': { role: '未定', anchor: 68100, drift: 0.22, wave: 0.04, phase: 2.7, summary: '用途未定的母马。报价从较低的位置抬上来，涨幅在这组样例里偏大。' },
+  'SHM-0021': { role: '未定', anchor: 50000, drift: 0.14, wave: 0.036, phase: 4.6, gaps: [20, 19, 18], summary: '用途未定的母马。2026 年 11 月有三日没有报价，缺测日留空，不记成 0 元。' },
+  'SHM-0020': { role: '未定', anchor: 37200, drift: 0.16, wave: 0.05, phase: 0.6, summary: '2024 年出生、用途未定。报价低于同场的成年马。' },
+  'SHM-0016': { role: '骑乘', anchor: 70707, drift: 0.01, wave: 0.03, phase: 1.1, summary: '骑乘骟马。档案在 2025 年 3 月 1 日记为已转出，此后不再报价。' },
+}
+
+const roleById: Record<string, string> = {
+  'SHM-0001': '种用', 'SHM-0002': '种用', 'SHM-0003': '种用', 'SHM-0004': '种用', 'SHM-0005': '种用',
+  'SHM-0006': '赛用', 'SHM-0007': '种用', 'SHM-0008': '种用', 'SHM-0009': '种用', 'SHM-0010': '赛用',
+  'SHM-0011': '种用', 'SHM-0012': '赛用', 'SHM-0013': '种用', 'SHM-0014': '赛用', 'SHM-0015': '种用',
+  'SHM-0016': '骑乘', 'SHM-0017': '种用', 'SHM-0018': '赛用', 'SHM-0019': '未定', 'SHM-0020': '未定',
+  'SHM-0021': '未定', 'SHM-0022': '骑乘', 'SHM-0023': '未定', 'SHM-0024': '种用', 'SHM-0025': '种用',
+  'SHM-0026': '骑乘', 'SHM-0027': '未定', 'SHM-0028': '种用', 'SHM-0029': '赛用', 'SHM-0030': '种用',
 }
 
 const heights: Record<string, string> = {
   'SHM-0001': '156 厘米（2026-09-15 测定）',
   'SHM-0002': '160 厘米（2026-09-02 测定）',
+  'SHM-0003': '155 厘米（2026-08-22 测定）',
+  'SHM-0004': '152 厘米（2026-11-27 测定）',
+  'SHM-0005': '157 厘米（2026-09-11 测定）',
+  'SHM-0006': '153 厘米（2026-11-15 测定）',
+  'SHM-0007': '150 厘米（2026-11-17 测定）',
+  'SHM-0008': '160 厘米（2026-11-28 测定）',
+  'SHM-0009': '157 厘米（2026-11-09 测定）',
+  'SHM-0010': '161 厘米（2026-10-19 测定）',
+  'SHM-0011': '157 厘米（2026-10-12 测定）',
+  'SHM-0012': '153 厘米（2026-07-17 测定）',
+  'SHM-0013': '150 厘米（2026-10-05 测定）',
+  'SHM-0014': '163 厘米（2026-09-03 测定）',
+  'SHM-0015': '158 厘米（2026-07-15 测定）',
+  'SHM-0016': '155 厘米（2026-11-23 测定）',
+  'SHM-0017': '157 厘米（2026-08-02 测定）',
+  'SHM-0018': '154 厘米（2026-07-06 测定）',
+  'SHM-0019': '157 厘米（2026-08-24 测定）',
+  'SHM-0020': '154 厘米（2026-08-03 测定）',
   'SHM-0021': '146 厘米（2026-09-20 测定）',
+  'SHM-0022': '154 厘米（2026-07-14 测定）',
+  'SHM-0023': '151 厘米（2026-08-01 测定）',
+  'SHM-0024': '156 厘米（2026-09-14 测定）',
+  'SHM-0025': '152 厘米（2026-09-16 测定）',
+  'SHM-0026': '152 厘米（2026-10-09 测定）',
+  'SHM-0027': '163 厘米（2026-07-20 测定）',
+  'SHM-0028': '147 厘米（2026-09-09 测定）',
+  'SHM-0029': '155 厘米（2026-07-27 测定）',
+  'SHM-0030': '158 厘米（2026-08-25 测定）',
 }
 
 function seedNumber(id: string) {
   return [...id].reduce((sum, char) => (sum * 33 + char.charCodeAt(0)) % 9973, 7)
 }
 
-function roleFor(year: number | null, sex: MarketSex, fallback: number) {
-  if (year == null) return '待定'
-  if (year >= 2024) return '幼驹'
-  if (year >= 2022) return '育成'
+function roleFor(id: string, year: number | null, sex: MarketSex, fallback: number) {
+  if (roleById[id]) return roleById[id]
+  if (year == null) return '未定'
   if (sex === 'gelding') return '骑乘'
-  if (sex === 'mare') return '繁殖'
+  if (sex === 'mare') return '种用'
   return fallback % 2 === 0 ? '种用' : '赛用'
 }
 
@@ -288,11 +323,11 @@ function horsesFromBreeding(): MarketHorse[] {
   const snapshot = createBreedingSnapshot()
   const names = new Map(snapshot.horses.map(horse => [horse.horse_id, horse.name]))
   const bases = new Map(snapshot.bases.map(base => [base.base_id, base.name]))
-  return snapshot.horses.map(horse => {
+  return snapshot.horses.filter(horse => Number(horse.horse_id.slice(4)) <= 30).map(horse => {
     const preset = quotePresets[horse.horse_id]
     const seed = seedNumber(horse.horse_id)
     const year = horse.birth_date ? Number(horse.birth_date.slice(0, 4)) : null
-    const role = preset?.role ?? roleFor(year, horse.sex, seed)
+    const role = preset?.role ?? roleFor(horse.horse_id, year, horse.sex, seed)
     const departed = horse.status === 'transferred' || horse.status === 'archived'
     const leaveLabel = horse.status === 'transferred' ? '已转出' : horse.status === 'archived' ? '已归档' : null
     const end = departed ? horse.updated_at : MARKET_AS_OF
@@ -418,16 +453,15 @@ function traitSites(horse: MarketHorse, races: MarketRace[]): MarketSite[] {
   if (horse.dam !== '待补充') blood += 14
   if (horse.role === '种用') blood += 4
   let type = 58 + nudge('类型')
-  if (horse.role === '待定') type -= 10
-  else if (horse.role === '幼驹') type += 6
+  if (horse.role === '未定') type -= 10
   else type += 12
   let measure = 54 + nudge('体尺')
   if (horse.height) measure += 16
-  if (horse.role === '幼驹') measure -= 8
+  if (horse.role === '未定' && (!horse.birth || Number(horse.birth.slice(0, 4)) >= 2023)) measure -= 8
   let look = 58 + nudge('外貌')
   if (horse.height) look += 8
-  if (horse.role === '种用' || horse.role === '繁殖') look += 6
-  if (horse.role === '幼驹') look -= 6
+  if (horse.role === '种用') look += 6
+  if (horse.role === '未定' && (!horse.birth || Number(horse.birth.slice(0, 4)) >= 2023)) look -= 6
   let gait = (raced ? 66 : 48) + Math.min(races.length, 4) * 2 - Math.min(10, spread / 3) + nudge('步法')
   if (horse.role === '赛用' || horse.role === '骑乘') gait += 3
   if (horse.status !== 'quoting') gait -= 4
@@ -438,15 +472,14 @@ function traitSites(horse: MarketHorse, races: MarketRace[]): MarketSite[] {
   if (horse.height) health += 6
   if (raced) health += 6
   if (horse.status !== 'quoting') health -= 10
-  if (horse.role === '幼驹') health -= 4
+  if (horse.role === '未定' && (!horse.birth || Number(horse.birth.slice(0, 4)) >= 2023)) health -= 4
   let temper = 62 + nudge('性情')
-  if (horse.role === '骑乘' || horse.role === '繁殖') temper += 6
+  if (horse.role === '骑乘' || horse.role === '种用') temper += 6
   else if (horse.role === '赛用') temper += 2
-  if (horse.role === '幼驹') temper -= 4
+  if (horse.role === '未定' && (!horse.birth || Number(horse.birth.slice(0, 4)) >= 2023)) temper -= 4
   let breeding = 50 + nudge('繁殖')
   if (horse.role === '种用') breeding += 18
-  else if (horse.role === '繁殖') breeding += 14
-  else if (horse.role === '幼驹' || horse.role === '待定') breeding -= 8
+  else if (horse.role === '未定') breeding -= 8
   if (bothParents) breeding += 6
   return [
     { name: '血统', score: clampSite(blood) },
@@ -464,12 +497,12 @@ function traitSites(horse: MarketHorse, races: MarketRace[]): MarketSite[] {
 function advantageLines(horse: MarketHorse, sites: MarketSite[]): MarketFacet[] {
   const score = (name: string) => sites.find(site => site.name === name)?.score ?? 0
   const high = (name: string) => score(name) >= 78
-  const unshown = horse.role === '幼驹' || horse.role === '待定'
+  const unshown = horse.role === '未定'
   const texts: Record<(typeof MARKET_SITES)[number], string> = {
     血统: horse.sire !== '待补充' && horse.dam !== '待补充'
       ? high('血统') ? '血统清晰，亲本来源可以核对。' : '血统可核，完整程度一般。'
       : '血统模糊，亲本记录不完整。',
-    类型: horse.role === '待定'
+    类型: horse.role === '未定'
       ? '用途尚未确定，类型暂不评定。'
       : high('类型') ? `类型明确，符合${horse.role}方向。` : `类型可归入${horse.role}，品种特征尚不突出。`,
     体尺: horse.height
@@ -486,9 +519,11 @@ function advantageLines(horse: MarketHorse, sites: MarketSite[]): MarketFacet[] 
       ? '健康仅能依据离场前状态评定。'
       : high('健康') ? '健康状况稳定，未见需要停用的情形。' : '健康状况尚可，仍需持续观察。',
     性情: high('性情') ? '性情稳定，对环境变化反应平稳。' : '性情稳定，但更换环境会出现紧张情绪。',
-    繁殖: horse.role === '种用' || horse.role === '繁殖'
+    繁殖: horse.role === '种用'
       ? high('繁殖') ? '繁殖性能符合留种要求。' : '繁殖性能基本具备，后裔表现尚待验证。'
-      : horse.role === '幼驹' ? '个体尚未到达繁殖年龄，本项暂不评定。' : '繁殖不是当前主要用途。',
+      : horse.role === '未定' && horse.birth && Number(horse.birth.slice(0, 4)) >= 2023
+        ? '个体尚未到达繁殖年龄，本项暂不评定。'
+        : '繁殖不是当前主要用途。',
   }
   return MARKET_SITES.map(name => ({ name, text: texts[name] }))
 }
@@ -592,9 +627,9 @@ function reviewComment(horse: MarketHorse, kind: 'race' | 'build' | 'use', races
     ? '健康上我按现在能看到的状态来打分，它眼下还在报价。'
     : '这匹马的报价已经暂停，健康我只按它离开前的样子说。'
   const temper = '性情不算炸，靠近的时候稳。'
-  const breeding = horse.role === '种用' || horse.role === '繁殖'
+  const breeding = horse.role === '种用'
     ? '繁殖按它现在的用途是说得上的。'
-    : horse.role === '幼驹'
+    : horse.role === '未定' && horse.birth && Number(horse.birth.slice(0, 4)) >= 2023
       ? '繁殖还早，我先不把它写成优点。'
       : '繁殖不是它眼下的主项。'
   const place = races[0]
@@ -645,7 +680,7 @@ function raceNote(place: string, meet: string, seed: number) {
 }
 
 function demoRaces(horse: MarketHorse): MarketRace[] {
-  if (horse.role === '幼驹' || horse.role === '待定') return []
+  if (horse.role === '未定') return []
   const count = horse.role === '赛用' ? 8 : 6
   const leave = horse.quotes.at(-1)?.date ?? MARKET_AS_OF
   const used = new Set<string>()
@@ -765,7 +800,7 @@ export function rankMarketHorses(sort: MarketSort) {
 
 export const MARKET_PAGE_SIZE = 10
 
-const roleOrder = ['种用', '赛用', '繁殖', '骑乘', '育成', '幼驹', '待定']
+const roleOrder = ['种用', '赛用', '骑乘', '未定']
 
 export function marketRoles(horses: MarketHorse[] = marketHorses) {
   const present = new Set(horses.map(horse => horse.role))

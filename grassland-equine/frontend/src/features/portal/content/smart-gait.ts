@@ -70,7 +70,7 @@ const PROFILES: Record<string, Omit<SmartGaitProfile, 'touchdownGapMs'>> = {
       '直道切换到袭步的那一下有短暂失速，切换更早一档会更稳。',
     ],
   },
-  坦克300: {
+  铁蹄: {
     gaitId: 'canter',
     stance: '全程三拍跑步，尾段才尝试提到四拍。',
     cadence: 2.12,

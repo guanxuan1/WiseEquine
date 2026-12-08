@@ -104,7 +104,7 @@ const hohhotFifth: SmartResult[] = [
     splits: [],
   },
   {
-    rank: 4, horse: '坦克300', horseId: null, gate: 7, rider: '—',
+    rank: 4, horse: '铁蹄', horseId: null, gate: 7, rider: '—',
     time: '4:44.310', timeMs: 284310,
     note: '沿弯道外侧同对手并行，最后一段未能超过。',
     photo: media.trainingPoster, photoAlt: '固定机位下，骑手随马群沿白色护栏从左向右跑过',
@@ -148,7 +148,7 @@ const hohhotSeventh: SmartResult[] = [
   {
     rank: 1, horse: '爆克斯', horseId: null, gate: 2, rider: '巴特尔',
     time: '4:56.105', timeMs: 296105,
-    note: '沿弯道外侧赶过“坦克300”。进入最后一段，“恩希格”仍在身后追赶，2 号马守住了领先。',
+    note: '沿弯道外侧赶过“铁蹄”。进入最后一段，“恩希格”仍在身后追赶，2 号马守住了领先。',
     photo: media.hoof, photoAlt: '逆光下马蹄即将落向草地',
     splits: [],
   },
@@ -160,7 +160,7 @@ const hohhotSeventh: SmartResult[] = [
     splits: [],
   },
   {
-    rank: 3, horse: '坦克300', horseId: null, gate: 7, rider: '—',
+    rank: 3, horse: '铁蹄', horseId: null, gate: 7, rider: '—',
     time: '4:59.240', timeMs: 299240,
     note: '第七场第三名；弯道外侧被超过后未能追回。',
     photo: media.fieldRace, photoAlt: '几名骑手在草原上拉开距离，马匹沿平缓草坡向前',
@@ -290,7 +290,7 @@ export const smartEvents: SmartEvent[] = [
             splits: [],
           },
           {
-            rank: 2, horse: '坦克300', horseId: null, gate: 5, rider: '—',
+            rank: 2, horse: '铁蹄', horseId: null, gate: 5, rider: '—',
             time: '1:58.240', timeMs: 118240,
             note: '演示样本。最后 200 米仍在追，未能超过。',
             photo: media.trainingPoster, photoAlt: '固定机位下，骑手随马群沿白色护栏从左向右跑过',
