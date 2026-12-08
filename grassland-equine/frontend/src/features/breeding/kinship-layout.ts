@@ -268,11 +268,11 @@ export function extendPedigree(horses: readonly Horse[]): Horse[] {
       offspring.set(parentId, (offspring.get(parentId) ?? 0) + 1)
     }
   }
-  const hubs = horses.filter(horse => (offspring.get(horse.horse_id) ?? 0) >= 3 && Number(horse.horse_id.slice(4)) <= 50)
+  const hubs = horses.filter(horse => (offspring.get(horse.horse_id) ?? 0) >= 3 && Number(horse.horse_id.slice(4)) <= 100)
   const used = new Set(horses.map(horse => horse.name))
   const names = nameA.flatMap(a => nameB.map(b => a + b)).filter(name => !used.has(name))
-  const mares = horses.filter(horse => horse.sex === 'mare' && Number(horse.horse_id.slice(4)) <= 50)
-  const stallions = horses.filter(horse => horse.sex === 'stallion' && Number(horse.horse_id.slice(4)) <= 50)
+  const mares = horses.filter(horse => horse.sex === 'mare' && Number(horse.horse_id.slice(4)) <= 100)
+  const stallions = horses.filter(horse => horse.sex === 'stallion' && Number(horse.horse_id.slice(4)) <= 100)
   const added: Horse[] = []
   let seq = 51
   let cursor = 0

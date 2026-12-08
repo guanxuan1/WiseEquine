@@ -68,7 +68,7 @@ export function KinshipField({
   }, [horses, byId])
 
   const byName = (left: Horse, right: Horse) => left.name.localeCompare(right.name, 'zh')
-  const listed = horses.filter(horse => Number(horse.horse_id.slice(4)) <= 50).sort(byName)
+  const listed = horses.filter(horse => Number(horse.horse_id.slice(4)) <= 100).sort(byName)
   const added = horses.filter(horse => Number(horse.horse_id.slice(4)) > 50).sort(byName)
   const named = graph.horses.filter(body => body.kind === 'hub').length
   const parentChecks = listed.flatMap(horse => [horse.sire_verification, horse.dam_verification])
@@ -479,7 +479,7 @@ function HorseCard({
       </ul>
     </> : <p>档案里还没有后代。</p>}
     <div className="kin-card__foot">
-      {Number(horse.horse_id.slice(4)) <= 50
+      {Number(horse.horse_id.slice(4)) <= 100
         ? <Link className="breed-button" to={`/breeding/horses/${horse.horse_id}`}>打开这匹马的档案</Link>
         : <p className="kin-card__note">这一匹是谱系上补的演示后代，一马一档里还没有档案。</p>}
       <p className="kin-card__note">照片是示意图，不是这个编号的实拍。</p>
