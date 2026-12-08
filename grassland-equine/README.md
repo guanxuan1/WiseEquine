@@ -14,6 +14,25 @@ npm run dev
 
 开发默认通过 Vite 代理向本机 8080 端口读取专题目录。启动服务需要 JDK 21，见[后端构建与启动说明](backend/README.md)。只开发页面时可在 `frontend/.env.development.local` 设置 `VITE_PORTAL_API_ENABLED=false`，修改后重启 Vite。服务暂时不可用时，公共头与页脚均显示随站点发布的四条专题链接。
 
+### 一键启动入口
+
+仓库根目录放了 `start-dev.ps1`，一条命令把本地环境整套拉起来：后端专题目录服务、门户前端，以及前端 Vite 插件自动带起的基因星图与繁育厅。
+
+```powershell
+# 在仓库根目录执行
+.\start-dev.ps1
+```
+
+| 参数 | 作用 |
+| --- | --- |
+| `-FrontendPort` | 前端端口，默认 5173。Vite 只监听本机 IPv6 回环，用 `http://localhost:5173` 打开。 |
+| `-BackendPort` | 后端端口，默认 8080。前端开发代理会跟着这个端口走。 |
+| `-SkipBackend` | 不启动后端。只调试页面时用，专题目录回落到随包发布的链接。 |
+| `-SkipFrontend` | 不启动前端。只调试接口时用。 |
+| `-Rebuild` | 强制重新构建后端产物，不复用已有的 JAR。 |
+
+脚本会检查 Node.js 与 JDK 版本、复用已占端口上的可用后端、补装前端依赖，并在后端产物缺失时用 Maven Wrapper 构建。前端日志在当前窗口，后端日志写到仓库根的 `logs/`。按 Ctrl+C 结束，后端会一并停掉。
+
 访问终端显示的本机地址。公告和联系页分别位于 `/notices` 与 `/contact`。专题路径为 `/stories/bloodlines`、`/stories/racing`、`/stories/sunflower`。执行 `npm run build` 检查 TypeScript 并生成 `frontend/dist/`，使用 `npm run preview` 预览。发布到静态服务器时，为应用页面配置回退到 `index.html`，以支持直接打开和刷新各公开页面。静态文件按实际路径和状态返回。生产构建默认可独立静态部署。需要在线读取专题目录时，在构建环境或 `.env.production.local` 设置 `VITE_PORTAL_API_ENABLED=true`，并在站点网关把 `/api/` 转发给后端。
 
 ## 生产部署
