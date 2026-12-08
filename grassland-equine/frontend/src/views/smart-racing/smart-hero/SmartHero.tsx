@@ -101,7 +101,7 @@ export function SmartHero() {
         一场的分组、途程和名次放在一起。<br />
         点开其中一匹，顺着它这一程往下看。
       </p>
-      <p className="smart-hero__note" style={{ '--d': '680ms' } as CSSProperties}>背后的画面会轮换着播，是场景或生成影像，不是某一场的实拍。</p>
+      <p className="smart-hero__note" style={{ '--d': '680ms' } as CSSProperties}>背后的画面会轮换着播，是赛场与牧养场景，不是某一场的实拍。</p>
 
       <div className="smart-hero__bar">
         <div className="smart-hero__actions" style={{ '--d': '740ms' } as CSSProperties}>

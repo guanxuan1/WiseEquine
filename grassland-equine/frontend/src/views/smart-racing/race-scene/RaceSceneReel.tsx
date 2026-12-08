@@ -18,9 +18,9 @@ interface Scene {
   /** 视频地址。有值就在手机屏里循环播放。 */
   video?: string | null
   alt: string
-  /** 角标：赛事或场地 */
+  /** 赛事标题，叠在屏幕上方 */
   tag: string
-  /** 一行说明 */
+  /** 一行画面说明，叠在屏幕下方 */
   note: string
 }
 
@@ -30,71 +30,71 @@ const WALL_SCENES: Scene[] = [
     src: media.hero,
     video: media.heroLoop,
     alt: '云影下开阔的草场，风推着草浪起伏',
-    tag: '草场',
-    note: '赛前两小时的草场，风从远处压过来。',
+    tag: '中国速度赛马冠军赛',
+    note: '呼和浩特站 · 3800 米草地 · 2025 年 8 月 24 日',
   },
   {
     src: media.trainingPoster,
     video: media.trainingReplay,
     alt: '固定机位下，骑手随马群沿白色护栏从左向右跑过',
-    tag: '固定机位',
-    note: '侧面机位里，骑手沿白栏从左向右跑过。',
+    tag: '夏季草地公开赛',
+    note: '北原示范马场 · 1200 米草地 · 成年马速度赛',
   },
   {
     src: media.racingPoster,
     video: media.racingLoop,
     alt: '草地跑道上，两名骑手俯身策马向前',
-    tag: '冲线',
-    note: '出闸后的第一个直道，两匹马贴着内栏并肩。',
+    tag: '呼伦贝尔金秋速度赛',
+    note: '海拉尔 · 1600 米草地 · 2025 年 9 月 6 日',
   },
   {
     src: '/media/scene-gate.webp',
     video: '/media/scene-gate.mp4',
     alt: '闸门打开，一匹戴绿号衣的马贴着闸杆冲出',
-    tag: '出闸',
-    note: '闸门拉开，绿号衣的马贴着闸杆冲出去。',
+    tag: '锡林郭勒那达慕速度赛',
+    note: '锡林浩特 · 那达慕赛马 · 2026 年 6 月 13 日',
   },
   {
     src: '/media/scene-hoof.webp',
     video: '/media/scene-hoof.mp4',
     alt: '低机位看马蹄掠过草皮，尘土跟着扬起',
-    tag: '落地',
-    note: '低机位里，马蹄掠过草皮，尘土跟着起来。',
+    tag: '四子王旗草地邀请赛',
+    note: '乌兰花 · 草地邀请赛 · 2025 年 7 月 6 日',
   },
   {
     src: '/media/scene-rail.webp',
     video: '/media/scene-rail.mp4',
     alt: '一匹深色马贴着白色护栏跑过，骑手伏在颈侧',
-    tag: '护栏',
-    note: '深色马贴着白护栏跑过，骑手伏在颈侧。',
+    tag: '鄂尔多斯草原速度赛',
+    note: '伊金霍洛 · 草原速度赛 · 2025 年 8 月 9 日',
   },
   {
     src: '/media/scene-mud.webp',
     video: '/media/scene-mud.mp4',
     alt: '一匹灰马的前蹄踏进泥水，泥点溅开',
-    tag: '泥地',
-    note: '灰马的前蹄踏进泥水，泥点溅起来。',
+    tag: '阿巴嘎旗一万米测试',
+    note: '阿巴嘎旗 · 10000 米 · 2026 年 7 月 5 日起',
   },
   {
     src: '/media/scene-night.webp',
     video: '/media/scene-night.mp4',
     alt: '夜里一匹马从灯光下掠过，湿跑道反着光',
-    tag: '夜赛',
-    note: '夜里一匹马从灯光下掠过，跑道反着光。',
+    tag: '呼和浩特金秋速度赛',
+    note: '呼和浩特 · 金秋速度赛 · 2026 年 8 月 16 日',
   },
   {
     src: '/media/scene-beam.webp',
     video: '/media/scene-beam.mp4',
     alt: '几道光柱打在夜跑道上，一匹马从光里跑过',
-    tag: '光柱',
-    note: '几道光打在跑道上，一匹马从光里跑过。',
+    tag: '夏季草地公开赛',
+    note: '北原示范马场 · 2027 年 7 月 17 日 · 待赛',
   },
   {
     src: '/media/scene-pair.webp',
     video: '/media/scene-pair.mp4',
     alt: '两匹马沿着白栏并排，靠前的一匹鞍布上是 3 号',
-    tag: '并排',
-    note: '两匹马沿着白栏并排，靠前的一匹鞍布上是 3 号。',
+    tag: '呼和浩特速度赛',
+    note: '呼和浩特 · 2027 年 8 月 21 日 · 待赛',
   },
 ]
 

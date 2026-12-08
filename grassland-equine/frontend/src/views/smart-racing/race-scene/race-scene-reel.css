@@ -94,7 +94,7 @@
 
 .race-phone__media--on { opacity: 1; }
 
-/* 说明叠在屏幕上：角标靠上，一句说明靠下。不拦截点击。 */
+/* 说明叠在屏幕上：赛事标题靠上，一句说明靠下。不拦截点击。 */
 .race-phone__caption {
   position: absolute;
   inset: .28rem;
@@ -109,13 +109,14 @@
   align-self: start;
   max-width: calc(100% - .8rem);
   margin: 1.05rem .42rem 0;
-  padding: .1rem .4rem;
+  padding: .12rem .45rem;
   border-radius: 999px;
   color: var(--ivory);
   background: rgb(5 8 5 / .5);
   box-shadow: inset 0 0 0 1px rgb(246 245 233 / .62);
-  font: 700 .58rem/1.35 var(--display);
-  letter-spacing: .04em;
+  font: 700 .64rem/1.35 var(--display);
+  letter-spacing: .01em;
+  white-space: nowrap;
 }
 
 .race-phone__note {
@@ -123,7 +124,7 @@
   border-radius: 0 0 1.12rem 1.12rem;
   background: linear-gradient(to top, rgb(5 8 5 / .9), rgb(5 8 5 / .28) 72%, transparent);
   color: var(--ivory);
-  font-size: .68rem;
+  font-size: .66rem;
   line-height: 1.45;
 }
 
