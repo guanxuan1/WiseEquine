@@ -55,7 +55,7 @@ export const noticeGroups: NoticeGroup[] = [
         sources: [
           { label: '种公马名单', href: 'https://m.sohu.com/a/504982262_352333/' },
           { label: '系谱资料', href: 'https://www.longtoufarm.com/horse/dong_feng_kuai_di' },
-          { label: '赛事结果', href: 'https://www.horsechinaone.com/events/2026/18409.html' },
+          { label: '赛事结果', href: 'https://weibo.com/2/detail/5343084720428332' },
         ],
       },
     ],
