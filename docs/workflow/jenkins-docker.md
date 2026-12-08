@@ -1,8 +1,22 @@
-# 用 Jenkins 和 Docker 发布门户
+# 用 Docker 发布门户
+
+## 在服务器直接运行 Compose
+
+在已安装 Docker Engine、Buildx 和 Compose 插件的 Linux 服务器上，准备好代码，然后从仓库根目录运行下面的命令。Compose 会构建两只本地镜像，再启动门户、IMS 和专题目录 API。更新代码后可运行同一条命令。
+
+```bash
+docker compose up -d --build
+```
+
+默认站点入口是 `http://127.0.0.1:8088`，可供同一台主机的 HTTPS 网关转发。若通过服务器 IP 直接访问，可执行 `EQUINE_HTTP_BIND=0.0.0.0 docker compose up -d --build`，放行 TCP 8088 后访问 `http://服务器IP:8088`。通过 `EQUINE_HTTP_PORT` 可改用其他端口。用 `docker compose ps` 查看容器健康状态，用 `docker compose logs --tail 100` 查日志。
+
+直接运行与 Jenkins 发布共用 `grassland-equine` Compose 项目。同一台服务器选择一种发布方式，让容器和发布记录保持一致。
+
+## 通过 Jenkins 发布
 
 Jenkins 在生产 Linux 主机上的 `equine-production` 节点构建镜像，再用同一个 Docker Engine 启动 Compose 项目 `grassland-equine`。`web` 提供门户和 `/ims/`，并把 `/api/` 转发给 `api`。默认入口为 `127.0.0.1:8088`，Java 服务的 8080 只在容器网络内使用。当前使用应用随包发布的只读目录，首次部署无需创建数据库或配置模型密钥。
 
-## 1. 准备生产主机
+### 1. 准备生产主机
 
 1. 安装 Docker Engine、Docker Buildx 和 Compose 插件。节点需要 Git、Bash、`flock`（通常由 `util-linux` 提供）以及受现有 Jenkins 版本支持的 Java。主机上的 Java 用于连接 Jenkins，应用所需的 Java 21、Maven 和 Node.js 由镜像提供。首次构建环境须能拉取 Docker Hub 镜像，访问 Maven Central、`registry.npmjs.org` 和 `registry.npmmirror.com`。[Docker Engine 安装](https://docs.docker.com/engine/install/) · [Jenkins Java 支持表](https://www.jenkins.io/doc/book/platform-information/support-policy-java/)
 2. 使用专用执行账号。以下以已经创建的 Linux 账号 `jenkins-deploy` 为例。执行账号加入 Docker 组相当于获得宿主机管理员权限，只让可信的发布任务使用此节点。[Docker 权限说明](https://docs.docker.com/engine/install/linux-postinstall/)
@@ -25,7 +39,7 @@ Jenkins 在生产 Linux 主机上的 `equine-production` 节点构建镜像，�
    EQUINE_HTTP_PORT=8088
    ```
 
-## 2. 设置 Jenkins
+### 2. 设置 Jenkins
 
 在 Jenkins 中确认已安装 Pipeline（含 Declarative Pipeline）和 Git 插件。
 
@@ -36,7 +50,7 @@ Jenkins 在生产 Linux 主机上的 `equine-production` 节点构建镜像，�
 
 **公开配置。** 如果已有正式产业服务地址或前端 Sentry DSN，可在 Jenkins 节点的环境变量中填写 `VITE_BREEDING_SITE_URL`、`VITE_RANCH_SITE_URL`、`VITE_TRADE_SITE_URL`、`VITE_RACING_SITE_URL`、`VITE_SENTRY_DSN`。这些值在构建时进入浏览器资源，修改后需重新发布。门户构建固定从同源 `/api/v1` 读取目录。
 
-## 3. 接入域名并验收
+### 3. 接入域名并验收
 
 先在生产主机执行。修改过 `EQUINE_HTTP_PORT` 时替换示例端口。
 
@@ -62,7 +76,7 @@ location / {
 
 从公网打开首页，刷新 `/stories/sunflower`，分别打开 `/ims/system/?hall=opc` 和 `/ims/system/?hall=training`，播放一段站内视频，再检查 `/api/v1/portal/topics`。当前目录预期返回 HTTP 200、业务码 `0` 和三个专题。最终验收另行核对正式域名、媒体、站务联系方式和备案资料。
 
-## 4. 回退与故障定位
+### 4. 回退与故障定位
 
 新版本的 Compose 健康检查或烟测失败时，流水线会尝试恢复上一个成功版本。首次发布失败时会撤掉本次启动的服务。已有两次成功发布后，可用 **Build with Parameters → `ACTION=rollback`** 切回上一个成功版本。脚本会使用当时的 Compose、端口配置和两只镜像，继续执行健康检查和烟测。
 

@@ -25,7 +25,9 @@ flowchart TD
 
 ## 单机生产部署
 
-生产 Linux 节点使用本地 Docker 构建并运行两只镜像。宿主机 HTTPS 网关将站点流量交给 `web` 容器，Nginx 在 `/` 提供门户，在 `/ims/` 提供 IMS 多入口静态页，并将 `/api/` 同源转发至容器网络中的 `api`。Java 使用随包目录。Compose 以两只镜像为一版进行启动检查和烟测，发布脚本在工作区外保存当前与上一版的 Compose、运行端口和镜像引用，供故障恢复及手动回退。这个拓扑只需要生产节点的 Docker Engine，本期镜像留在该节点。[Jenkins 和 Docker 上线手册](workflow/jenkins-docker.md)
+生产 Linux 节点使用本地 Docker 构建并运行两个镜像。宿主机 HTTPS 网关将站点流量交给 `web` 容器，Nginx 在 `/` 提供门户，在 `/ims/` 提供 IMS 多入口静态页，并将 `/api/` 同源转发至容器网络中的 `api`。Java 使用随包目录。
+
+根目录 `compose.yaml` 复用部署目录中的服务定义，并为两个服务指定本地构建方式。从仓库根目录执行 `docker compose up -d --build` 即可启动。Jenkins 使用部署目录中的同一组服务定义与本次发布的镜像标签，完成构建、健康检查和烟测后，在工作区外保存当前与上一版的 Compose、运行端口和镜像引用，供故障恢复和手动回退。[Docker 上线手册](workflow/jenkins-docker.md)
 
 ## 独立产业系统与统一账户
 

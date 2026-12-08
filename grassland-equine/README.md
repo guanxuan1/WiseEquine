@@ -18,7 +18,13 @@ npm run dev
 
 ## 生产部署
 
-使用根目录的 `Jenkinsfile` 在生产 Linux 节点构建和发布 Docker 镜像。首次配置、端口与域名接入、烟测及回退步骤见[Jenkins 和 Docker 上线手册](../docs/workflow/jenkins-docker.md)。
+在装有 Docker Engine、Buildx 和 Compose 插件的 Linux 服务器上，从仓库根目录直接构建并启动门户、IMS 和 API。
+
+```bash
+docker compose up -d --build
+```
+
+站点默认监听 `127.0.0.1:8088`。直接使用服务器 IP、接入域名和 HTTPS，或通过 Jenkins 发布及回退的操作见[Docker 上线手册](../docs/workflow/jenkins-docker.md)。
 
 ## 2026-12-02 本机联机复验
 
