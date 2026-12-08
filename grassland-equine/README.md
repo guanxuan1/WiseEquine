@@ -62,6 +62,8 @@ docker compose up -d --build
 
 站点默认监听 `127.0.0.1:8088`。直接使用服务器 IP、接入域名和 HTTPS，或通过 Jenkins 发布及回退的操作见[Docker 上线手册](../docs/workflow/jenkins-docker.md)。
 
+也可安装上传目录监听服务，每次上传完整源码压缩包后自动构建并切换版本。[上传发布操作](../docs/workflow/jenkins-docker.md#上传源码压缩包自动发布)
+
 ## 2026-12-02 本机联机复验
 
 前端 `npm run dev` 起于 5173 端口，后端以构建产物起于 127.0.0.1:8080，两者同时运行。`npm run typecheck` 通过，`npm run build` 通过并生成 `frontend/dist/`。开发代理 `GET /api/v1/portal/topics` 返回 200 与四个专题，浏览器内直接 `fetch` 同一路径同样返回 200。首页、四篇专题、`/breeding`、`/notices`、`/contact` 及 `/breeding/horses`、`/breeding/pedigree` 均返回 200，页面无错误边界。生产预览（`vite preview`，4173 端口）打开 `/stories/sunflower` 渲染完整专题，含场记、封面、问答、篇内目录墙与浏览器窗口。

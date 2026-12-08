@@ -10,7 +10,47 @@ docker compose up -d --build
 
 默认站点入口是 `http://127.0.0.1:8088`，可供同一台主机的 HTTPS 网关转发。若通过服务器 IP 直接访问，可执行 `EQUINE_HTTP_BIND=0.0.0.0 docker compose up -d --build`，放行 TCP 8088 后访问 `http://服务器IP:8088`。通过 `EQUINE_HTTP_PORT` 可改用其他端口。用 `docker compose ps` 查看容器健康状态，用 `docker compose logs --tail 100` 查日志。
 
-直接运行与 Jenkins 发布共用 `grassland-equine` Compose 项目。同一台服务器选择一种发布方式，让容器和发布记录保持一致。
+这三种发布方式共用 `grassland-equine` Compose 项目。同一台服务器选择一种发布方式，让容器和发布记录保持一致。
+
+## 上传源码压缩包自动发布
+
+Linux 主机需要 Docker Engine、Buildx、Compose 插件、Python 3、Bash 和 `flock`。以下以已有的 SSH 账号 `equine-deploy` 为例，使用该账号上传和运行。上传目录只对有权发布代码的账号开放，因为压缩包中的 Dockerfile 会在主机上构建。
+
+在服务器仓库根目录一次性安装脚本、运行配置和 systemd 服务。
+
+```bash
+sudo usermod -aG docker equine-deploy
+sudo install -d -m 0750 -o equine-deploy -g "$(id -gn equine-deploy)" \
+  /opt/grassland-equine /opt/grassland-equine/incoming
+sudo install -m 0755 grassland-equine/deploy/deploy-package.py \
+  grassland-equine/deploy/release.sh /opt/grassland-equine/
+sudo install -m 0644 grassland-equine/deploy/compose.yaml /opt/grassland-equine/compose.yaml
+sudo install -m 0644 grassland-equine/deploy/equine-upload.service /etc/systemd/system/
+sudo -u equine-deploy -H docker info --format '{{.OSType}}'
+```
+
+使用其他 SSH 账号时，把命令里的 `equine-deploy` 和 `/etc/systemd/system/equine-upload.service` 里的 `User=` 改为该账号。启动服务后，systemd 会在服务器重启时自动恢复监听。[systemd 服务文档](https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html)
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now equine-upload.service
+sudo journalctl -u equine-upload.service -f
+```
+
+启动常驻服务前，可以用 `sudo -u equine-deploy -H python3 /opt/grassland-equine/deploy-package.py --once` 处理当前上传目录中的包，执行完即退出。
+
+以后只需上传完整源码压缩包。支持 `.tar.gz`、`.tgz`、`.zip`，包内可直接放仓库根目录内容，也可多套一层目录。打包时保留根目录的 `compose.yaml` 和完整的 `grassland-equine/`。例如在开发机的仓库根目录执行以下命令，替换 `SERVER` 为服务器地址。`git archive` 打包当前提交里的文件。每次发布可在包名中加上日期或提交号。
+
+```bash
+git archive --format=tar.gz --prefix=wiseequine/ -o ../wiseequine-release.tar.gz HEAD
+rsync -a ../wiseequine-release.tar.gz equine-deploy@SERVER:/opt/grassland-equine/incoming/
+```
+
+用 SFTP 时先上传为 `wiseequine-release.tar.gz.part`，传完再去掉 `.part`。脚本在旧站运行期间校验、解压并构建新镜像，然后停止旧容器、启动新版并烟测。新版启动或烟测失败时会尝试恢复旧版。成功包进入 `processed/` 下的版本目录，失败包进入 `failed/` 下的版本目录，详细原因可查服务日志。
+
+接管同名且直接由 Compose 运行的现有项目时，如果没有 `runtime.env`，脚本沿用当前站点绑定与端口。新站默认 `127.0.0.1:8088`。需要指定公网监听或更换端口时，在 `/opt/grassland-equine/runtime.env` 写入 `EQUINE_HTTP_BIND=0.0.0.0` 或 `EQUINE_HTTP_PORT=8088` 等实际配置。文件会在处理下一个包时读取。
+
+需要主动恢复上一成功版本时，在服务器执行 `sudo -u equine-deploy -H bash /opt/grassland-equine/release.sh rollback`。
 
 ## 通过 Jenkins 发布
 
