@@ -1,0 +1,15 @@
+**
+!backend/
+!backend/**
+
+**/target
+**/.m2
+**/.cache
+**/.env*
+**/*.log
+**/*.log.*
+**/log
+**/logs
+**/src/test
+backend/test
+backend/tests

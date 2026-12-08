@@ -1,0 +1,16 @@
+FROM maven:3.9.11-eclipse-temurin-21 AS build
+
+WORKDIR /build
+COPY backend/ ./
+RUN --mount=type=cache,target=/root/.m2/repository \
+    mvn --batch-mode --no-transfer-progress clean verify \
+    && cp equine-bootstrap/target/grassland-equine-service-*.jar /service.jar
+
+FROM eclipse-temurin:21-jre-noble
+
+WORKDIR /app
+COPY --from=build /service.jar ./service.jar
+USER 10001:10001
+RUN curl --version
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "service.jar"]
