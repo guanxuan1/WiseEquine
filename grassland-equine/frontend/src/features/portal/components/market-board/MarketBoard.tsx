@@ -8,6 +8,7 @@ import {
   formatYuan,
   marketRoles,
   marketSexLabel,
+  marketSources,
   matchMarketHorses,
   pageMarketHorses,
   readMarketQuery,
@@ -48,7 +49,8 @@ export function MarketBoard() {
   const matched = matchMarketHorses(query)
   const result = pageMarketHorses(matched, query.page)
   const roles = marketRoles()
-  const filtering = Boolean(query.q || query.sex || query.role)
+  const sources = marketSources()
+  const filtering = Boolean(query.q || query.sex || query.role || query.source)
 
   useEffect(() => { setDraft(query.q) }, [query.q])
 
@@ -109,7 +111,7 @@ export function MarketBoard() {
 
   function clearFilters() {
     setDraft('')
-    patch({ q: '', sex: '', role: '', page: '' })
+    patch({ q: '', sex: '', role: '', source: '', page: '' })
   }
 
   const listQuery = params.toString()
@@ -150,6 +152,12 @@ export function MarketBoard() {
             {roles.map(role => <option key={role} value={role}>{role}</option>)}
           </select>
         </label>
+        <label className="market-field">马匹来源
+          <select value={query.source} onChange={event => patch({ source: event.target.value })}>
+            <option value="">全部</option>
+            {sources.map(source => <option key={source} value={source}>{source}</option>)}
+          </select>
+        </label>
         <label className="market-field">排序
           <select value={query.sort} onChange={event => patch({ sort: event.target.value === 'price' ? '' : event.target.value })}>
             <option value="price">按当前报价</option>
@@ -185,7 +193,7 @@ export function MarketBoard() {
                   <img className="market-row__photo" src={horse.photo} alt="" width="144" height="96" loading={index < 4 ? 'eager' : 'lazy'} />
                   <span className="market-row__namewrap">
                     <span className="market-row__name">{horse.name}</span>
-                    <span className="market-row__meta">{marketSexLabel[horse.sex]} · {horse.coat} · {horse.role}</span>
+                    <span className="market-row__meta">{marketSexLabel[horse.sex]} · {horse.coat} · {horse.role} · {horse.source}</span>
                     <span className="market-preview" aria-hidden="true">
                       <span className="market-preview__panel">
                         <HorseStage photo={horse.photo} alt="" />

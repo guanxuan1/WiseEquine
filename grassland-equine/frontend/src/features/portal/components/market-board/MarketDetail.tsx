@@ -403,6 +403,7 @@ function HorseFacts({ horse, className, kin = false }: {
     <div><dt>父马</dt><dd>{parentName('sire', horse.sire, horse.sireId)}</dd></div>
     <div><dt>母马</dt><dd>{parentName('dam', horse.dam, horse.damId)}</dd></div>
     <div><dt>体高</dt><dd>{horse.height ?? '待补充'}</dd></div>
+    <div><dt>来源</dt><dd>{horse.source}</dd></div>
     <div><dt>报价状态</dt><dd>{horse.leaveLabel ? `${horse.leaveLabel}，报价暂停` : '报价中'}</dd></div>
   </dl>
 }

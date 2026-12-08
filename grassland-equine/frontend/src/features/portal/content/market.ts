@@ -43,6 +43,7 @@ export interface MarketHorse {
   coat: string
   birth: string | null
   base: string
+  source: string
   photo: string
   sceneAlt: string
   role: string
@@ -546,6 +547,110 @@ const quoteAnchors: Record<string, number> = {
   'SHM-0100': 135800,
 }
 
+const horseSourceById: Record<string, string> = {
+  'SHM-0001': '锡林郭勒种马场',
+  'SHM-0002': '可汗御马苑',
+  'SHM-0003': '察哈尔育种点',
+  'SHM-0004': '可汗御马苑',
+  'SHM-0005': '锡林郭勒种马场',
+  'SHM-0006': '呼伦贝尔合作点',
+  'SHM-0007': '可汗御马苑',
+  'SHM-0008': '可汗御马苑',
+  'SHM-0009': '锡林郭勒种马场',
+  'SHM-0010': '可汗御马苑',
+  'SHM-0011': '可汗御马苑',
+  'SHM-0012': '可汗御马苑',
+  'SHM-0013': '察哈尔育种点',
+  'SHM-0014': '可汗御马苑',
+  'SHM-0015': '可汗御马苑',
+  'SHM-0016': '呼伦贝尔合作点',
+  'SHM-0017': '可汗御马苑',
+  'SHM-0018': '可汗御马苑',
+  'SHM-0019': '可汗御马苑',
+  'SHM-0020': '锡林郭勒种马场',
+  'SHM-0021': '可汗御马苑',
+  'SHM-0022': '呼伦贝尔合作点',
+  'SHM-0023': '锡林郭勒种马场',
+  'SHM-0024': '察哈尔育种点',
+  'SHM-0025': '可汗御马苑',
+  'SHM-0026': '可汗御马苑',
+  'SHM-0027': '可汗御马苑',
+  'SHM-0028': '可汗御马苑',
+  'SHM-0029': '可汗御马苑',
+  'SHM-0030': '察哈尔育种点',
+  'SHM-0031': '锡林郭勒种马场',
+  'SHM-0032': '可汗御马苑',
+  'SHM-0033': '可汗御马苑',
+  'SHM-0034': '锡林郭勒种马场',
+  'SHM-0035': '可汗御马苑',
+  'SHM-0036': '可汗御马苑',
+  'SHM-0037': '呼伦贝尔合作点',
+  'SHM-0038': '可汗御马苑',
+  'SHM-0039': '呼伦贝尔合作点',
+  'SHM-0040': '可汗御马苑',
+  'SHM-0041': '察哈尔育种点',
+  'SHM-0042': '可汗御马苑',
+  'SHM-0043': '可汗御马苑',
+  'SHM-0044': '锡林郭勒种马场',
+  'SHM-0045': '可汗御马苑',
+  'SHM-0046': '可汗御马苑',
+  'SHM-0047': '可汗御马苑',
+  'SHM-0048': '呼伦贝尔合作点',
+  'SHM-0049': '可汗御马苑',
+  'SHM-0050': '察哈尔育种点',
+  'SHM-0051': '锡林郭勒种马场',
+  'SHM-0052': '可汗御马苑',
+  'SHM-0053': '可汗御马苑',
+  'SHM-0054': '科尔沁繁育基地',
+  'SHM-0055': '可汗御马苑',
+  'SHM-0056': '可汗御马苑',
+  'SHM-0057': '呼伦贝尔合作点',
+  'SHM-0058': '可汗御马苑',
+  'SHM-0059': '锡林郭勒种马场',
+  'SHM-0060': '察哈尔育种点',
+  'SHM-0061': '可汗御马苑',
+  'SHM-0062': '可汗御马苑',
+  'SHM-0063': '可汗御马苑',
+  'SHM-0064': '可汗御马苑',
+  'SHM-0065': '可汗御马苑',
+  'SHM-0066': '科尔沁繁育基地',
+  'SHM-0067': '可汗御马苑',
+  'SHM-0068': '察哈尔育种点',
+  'SHM-0069': '呼伦贝尔合作点',
+  'SHM-0070': '可汗御马苑',
+  'SHM-0071': '可汗御马苑',
+  'SHM-0072': '呼伦贝尔合作点',
+  'SHM-0073': '可汗御马苑',
+  'SHM-0074': '可汗御马苑',
+  'SHM-0075': '可汗御马苑',
+  'SHM-0076': '科尔沁繁育基地',
+  'SHM-0077': '察哈尔育种点',
+  'SHM-0078': '可汗御马苑',
+  'SHM-0079': '锡林郭勒种马场',
+  'SHM-0080': '可汗御马苑',
+  'SHM-0081': '可汗御马苑',
+  'SHM-0082': '可汗御马苑',
+  'SHM-0083': '可汗御马苑',
+  'SHM-0084': '可汗御马苑',
+  'SHM-0085': '呼伦贝尔合作点',
+  'SHM-0086': '可汗御马苑',
+  'SHM-0087': '科尔沁繁育基地',
+  'SHM-0088': '可汗御马苑',
+  'SHM-0089': '锡林郭勒种马场',
+  'SHM-0090': '可汗御马苑',
+  'SHM-0091': '察哈尔育种点',
+  'SHM-0092': '可汗御马苑',
+  'SHM-0093': '可汗御马苑',
+  'SHM-0094': '科尔沁繁育基地',
+  'SHM-0095': '呼伦贝尔合作点',
+  'SHM-0096': '可汗御马苑',
+  'SHM-0097': '可汗御马苑',
+  'SHM-0098': '呼伦贝尔合作点',
+  'SHM-0099': '可汗御马苑',
+  'SHM-0100': '锡林郭勒种马场',
+}
+
+
 function seedNumber(id: string) {
   return [...id].reduce((sum, char) => (sum * 33 + char.charCodeAt(0)) % 9973, 7)
 }
@@ -582,13 +687,15 @@ function horsesFromBreeding(): MarketHorse[] {
     const pauseNote = leaveLabel
       ? `${end} 记为${leaveLabel}，之后不再生成报价。下面的曲线是${leaveLabel === '已归档' ? '归档' : '转出'}前的序列，不是当前价格。`
       : null
+    const source = horseSourceById[horse.horse_id] ?? bases.get(horse.base_id) ?? '待补充'
     return {
       id: horse.horse_id,
       name: horse.name,
       sex: horse.sex,
       coat: horse.coat_color ?? '待补充',
       birth: horse.birth_date,
-      base: bases.get(horse.base_id) ?? '待补充',
+      base: source,
+      source,
       photo: horse.photo,
       sceneAlt: `示意图，不是${horse.name}的实拍`,
       role,
@@ -1048,10 +1155,20 @@ export function marketRoles(horses: MarketHorse[] = marketHorses) {
   return [...known, ...extra]
 }
 
+const sourceOrder = ['可汗御马苑', '锡林郭勒种马场', '呼伦贝尔合作点', '察哈尔育种点', '科尔沁繁育基地']
+
+export function marketSources(horses: MarketHorse[] = marketHorses) {
+  const present = new Set(horses.map(horse => horse.source))
+  const known = sourceOrder.filter(source => present.has(source))
+  const extra = [...present].filter(source => !sourceOrder.includes(source)).sort((left, right) => left.localeCompare(right, 'zh'))
+  return [...known, ...extra]
+}
+
 export interface MarketQuery {
   q: string
   sex: MarketSex | ''
   role: string
+  source: string
   sort: MarketSort
   page: number
 }
@@ -1059,21 +1176,24 @@ export interface MarketQuery {
 export function readMarketQuery(params: URLSearchParams): MarketQuery {
   const sex = params.get('sex')
   const role = params.get('role') ?? ''
+  const source = params.get('source') ?? ''
   const page = Number(params.get('page'))
   return {
     q: params.get('q') ?? '',
     sex: sex === 'stallion' || sex === 'mare' || sex === 'gelding' ? sex : '',
     role: marketRoles().includes(role) ? role : '',
+    source: marketSources().includes(source) ? source : '',
     sort: params.get('sort') === 'change' ? 'change' : 'price',
     page: Number.isInteger(page) && page > 0 ? page : 1,
   }
 }
 
-export function matchMarketHorses(query: Pick<MarketQuery, 'q' | 'sex' | 'role' | 'sort'>) {
+export function matchMarketHorses(query: Pick<MarketQuery, 'q' | 'sex' | 'role' | 'source' | 'sort'>) {
   const needle = query.q.trim()
   return rankMarketHorses(query.sort).filter(horse => {
     if (query.sex && horse.sex !== query.sex) return false
     if (query.role && horse.role !== query.role) return false
+    if (query.source && horse.source !== query.source) return false
     if (needle && !horse.name.includes(needle)) return false
     return true
   })
