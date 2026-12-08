@@ -118,13 +118,16 @@ export function GaitParkTitle() {
   }, [])
 
   return <p className="gait-park" ref={titleRef} aria-hidden="true">
-    <span className="gait-park__a">跑姿</span>
+    <span className="gait-park__a">
+      <span className="gait-gate__script" lang="en">AI</span>
+      跑姿
+    </span>
     <span className="gait-park__b">分析</span>
   </p>
 }
 
 /**
- * 赛事概况下方的跑姿入口。
+ * 赛事概况下方的 AI 跑姿入口。
  * 构图取自 landonorris.com 的 ON TRACK / OFF TRACK。
  * 整屏贴住，滚轮把两侧影像和标题从画面两边收到中间。
  * 两列都停在本页，进入下面的跑姿分析，不进数字育种。
@@ -171,10 +174,11 @@ export function GaitGate() {
       </figure>
     </div>
 
-    <h2 id="smart-gait-entry-title" className="gait-gate__heading">跑姿分析</h2>
+    <h2 id="smart-gait-entry-title" className="gait-gate__heading">AI 跑姿分析</h2>
 
     <div className="gait-gate__stage">
       <p className="gait-gate__word gait-gate__word--a" aria-hidden="true">
+        <span className="gait-gate__script" lang="en">AI</span>
         跑姿
       </p>
       <p className="gait-gate__col gait-gate__col--a">
