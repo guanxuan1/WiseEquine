@@ -11,6 +11,7 @@ import {
   smartYearSpan,
 } from '../../features/portal/content/smart-racing'
 import { gaitProfileOf } from '../../features/portal/content/smart-gait'
+import { usePortalPageScroll } from '../../features/portal/hooks/usePortalPageScroll'
 import { FanCards } from './fan-cards/FanCards'
 import { GaitDialog } from './gait-dialog/GaitDialog'
 import { GaitAnalysis } from './gait-dialog/GaitAnalysis'
@@ -53,6 +54,7 @@ export default function PortalSmartRacingPage() {
   usePageMetadata('智慧赛事｜内蒙古马业', '先看这场比赛的概况，再顺着一匹马看跑姿，最后看超现场的生成影像。')
 
   // 跑姿分析弹框：点开哪张成绩档案，就看哪匹马的跑姿。
+  usePortalPageScroll()
   const [open, setOpen] = useState<OpenDossier | null>(null)
 
   // 弹框要拿到「名次 / 完赛成绩 / 赛段计时」这些字段，
