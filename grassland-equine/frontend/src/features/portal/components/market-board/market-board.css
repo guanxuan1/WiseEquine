@@ -182,8 +182,9 @@
 .market-scatter__legend li { display: inline-flex; align-items: center; gap: .35rem; }
 .market-scatter__legend svg { width: .9rem; height: .9rem; display: block; overflow: visible; }
 .market-pulse, .market-scatter { min-width: 0; max-width: 100%; }
-.market-scatter__plot { position: relative; overflow-x: auto; max-width: 100%; }
-.market-scatter__plot svg { display: block; width: 100%; min-width: 40rem; height: auto; }
+.market-scatter__plot { position: relative; max-width: 100%; overflow: visible; }
+.market-scatter__canvas { overflow-x: auto; max-width: 100%; }
+.market-scatter__canvas svg { display: block; width: 100%; min-width: 40rem; height: auto; }
 .market-scatter__grid { fill: none; stroke: rgb(197 202 186 / .22); stroke-width: 1; stroke-dasharray: 1.2 3.2; stroke-linecap: round; }
 .market-scatter__axis { fill: none; stroke: rgb(197 202 186 / .55); stroke-width: 1.2; }
 .market-scatter__label, .market-scatter__unit { fill: var(--smoke); font-size: 13px; font-family: var(--display); }
@@ -199,18 +200,19 @@
 .market-scatter__tip {
   position: absolute;
   z-index: 2;
-  transform: translate(14px, -110%);
+  transform: translate(14px, calc(-100% - .55rem));
   pointer-events: none;
   display: grid;
-  gap: .08rem;
+  gap: .12rem;
   min-width: 5.5rem;
-  padding: .4rem .6rem;
+  padding: .55rem .7rem .5rem;
   background: var(--parchment);
   color: var(--ink);
   font-size: .82rem;
+  line-height: 1.35;
 }
-.market-scatter__tip[data-flip] { transform: translate(calc(-100% - 14px), -110%); }
-.market-scatter__tip strong { font-weight: 700; }
+.market-scatter__tip[data-flip] { transform: translate(calc(-100% - 14px), calc(-100% - .55rem)); }
+.market-scatter__tip strong { font-weight: 700; line-height: 1.35; }
 .market-scatter__tip span { color: var(--olive); }
 .market-scatter__tip b { font-variant-numeric: tabular-nums; }
 
@@ -460,19 +462,33 @@
 
 .market-stage { position: relative; overflow: hidden; height: 9.4rem; background: var(--night); color: var(--ivory); }
 .market-stage--hero { height: 100%; min-height: 16.5rem; }
-.market-stage__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: center; }
+.market-stage__photo,
+.market-stage__film {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.market-stage__film {
+  z-index: 1;
+  opacity: 0;
+  transition: opacity .28s ease;
+  pointer-events: none;
+}
+.market-stage[data-live] .market-stage__film { opacity: 1; }
 .market-stage::after {
   content: "";
   position: absolute;
   inset: auto 0 0;
-  z-index: 1;
+  z-index: 2;
   height: 58%;
   background: linear-gradient(transparent, rgb(17 22 15 / .78));
   pointer-events: none;
 }
 .market-stage__caption {
   position: absolute;
-  z-index: 2;
+  z-index: 3;
   top: .6rem;
   left: .7rem;
   color: var(--ivory);
@@ -480,48 +496,6 @@
   letter-spacing: .12em;
   text-shadow: 0 1px 2px rgb(0 0 0 / .75);
 }
-.market-gait {
-  position: absolute;
-  z-index: 2;
-  bottom: .45rem;
-  left: .7rem;
-  width: 8.4rem;
-  height: 4.8rem;
-  overflow: visible;
-  fill: none;
-  stroke: var(--ivory);
-  stroke-width: 4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  filter: drop-shadow(0 1px 1px rgb(0 0 0 / .7));
-}
-.market-gait__body, .market-gait__ear { fill: var(--ivory); stroke: none; }
-.market-gait__neck { fill: none; stroke-width: 9; }
-.market-gait__ground { stroke: rgb(246 245 233 / .55); stroke-width: 2; }
-.market-gait__leg, .market-gait__horse, .market-gait__tail, .market-stage__photo {
-  animation-play-state: paused;
-}
-.market-gait__leg {
-  transform-box: stroke-box;
-  transform-origin: 50% 0%;
-  animation: market-step-near .72s ease-in-out infinite;
-}
-.market-gait__leg--off { animation-name: market-step-off; }
-.market-gait__horse { transform-origin: 50% 70%; animation: market-pace 1.44s ease-in-out infinite; }
-.market-gait__tail { transform-box: stroke-box; transform-origin: 100% 0%; animation: market-tail .9s ease-in-out infinite; }
-.market-stage__photo { animation: market-drift 7.5s ease-in-out infinite alternate; }
-.market-row:hover .market-gait__leg,
-.market-row:hover .market-gait__horse,
-.market-row:hover .market-gait__tail,
-.market-row:hover .market-stage__photo,
-.market-row:focus-visible .market-gait__leg,
-.market-row:focus-visible .market-gait__horse,
-.market-row:focus-visible .market-gait__tail,
-.market-row:focus-visible .market-stage__photo,
-.market-stage[data-playing] .market-gait__leg,
-.market-stage[data-playing] .market-gait__horse,
-.market-stage[data-playing] .market-gait__tail,
-.market-stage[data-playing] .market-stage__photo { animation-play-state: running; }
 
 .market-back { margin-bottom: 1rem; }
 .market-back a, .market-exits a, .market-missing a { text-decoration: underline; text-underline-offset: .18em; }
@@ -1059,7 +1033,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .market-tape__track { animation: market-reel-left 72s linear infinite; }
+  .market-tape__track { animation: market-reel-left 220s linear infinite; }
   .market-tape__row--back .market-tape__track { animation-name: market-reel-right; }
   .market-tape__row:hover .market-tape__track,
   .market-tape__row:focus-within .market-tape__track { animation-play-state: paused; }
@@ -1087,13 +1061,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .market-preview, .market-gait__leg, .market-gait__horse, .market-gait__tail, .market-stage__photo,
+  .market-preview,
   .market-scatter__dot, .market-pulse__counts span, .market-hex__data, .market-hex__peer-layer, .market-hex__trace,
   .market-hero__copy h1, .market-hero__copy > p, .market-hero__actions,
   .market-closer__frame, .market-closer__frame img, .market-closer__panel, .market-closer__item {
     transition: none;
     animation: none;
   }
+  .market-stage__film { display: none; }
   .market-scatter__rays { clip-path: none; animation: none; }
   .market-scatter__dot { opacity: 1; }
   .market-tape__row { overflow-x: auto; overscroll-behavior-x: contain; }
@@ -1146,31 +1121,6 @@
 @keyframes market-hex-trace {
   from { stroke-dashoffset: 1; }
   to { stroke-dashoffset: 0; }
-}
-
-@keyframes market-step-near {
-  0%, 100% { transform: rotate(18deg); }
-  50% { transform: rotate(-20deg); }
-}
-
-@keyframes market-step-off {
-  0%, 100% { transform: rotate(-20deg); }
-  50% { transform: rotate(18deg); }
-}
-
-@keyframes market-pace {
-  0%, 100% { transform: translateX(-3%); }
-  50% { transform: translate(3%, -3px); }
-}
-
-@keyframes market-tail {
-  0%, 100% { transform: rotate(-6deg); }
-  50% { transform: rotate(10deg); }
-}
-
-@keyframes market-drift {
-  from { transform: scale(1.04); }
-  to { transform: scale(1.12) translate3d(-2%, -1%, 0); }
 }
 
 @keyframes market-draw { to { stroke-dashoffset: 0; } }

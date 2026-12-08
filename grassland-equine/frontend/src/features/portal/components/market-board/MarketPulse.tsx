@@ -175,43 +175,45 @@ function RoleScatter({ roles }: { roles: string[] }) {
     setTip({ x, y, flip: x > box.width * 0.78, role: point.role, price: formatYuan(Math.round(point.avg)), date: shortDate(point.date) })
   }
   return <div className="market-scatter__plot" ref={plotRef}>
-    <svg viewBox={`0 0 ${width} ${height}`} role="group" aria-label="近一季度各用途平均报价，单位万元">
-      <defs>
-        <filter id="market-ray-wide" x="-50%" y="-80%" width="200%" height="260%">
-          <feGaussianBlur stdDeviation="3.4" />
-        </filter>
-        <filter id="market-ray-soft" x="-40%" y="-60%" width="180%" height="220%">
-          <feGaussianBlur stdDeviation="1.5" />
-        </filter>
-      </defs>
-      {yTicks.map(tick => <line key={tick} className="market-scatter__grid" x1={left} y1={yOf(tick * 10000)} x2={width - right} y2={yOf(tick * 10000)} />)}
-      {xTicks.map(index => <line key={index} className="market-scatter__grid" x1={xOf(index)} y1={plotTop} x2={xOf(index)} y2={plotTop + plotH} />)}
-      <line className="market-scatter__axis" x1={left} y1={plotTop} x2={left} y2={plotTop + plotH} />
-      <line className="market-scatter__axis" x1={left} y1={plotTop + plotH} x2={width - right} y2={plotTop + plotH} />
-      {yTicks.map(tick => <text key={tick} className="market-scatter__label" x={left - 8} y={yOf(tick * 10000)} textAnchor="end" dominantBaseline="middle">{tick}</text>)}
-      <text className="market-scatter__unit" x={left - 8} y={16} textAnchor="end">万元</text>
-      {xTicks.map(index => <text key={index} className="market-scatter__label" x={xOf(index)} y={plotTop + plotH + 22} textAnchor="middle">{shortDate(dates[index] ?? '')}</text>)}
-      <g className="market-scatter__rays">
-        {groups.map(group => {
-          const line = samples.filter(point => point.role === group.role).sort((leftPoint, rightPoint) => leftPoint.index - rightPoint.index)
-          if (line.length < 2) return null
-          const points = line.map(point => `${xOf(point.index)},${yOf(point.avg)}`).join(' ')
-          const stroke = inkOf(group.role)
-          return <g key={group.role}>
-            <polyline className="market-scatter__diffuse" points={points} stroke={stroke} filter="url(#market-ray-wide)" />
-            <polyline className="market-scatter__halo" points={points} stroke={stroke} filter="url(#market-ray-soft)" />
-            <polyline className="market-scatter__core" points={points} stroke={coreOf(group.role)} />
-          </g>
-        })}
-      </g>
-      {samples.map(point => <g key={`${point.role}-${point.date}`} className="market-scatter__dot" style={vars({ '--t': point.index / last })} tabIndex={0}
-        aria-label={`${point.role} ${shortDate(point.date)} ${formatYuan(Math.round(point.avg))}`}
-        onPointerEnter={event => showTip(event, point)} onPointerLeave={() => setTip(null)}
-        onFocus={event => showTip(event, point)} onBlur={() => setTip(null)}>
-        <circle cx={xOf(point.index)} cy={yOf(point.avg)} r="12" fill="transparent" />
-        <Mark shape={markOf(point.role)} x={xOf(point.index)} y={yOf(point.avg)} size={6.4} fill={inkOf(point.role)} />
-      </g>)}
-    </svg>
+    <div className="market-scatter__canvas">
+      <svg viewBox={`0 0 ${width} ${height}`} role="group" aria-label="近一季度各用途平均报价，单位万元">
+        <defs>
+          <filter id="market-ray-wide" x="-50%" y="-80%" width="200%" height="260%">
+            <feGaussianBlur stdDeviation="3.4" />
+          </filter>
+          <filter id="market-ray-soft" x="-40%" y="-60%" width="180%" height="220%">
+            <feGaussianBlur stdDeviation="1.5" />
+          </filter>
+        </defs>
+        {yTicks.map(tick => <line key={tick} className="market-scatter__grid" x1={left} y1={yOf(tick * 10000)} x2={width - right} y2={yOf(tick * 10000)} />)}
+        {xTicks.map(index => <line key={index} className="market-scatter__grid" x1={xOf(index)} y1={plotTop} x2={xOf(index)} y2={plotTop + plotH} />)}
+        <line className="market-scatter__axis" x1={left} y1={plotTop} x2={left} y2={plotTop + plotH} />
+        <line className="market-scatter__axis" x1={left} y1={plotTop + plotH} x2={width - right} y2={plotTop + plotH} />
+        {yTicks.map(tick => <text key={tick} className="market-scatter__label" x={left - 8} y={yOf(tick * 10000)} textAnchor="end" dominantBaseline="middle">{tick}</text>)}
+        <text className="market-scatter__unit" x={left - 8} y={16} textAnchor="end">万元</text>
+        {xTicks.map(index => <text key={index} className="market-scatter__label" x={xOf(index)} y={plotTop + plotH + 22} textAnchor="middle">{shortDate(dates[index] ?? '')}</text>)}
+        <g className="market-scatter__rays">
+          {groups.map(group => {
+            const line = samples.filter(point => point.role === group.role).sort((leftPoint, rightPoint) => leftPoint.index - rightPoint.index)
+            if (line.length < 2) return null
+            const points = line.map(point => `${xOf(point.index)},${yOf(point.avg)}`).join(' ')
+            const stroke = inkOf(group.role)
+            return <g key={group.role}>
+              <polyline className="market-scatter__diffuse" points={points} stroke={stroke} filter="url(#market-ray-wide)" />
+              <polyline className="market-scatter__halo" points={points} stroke={stroke} filter="url(#market-ray-soft)" />
+              <polyline className="market-scatter__core" points={points} stroke={coreOf(group.role)} />
+            </g>
+          })}
+        </g>
+        {samples.map(point => <g key={`${point.role}-${point.date}`} className="market-scatter__dot" style={vars({ '--t': point.index / last })} tabIndex={0}
+          aria-label={`${point.role} ${shortDate(point.date)} ${formatYuan(Math.round(point.avg))}`}
+          onPointerEnter={event => showTip(event, point)} onPointerLeave={() => setTip(null)}
+          onFocus={event => showTip(event, point)} onBlur={() => setTip(null)}>
+          <circle cx={xOf(point.index)} cy={yOf(point.avg)} r="12" fill="transparent" />
+          <Mark shape={markOf(point.role)} x={xOf(point.index)} y={yOf(point.avg)} size={6.4} fill={inkOf(point.role)} />
+        </g>)}
+      </svg>
+    </div>
     {tip ? <p className="market-scatter__tip" style={{ left: tip.x, top: tip.y }} data-flip={tip.flip || undefined}>
       <strong>{tip.role}</strong>
       <span>{tip.date}</span>
