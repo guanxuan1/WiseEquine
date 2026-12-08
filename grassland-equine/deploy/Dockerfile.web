@@ -1,0 +1,29 @@
+FROM node:24-bookworm-slim AS build
+
+WORKDIR /build/ims
+COPY ims/package.json ims/package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
+
+WORKDIR /build/frontend
+COPY frontend/package.json frontend/package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
+
+COPY ims/ /build/ims/
+COPY frontend/ ./
+
+ARG VITE_BREEDING_SITE_URL
+ARG VITE_RANCH_SITE_URL
+ARG VITE_TRADE_SITE_URL
+ARG VITE_RACING_SITE_URL
+ARG VITE_SENTRY_DSN
+
+# Portal's Vite build invokes the IMS build and copies its output under dist/ims.
+RUN VITE_PORTAL_API_ENABLED=true VITE_API_BASE_URL=/api/v1 npm run build \
+    && test -s dist/index.html \
+    && test -s dist/ims/index.html \
+    && test -s dist/ims/system/index.html \
+    && test -s dist/ims/command/index.html
+
+FROM nginx:stable-alpine
+COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /build/frontend/dist/ /usr/share/nginx/html/
