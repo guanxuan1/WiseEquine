@@ -18,13 +18,11 @@ export interface LimbSupport {
   spans: [number, number][]
 }
 
-export interface Gait {
+/** 步态的原始定义。`duty` 不在这里写死，由落蹄区间派生。 */
+interface GaitSpec {
   id: GaitId
-  /** 中文名 */
   label: string
-  /** 英文名 */
   english: string
-  /** 拍数：四拍、两拍、三拍 */
   beats: 2 | 3 | 4
   /**
    * 落蹄按拍分组。每一拍列出这一拍同时落地的蹄别：
@@ -33,10 +31,12 @@ export interface Gait {
   footfall: LimbId[][]
   /** 同侧步或对侧步 */
   lateral: 'lateral' | 'diagonal'
-  /** 支撑期占周期的比例 */
-  duty: number
+  /** 是否有领先腿。跑步与袭步有，换领先腿时落蹄序列整体镜像。 */
+  leadFlip?: boolean
   /** 每蹄的支撑区间 */
   supports: LimbSupport[]
+  /** 腾空带：周期里四蹄全部离地的那一段 */
+  suspension?: [number, number][]
   /** 示例步频，步/秒 */
   cadence: number
   /** 示例步长，米 */
@@ -45,6 +45,23 @@ export interface Gait {
   note: string
   /** 判定依据 */
   verdict: string
+}
+
+/**
+ * 跑姿档案。
+ *
+ * `supports` 是唯一的落蹄真值：支撑区间决定每只蹄什么时候在地上，
+ * 腾空带决定什么时候四蹄全离。`duty`（支撑期占周期的比例）由前者派生，
+ * 不再单独写死 —— 早先版本把 `duty` 写死，与 `supports` 对不上，
+ * 导致同一页里文字说的腾空时间和图上画的不一致。
+ */
+export interface Gait extends Omit<GaitSpec, 'suspension' | 'leadFlip'> {
+  /** 支撑期占周期的比例，由 `supports` 派生 */
+  duty: number
+  /** 腾空带 */
+  suspension: [number, number][]
+  /** 是否有领先腿 */
+  leadFlip: boolean
 }
 
 /** 蹄别在图例中的固定次序。 */
@@ -57,7 +74,14 @@ export const limbLabel: Record<LimbId, string> = {
   RF: '前右',
 }
 
-export const gaits: Gait[] = [
+/**
+ * 各步态的落蹄区间。
+ *
+ * 数值取自步态生物力学的常用区间：袭步后肢各占 0.31、前肢各占 0.23，
+ * 四蹄全离约四分之一周期；跑步中段一对角双蹄同落，腾空约六分之一周期；
+ * 快步两拍各占 0.45。
+ */
+const SPECS: GaitSpec[] = [
   {
     id: 'walk',
     label: '常步',
@@ -65,7 +89,6 @@ export const gaits: Gait[] = [
     beats: 4,
     footfall: [['LH'], ['LF'], ['RH'], ['RF']],
     lateral: 'lateral',
-    duty: 0.62,
     supports: [
       { limb: 'LH', spans: [[0, 0.62]] },
       { limb: 'LF', spans: [[0.25, 0.87]] },
@@ -84,13 +107,13 @@ export const gaits: Gait[] = [
     beats: 2,
     footfall: [['LF', 'RH'], ['RF', 'LH']],
     lateral: 'diagonal',
-    duty: 0.45,
     supports: [
       { limb: 'LF', spans: [[0, 0.45]] },
       { limb: 'RH', spans: [[0, 0.45]] },
       { limb: 'RF', spans: [[0.5, 0.95]] },
       { limb: 'LH', spans: [[0.5, 0.95]] },
     ],
+    suspension: [[0.45, 0.5], [0.95, 1]],
     cadence: 1.85,
     strideLength: 2.4,
     note: '两拍对角步。斜对角的两蹄同时落地，前后两对角各占一拍。',
@@ -101,15 +124,16 @@ export const gaits: Gait[] = [
     label: '跑步',
     english: 'Canter',
     beats: 3,
-    footfall: [['LH'], ['LF', 'RH'], ['RF']],
+    footfall: [['RH'], ['LH', 'RF'], ['LF']],
     lateral: 'diagonal',
-    duty: 0.42,
+    leadFlip: true,
     supports: [
-      { limb: 'LH', spans: [[0, 0.35]] },
-      { limb: 'LF', spans: [[0.3, 0.7]] },
-      { limb: 'RH', spans: [[0.3, 0.7]] },
-      { limb: 'RF', spans: [[0.65, 1]] },
+      { limb: 'RH', spans: [[0, 0.38]] },
+      { limb: 'LH', spans: [[0.28, 0.66]] },
+      { limb: 'RF', spans: [[0.28, 0.66]] },
+      { limb: 'LF', spans: [[0.56, 0.84]] },
     ],
+    suspension: [[0.84, 1]],
     cadence: 2.15,
     strideLength: 3.1,
     note: '三拍。中段为一对角双蹄同落，前后各一蹄单独落地。',
@@ -122,13 +146,13 @@ export const gaits: Gait[] = [
     beats: 2,
     footfall: [['LF', 'LH'], ['RF', 'RH']],
     lateral: 'lateral',
-    duty: 0.45,
     supports: [
       { limb: 'LF', spans: [[0, 0.45]] },
       { limb: 'LH', spans: [[0, 0.45]] },
       { limb: 'RF', spans: [[0.5, 0.95]] },
       { limb: 'RH', spans: [[0.5, 0.95]] },
     ],
+    suspension: [[0.45, 0.5], [0.95, 1]],
     cadence: 1.7,
     strideLength: 2.6,
     note: '两拍同侧步。同一侧的前后肢同时落地，与快步的对角同落正好相反。',
@@ -141,19 +165,58 @@ export const gaits: Gait[] = [
     beats: 4,
     footfall: [['LH'], ['RH'], ['LF'], ['RF']],
     lateral: 'diagonal',
-    duty: 0.4,
+    leadFlip: true,
     supports: [
-      { limb: 'LH', spans: [[0, 0.18]] },
-      { limb: 'RH', spans: [[0.15, 0.35]] },
-      { limb: 'LF', spans: [[0.33, 0.58]] },
-      { limb: 'RF', spans: [[0.55, 0.95]] },
+      { limb: 'LH', spans: [[0.02, 0.33]] },
+      { limb: 'RH', spans: [[0.13, 0.44]] },
+      { limb: 'LF', spans: [[0.4, 0.63]] },
+      { limb: 'RF', spans: [[0.55, 0.78]] },
     ],
+    suspension: [[0.78, 1], [0, 0.02]],
     cadence: 2.3,
     strideLength: 3.6,
     note: '四拍，前后肢依次落地，落地顺序与常步相反。',
     verdict: '四拍，先落后肢。',
   },
 ]
+
+/** 一段区间在单位圆上占的长度。跨零点的一段按两段算。 */
+function spanLength(spans: [number, number][]) {
+  return spans.reduce(
+    (total, [start, end]) => total + (end >= start ? end - start : end + 1 - start),
+    0,
+  )
+}
+
+/**
+ * 支撑期占周期的比例：每只蹄的平均着地时间。
+ *
+ * 由 `supports` 派生，不单独写死。
+ */
+export function dutyOf(gait: Gait) {
+  const total = gait.supports.reduce((sum, support) => sum + spanLength(support.spans), 0)
+  return total / gait.supports.length
+}
+
+/**
+ * 四蹄全部离地占周期的比例。
+ *
+ * 由 `suspension` 派生。没有腾空带的步态（常步）恒为 0。
+ */
+export function suspensionOf(gait: Gait) {
+  const total = gait.suspension.reduce((sum, [start, end]) => sum + (end - start), 0)
+  return Math.min(total, 1)
+}
+
+export const gaits: Gait[] = SPECS.map(spec => {
+  const gait: Gait = {
+    ...spec,
+    suspension: spec.suspension ?? [],
+    leadFlip: spec.leadFlip ?? false,
+    duty: 0,
+  }
+  return { ...gait, duty: dutyOf(gait) }
+})
 
 export function gaitById(id: GaitId) {
   return gaits.find(gait => gait.id === id) ?? gaits[0]
@@ -220,4 +283,50 @@ export function gaitSignal(gait: Gait, samples = 180) {
     points.push({ position, signal: Math.round(value * 10) / 10 })
   }
   return points
+}
+
+/**
+ * 把一只蹄的左右身份换过来。
+ *
+ * 袭步与跑步有领先腿。换到另一侧领先时，整匹马在画面上镜像，
+ * 于是原本的前左蹄成了前右蹄，着地时序也跟着互换。
+ */
+export function flipLimb(limb: LimbId): LimbId {
+  if (limb === 'LH') return 'RH'
+  if (limb === 'RH') return 'LH'
+  if (limb === 'LF') return 'RF'
+  return 'LF'
+}
+
+/**
+ * 某一相位上着地的蹄。
+ *
+ * 支撑期跨零点时按环上距离判断，因此相位接近 1 或 0 都能正确读出。
+ *
+ * `lead` 用来处理领先腿：影片左右翻转时，骨架坐标也跟着翻转，
+ * 着地的物理蹄子随之换边，所以这里要按同样的规则交换左右蹄。
+ * 没有领先腿的步态（常步、快步）不换。
+ */
+export function groundedLimbs(gait: Gait, phase: number, lead: 'left' | 'right' = 'right') {
+  const position = ((phase % 1) + 1) % 1
+  const swap = gait.leadFlip && lead === 'left'
+  return gait.supports
+    .filter(support =>
+      support.spans.some(([start, end]) => {
+        const length = end >= start ? end - start : end + 1 - start
+        if (length <= 0) return false
+        const offset = ((position - start) % 1 + 1) % 1
+        return offset <= length
+      }),
+    )
+    .map(support => (swap ? flipLimb(support.limb) : support.limb))
+}
+
+/**
+ * 某一相位是否处于腾空期（四蹄全部离地）。
+ *
+ * 用支撑区间反推：一只蹄都没着地就是腾空。
+ */
+export function isSuspension(gait: Gait, phase: number, lead: 'left' | 'right' = 'right') {
+  return groundedLimbs(gait, phase, lead).length === 0
 }
