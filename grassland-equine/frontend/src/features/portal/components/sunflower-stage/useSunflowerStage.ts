@@ -12,8 +12,6 @@ const smooth = (n: number) => {
 const ROW_SPEEDS = [-.018, .014]
 /** 每一行重复的次数。取八次，行宽才够长，滚动才看不出接缝。 */
 const ROW_REPEATS = 8
-/** 停手后多久开始空转漂移。 */
-const ROW_IDLE_DELAY = 230
 /** 停手后多久开始自动扫笔。 */
 const SWEEP_DELAY = 3260
 /** 自动扫笔一轮的时长。 */
@@ -99,10 +97,8 @@ export function useSunflowerStage(reduced: boolean) {
   const photoWidth = useRef(1)
   const photoHeight = useRef(1)
   const rowPeriods = useRef([1, 1])
-  const rowDrifts = useRef([0, 0])
-  const rowAnimations = useRef<(Animation | null)[]>([null, null])
-  const rowIdleTimer = useRef<number | undefined>(undefined)
-  const lastScrollPosition = useRef<number | null>(null)
+  const rowTravel = useRef([0, 0])
+  const rowLast = useRef<number | null>(null)
   const canvasWidth = useRef(0)
   const canvasHeight = useRef(0)
   const oldPaintRect = useRef<{ x: number; y: number; w: number; h: number } | null>(null)
@@ -129,53 +125,29 @@ export function useSunflowerStage(reduced: boolean) {
     else element.setAttribute('aria-hidden', 'true')
   }, [])
 
-  // 大字的横向位置：滚动把第一行推向左边、第二行推向右边。
-  const rowPosition = useCallback((index: number) => {
-    const distance = progress.current * width.current * (index ? .39 : .52) + rowDrifts.current[index]
-    const offset = distance % rowPeriods.current[index]
-    return index ? offset - rowPeriods.current[index] : -offset
-  }, [])
-
+  // 大字的横向位置：两行各自匀速循环，与页面滚动无关。
+  // 一行向左、一行向右；走满一个重复单位就回到原处，画面上接缝看不出来。
   const positionRows = useCallback(() => {
     rowNodes().forEach((row, index) => {
-      row.style.transform = `translateX(${rowPosition(index).toFixed(2)}px)`
+      const period = rowPeriods.current[index]
+      if (period <= 1) return
+      const offset = rowTravel.current[index] % period
+      row.style.transform = `translateX(${(index ? offset : -offset).toFixed(2)}px)`
     })
-  }, [rowNodes, rowPosition])
+  }, [rowNodes])
 
-  // 停手后两行大字自己漂移；滚动事件会先取消这段漂移，并把已走的距离接上。
-  const stopRowDrift = useCallback(() => {
-    if (rowIdleTimer.current !== undefined) {
-      window.clearTimeout(rowIdleTimer.current)
-      rowIdleTimer.current = undefined
-    }
-    if (!rowAnimations.current.some(Boolean)) return
-    rowAnimations.current.forEach((animation, index) => {
-      if (!animation) return
-      rowDrifts.current[index] = (rowDrifts.current[index]
-        + Number(animation.currentTime || 0) * Math.abs(ROW_SPEEDS[index])) % rowPeriods.current[index]
-      animation.cancel()
-      rowAnimations.current[index] = null
-    })
+  // 两行大字的漂移与页面滚动无关：每一帧按真实时间推进，
+  // 走满一个重复单位就回到原处，因此是一圈接一圈的循环。
+  // 第一行向左、第二行向右。
+  const advanceRows = useCallback((now: number) => {
+    const last = rowLast.current
+    rowLast.current = now
+    if (last === null) return
+    const delta = Math.min(Math.max(now - last, 0), 120)
+    rowTravel.current[0] = (rowTravel.current[0] + delta * Math.abs(ROW_SPEEDS[0])) % rowPeriods.current[0]
+    rowTravel.current[1] = (rowTravel.current[1] + delta * Math.abs(ROW_SPEEDS[1])) % rowPeriods.current[1]
     positionRows()
   }, [positionRows])
-
-  const queueRowDrift = useCallback(() => {
-    if (rowIdleTimer.current !== undefined || rowAnimations.current.some(Boolean)) return
-    if (reduced || progress.current <= .34) return
-    rowIdleTimer.current = window.setTimeout(() => {
-      rowIdleTimer.current = undefined
-      if (reduced || progress.current <= .34) return
-      rowAnimations.current = rowNodes().map((row, index) => {
-        const start = rowPosition(index)
-        const period = rowPeriods.current[index]
-        const end = start + Math.sign(ROW_SPEEDS[index]) * period
-        return row.animate(
-          [{ transform: `translateX(${start}px)` }, { transform: `translateX(${end}px)` }],
-          { duration: period / Math.abs(ROW_SPEEDS[index]), iterations: Infinity, easing: 'linear' },
-        )
-      })
-    }, ROW_IDLE_DELAY)
-  }, [reduced, rowNodes, rowPosition])
 
   // 把进度换算成每一层的可见度与取景框尺寸。
   const compose = useCallback(() => {
@@ -425,20 +397,16 @@ export function useSunflowerStage(reduced: boolean) {
     // 贴顶之后舞台停在顶部，向上滚时行程倒着走。
     stageTop.current = reduced ? -scroll : Math.max(-scroll, 0) + Math.min(scrollRange.current - scroll, 0)
     const nextProgress = reduced ? 0 : clamp(scroll / scrollRange.current)
-    if (scroll !== lastScrollPosition.current || nextProgress !== progress.current) stopRowDrift()
-    lastScrollPosition.current = scroll
     progress.current = nextProgress
     if (progress.current > .12 && locked.current) setLock(false)
-    queueRowDrift()
     wake()
-  }, [queueRowDrift, reduced, setLock, stopRowDrift, wake])
+  }, [reduced, setLock, wake])
 
   /** 量一次：记下行程、画布尺寸与大字行宽。 */
   const measure = useCallback(() => {
     const node = track.current
     const stageNode = stage.current
     if (!node || !stageNode) return
-    stopRowDrift()
     const box = node.getBoundingClientRect()
     rootTop.current = window.scrollY + box.top
     stageLeft.current = box.left
@@ -446,6 +414,7 @@ export function useSunflowerStage(reduced: boolean) {
     height.current = stageNode.clientHeight
     scrollRange.current = Math.max(1, node.offsetHeight - height.current)
     rowPeriods.current = rowNodes().map(row => Math.max(1, row.offsetWidth / ROW_REPEATS))
+    rowLast.current = null
     const density = Math.min(window.devicePixelRatio || 1, 1.25)
     const field = topography.current
     const context = field?.getContext('2d')
@@ -472,7 +441,7 @@ export function useSunflowerStage(reduced: boolean) {
     previousProgress.current = -1
     onScroll()
     wake()
-  }, [contours, onScroll, rowNodes, stopRowDrift, wake])
+  }, [contours, onScroll, rowNodes, wake])
 
   // 指针：划过画面时留下笔迹。触屏要开了触摸显影才生效。
   useEffect(() => {
@@ -542,6 +511,19 @@ export function useSunflowerStage(reduced: boolean) {
     frameId = requestAnimationFrame(draw)
     return () => cancelAnimationFrame(frameId)
   }, [contours, reduced])
+
+  // 两行大字常驻漂移：这一条动画线与页面滚动无关，
+  // 读者滚到哪里，字的循环都照走不误。
+  useEffect(() => {
+    if (reduced) return
+    let frameId = 0
+    const drift = (now: number) => {
+      frameId = requestAnimationFrame(drift)
+      advanceRows(now)
+    }
+    frameId = requestAnimationFrame(drift)
+    return () => cancelAnimationFrame(frameId)
+  }, [advanceRows, reduced])
 
   return {
     refs: {
