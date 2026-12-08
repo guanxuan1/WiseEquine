@@ -23,6 +23,10 @@ flowchart TD
 - 首页、四篇专题、系统公告与联系我们共用公开导航，页头与页脚首帧即可显示同一份导航配置。`GET /api/v1/portal/topics` 与共享 Axios 客户端已具备读取能力，本期导航菜单读随版本发布的配置，接口目录未接入页面渲染，两者差异见[前端接入](frontend/system-integration.md#专题目录接口)。启用 `VITE_PORTAL_API_ENABLED` 时 store 会调用功能 API，读取并校验四条公开主题；API 中断保留可访问链接。该降级方式适用于已公开、能独立核对版本的资料。未来内部库存、登记或成交操作需要服务端确认和授权。[专题 store](../grassland-equine/frontend/src/features/portal/stores/portal-topics.ts) · [接口规范](frontend/http-client.md)
 - 服务端由 `equine-bootstrap` 装配，`equine-portal` 持有主题目录业务，`equine-contracts` 定义公开响应信封。控制器把查询结果映射为响应 DTO，领域模型和仓储端口表达业务含义，基础设施提供具体实现。数据库、模型配置和生成器的运行方式以[后端规范](backend/README.md)和[启动说明](../grassland-equine/backend/README.md)为准。
 
+## 单机生产部署
+
+生产 Linux 节点使用本地 Docker 构建并运行两只镜像。宿主机 HTTPS 网关将站点流量交给 `web` 容器，Nginx 在 `/` 提供门户，在 `/ims/` 提供 IMS 多入口静态页，并将 `/api/` 同源转发至容器网络中的 `api`。Java 使用随包目录。Compose 以两只镜像为一版进行启动检查和烟测，发布脚本在工作区外保存当前与上一版的 Compose、运行端口和镜像引用，供故障恢复及手动回退。这个拓扑只需要生产节点的 Docker Engine，本期镜像留在该节点。[Jenkins 和 Docker 上线手册](workflow/jenkins-docker.md)
+
 ## 独立产业系统与统一账户
 
 首页、专题文章、公告与联系页通过同一套公开路由在当前标签页阅读。章节深链和专题封面返回链接继续定位原镜头。公告与联系信息现阶段随前端版本发布，编辑示例和公开联系方式的归属记录在[门户 PRD](../prd/公众门户/门户首页.md#公告与联系)。产业服务一栏承载跨站入口，每个正式地址在独立标签页打开，保留原阅读位置。目标系统决定自己的前端构建、部署、界面与导航。当前交付聚焦公开展示。
