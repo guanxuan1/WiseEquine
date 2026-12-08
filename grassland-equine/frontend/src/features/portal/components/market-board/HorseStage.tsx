@@ -30,8 +30,7 @@ export function HorseStage({
     let armed = playing
     let request = 0
 
-    function sync() {
-      if (!video) return
+    const sync = () => {
       if (!armed || motion.matches || document.hidden) {
         request += 1
         video.pause()
@@ -58,7 +57,7 @@ export function HorseStage({
       sync()
     }
 
-    const row = stage.closest('.market-row')
+    const row = stage.closest<HTMLElement>('.market-row')
 
     function onFocusOut(event: FocusEvent) {
       if (row && event.relatedTarget instanceof Node && row.contains(event.relatedTarget)) return
