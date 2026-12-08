@@ -1,9 +1,18 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
+import { dispatchRailScroll, railScrollClaimed, registerRailScroll } from '../../hooks/rail-scroll'
 
 /** 一章停在阅读位置的时长。 */
 const DWELL_MS = 6500
 /** 一章滑到下一章所用的时间，轨道流动的节拍。 */
 const SCROLL_MS = 900
+/**
+ * 读者拨过轨道之后停手多久（毫秒），轨道才接着按自己的节拍流动。
+ *
+ * 读者推了就推到他推到的地方，不该被轨道带着继续走；
+ * 但读者读完这一章、看完这一屏，总还得让轨道动起来，
+ * 所以停手一会儿之后轨道才恢复自动流动。
+ */
+const MANUAL_IDLE_MS = 2400
 /**
  * 指针离开卡片墙或窗口后，窗口再等多久才收回。
  *
@@ -138,6 +147,36 @@ export function useSunflowerContents(
     visible: false,
     /** 此刻停在画面正中的那张卡在轨道里的序号。 */
     item: 0,
+    /**
+     * 轨道中线两侧各要留几张卡。
+     *
+     * 轨道里放了三段章节（共二十七张卡），读者推到轨道尽头时，
+     * 这一段之外还得有卡撑着画面，否则一头会空出来。
+     * 这一段是视口宽度按卡片间距折算出来的张数。
+     */
+    half: 0,
+    /**
+     * 读者手动推轨道时的目标位置。
+     *
+     * 为 null 表示轨道照原来的节拍自动流动；
+     * 读者推了就由这个目标位置说了算，推到哪儿停在哪儿。
+     */
+    manual: null as number | null,
+    /**
+     * 手动推的起止点与进度，与自动滑动共用同一段缓动。
+     */
+    manualFrom: 0,
+    manualTo: 0,
+    manualElapsed: 0,
+    /**
+     * 读者拨过轨道之后轨道停在他推到的地方，不接着自己走。
+     *
+     * 为 true 时轨道由读者说了算；读者停手一会儿，
+     * 这一条才放下，轨道回到原来的节拍接着流动。
+     */
+    manualHold: false,
+    /** 读者停手多久了；停够一段时间轨道才接着自己流动。 */
+    manualIdle: 0,
   })
 
   const setVisible = useCallback((next: boolean) => {
@@ -159,8 +198,12 @@ export function useSunflowerContents(
   const open = useCallback((index: number) => {
     setOpenIndex(index)
     // 点开某一章时轨道滑到那一章并停住，正文与卡片才对得上。
-    loop.current.align = index === 0 ? 0 : index - 1
-    loop.current.held = true
+    const state = loop.current
+    state.align = index === 0 ? 0 : index - 1
+    state.held = true
+    // 手动推过的轨道交回自动的节拍，别让两条滑动互相拉扯。
+    state.manual = null
+    state.manualHold = false
   }, [])
 
   const close = useCallback(() => {
@@ -170,6 +213,8 @@ export function useSunflowerContents(
     state.held = false
     state.phase = 'dwell'
     state.dwell = DWELL_MS / 1000
+    state.manual = null
+    state.manualHold = false
   }, [])
 
   // 读者在窗口里读正文时轨道暂停，读完离开再继续流动。
@@ -181,6 +226,51 @@ export function useSunflowerContents(
     const state = loop.current
     if (state.hover === null) state.held = false
   }, [])
+
+  /**
+   * 读者推一下轨道。
+   *
+   * 推的方向与轨道自己流动的方向一致：往下滚是往后翻卡片，
+   * 轨道往右走，正中那张卡换成下一章。
+   * 推的幅度按卡片的间距折算，一次滚轮推一张卡。
+   *
+   * 推到的位置落在卡片的停位上，正中的那张卡与轨道中线始终对得上。
+   *
+   * 返回 false 表示推不动了：读者已经推到轨道尽头，
+   * 这一滚交回页面，读者接着往下读。
+   */
+  const pushRail = useCallback((delta: number) => {
+    const state = loop.current
+    const step = state.step
+    if (step <= 0) return false
+    const base = state.base
+    // 读者推了多少格：往下滚往后翻卡片，轨道往右走。
+    const cards = Math.sign(delta)
+    // 推之前轨道停在哪儿：手动推过就取手动停下的位置，否则取当前位置。
+    const current = state.manual ?? state.x
+    // 当前位置折成第几格，再加这一次推的格数。
+    const notch = Math.round((current - base) / step) + cards
+    // 轨道能推到的两头：视口两侧都还得有卡撑着画面，
+    // 推到底时这一段之外就没有内容了，这一滚交回页面。
+    const low = -state.half
+    const high = count + state.half - 1
+    if (notch < low || notch > high) return false
+    // 读者主动拨轨道，这一章就不再是钉住的那一章了：
+    // 窗口的内容跟着轨道正中那张卡走，与读者推到哪里就是哪一章对得上。
+    // 此前点选固定的那一章也一并放下，免得窗口与轨道说的不是同一章。
+    close()
+    state.manual = base + notch * step
+    state.manualFrom = state.x
+    state.manualTo = state.manual
+    state.manualElapsed = 0
+    // 读者推过轨道就不再按原来的节拍自己流动，
+    // 停手一会儿之后轨道才接着往下走。
+    state.manualHold = true
+    state.manualIdle = 0
+    state.align = null
+    state.phase = 'dwell'
+    return true
+  }, [count, close])
 
   /**
    * 撤掉待收的定时器。
@@ -246,13 +336,6 @@ export function useSunflowerContents(
     const track = node.firstElementChild as HTMLElement | null
     if (!track) return
 
-    if (reduced) {
-      setVisibleState(true)
-      setSeen(true)
-      loop.current.visible = true
-      return
-    }
-
     let frame = 0
     let last = performance.now()
 
@@ -288,6 +371,9 @@ export function useSunflowerContents(
       } else {
         loop.current.base = next
       }
+      // 视口两侧各要留几张卡撑着画面：
+      // 读者推到轨道尽头时，这一段之外就没有内容了。
+      loop.current.half = Math.ceil((viewport / 2 + card) / step)
     }
     measure()
 
@@ -298,6 +384,45 @@ export function useSunflowerContents(
     const observer = new ResizeObserver(measure)
     observer.observe(track)
     observer.observe(node)
+
+    // 读者可以用滚轮拨动轨道。
+    //
+    // 页面滚动由共用层接管，那一层先问轨道：轨道推得动就由轨道吃下，
+    // 推不动（读者已到轨道尽头）就把这一滚交回页面，读者接着往下读。
+    // 轨道自己也监听一次，覆盖页面滚动层没管的场合（减动效下页面不接管）。
+    const onWheel = (event: WheelEvent) => {
+      if (event.ctrlKey) return
+      // 页面滚动层已经问过并接下的这一滚，不重复处理。
+      if (railScrollClaimed(event)) return
+      if (!dispatchRailScroll(event)) return
+      // 减动效下没有滑动动画，读者推到哪儿轨道立刻就在哪儿。
+      if (!reduced) return
+      const state = loop.current
+      state.x = state.manual ?? state.x
+      state.manual = null
+      track.style.transform = `translate3d(${-state.x}px, 0, 0)`
+      const offset = Math.round((state.x - state.base) / state.step)
+      state.item = offset + count
+      setPlayItem(state.item)
+      state.play = ((offset % count) + count) % count
+      setPlayIndex(state.play)
+    }
+    node.addEventListener('wheel', onWheel, { passive: false })
+
+    // 把轨道登记给页面滚动层。
+    const unregister = registerRailScroll({ element: node, push: pushRail })
+
+    // 减动效下轨道不自己流动，读者推哪儿就停哪儿，没有滑动动画。
+    if (reduced) {
+      setVisibleState(true)
+      setSeen(true)
+      loop.current.visible = true
+      return () => {
+        node.removeEventListener('wheel', onWheel)
+        unregister()
+        observer.disconnect()
+      }
+    }
 
     const tick = (now: number) => {
       const state = loop.current
@@ -319,6 +444,16 @@ export function useSunflowerContents(
             state.from = state.x
             state.to = target
             state.elapsed = 0
+          }
+        } else if (state.manualHold) {
+          // 读者拨过轨道：轨道停在他推到的地方，由读者说了算。
+          // 读者停手一会儿之后，轨道才回到原来的节拍接着流动。
+          // 这一段与停靠时长一样按秒计。
+          state.manualIdle += delta
+          if (state.manualIdle >= MANUAL_IDLE_MS / 1000) {
+            state.manualHold = false
+            state.manualIdle = 0
+            state.dwell = DWELL_MS / 1000
           }
         } else if (state.phase === 'dwell' && state.visible && !state.held) {
           // 停够时长就滑向下一章。
@@ -352,6 +487,18 @@ export function useSunflowerContents(
           }
         }
 
+        // 读者手动推的轨道：推到哪儿停在哪儿，缓动与自动滑动同一条。
+        if (state.manual !== null) {
+          const duration = SCROLL_MS / 1000
+          state.manualElapsed = Math.min(state.manualElapsed + delta, duration)
+          const progress = duration === 0 ? 1 : state.manualElapsed / duration
+          state.x = state.manualFrom + (state.manualTo - state.manualFrom) * easeInOutCubic(progress)
+          if (progress >= 1) {
+            state.x = state.manualTo
+            state.manual = null
+          }
+        }
+
         track.style.transform = `translate3d(${-state.x}px, 0, 0)`
 
         // 停着的那一章即为正在播放的一章。
@@ -379,8 +526,10 @@ export function useSunflowerContents(
     return () => {
       cancelAnimationFrame(frame)
       observer.disconnect()
+      node.removeEventListener('wheel', onWheel)
+      unregister()
     }
-  }, [count, rail, reduced])
+  }, [count, rail, reduced, pushRail])
 
   // 轨道是否在视口内：进过视口才开始流动，下方的窗口也随之展开。
   useEffect(() => {
