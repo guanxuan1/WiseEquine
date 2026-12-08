@@ -16,10 +16,20 @@ npm run dev
 
 ### 一键启动入口
 
-仓库根目录放了 `start-dev.ps1`，一条命令把本地环境整套拉起来：后端专题目录服务、门户前端，以及前端 Vite 插件自动带起的基因星图与繁育厅。
+仓库根目录放了 `start-dev.cmd` 与 `start-dev.ps1`，一条命令把本地环境整套拉起来：后端专题目录服务、门户前端，以及前端 Vite 插件自动带起的基因星图与繁育厅。
+
+在 cmd 里直接用 `.cmd` 那个：
+
+```bat
+cd /d "D:\内蒙\智慧马场系统\智慧马产业"
+start-dev.cmd
+```
+
+也可以直接双击 `start-dev.cmd`。它只是包装器，负责找到 PowerShell 并转交 `start-dev.ps1`，真正的逻辑都在 `.ps1` 里；`.cmd` 会把控制台代码页临时切到 UTF-8，退出时恢复原设置。
+
+在 PowerShell 里则用 `.ps1` 那个（首次执行可能被执行策略拦住，见下）：
 
 ```powershell
-# 在仓库根目录执行
 .\start-dev.ps1
 ```
 
@@ -32,6 +42,13 @@ npm run dev
 | `-Rebuild` | 强制重新构建后端产物，不复用已有的 JAR。 |
 
 脚本会检查 Node.js 与 JDK 版本、复用已占端口上的可用后端、补装前端依赖，并在后端产物缺失时用 Maven Wrapper 构建。前端日志在当前窗口，后端日志写到仓库根的 `logs/`。按 Ctrl+C 结束，后端会一并停掉。
+
+在 PowerShell 里直接跑 `.ps1` 被拦时，执行策略是机器级设置，不用改它，用 `.cmd` 包装器即可；也可以只在当前窗口放行：
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\start-dev.ps1
+```
 
 访问终端显示的本机地址。公告和联系页分别位于 `/notices` 与 `/contact`。专题路径为 `/stories/bloodlines`、`/stories/racing`、`/stories/sunflower`。执行 `npm run build` 检查 TypeScript 并生成 `frontend/dist/`，使用 `npm run preview` 预览。发布到静态服务器时，为应用页面配置回退到 `index.html`，以支持直接打开和刷新各公开页面。静态文件按实际路径和状态返回。生产构建默认可独立静态部署。需要在线读取专题目录时，在构建环境或 `.env.production.local` 设置 `VITE_PORTAL_API_ENABLED=true`，并在站点网关把 `/api/` 转发给后端。
 
