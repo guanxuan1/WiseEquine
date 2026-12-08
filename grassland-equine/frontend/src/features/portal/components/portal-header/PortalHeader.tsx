@@ -44,7 +44,7 @@ export function PortalHeader({ overHero = false, nav = true }: { overHero?: bool
               onBlur={event => {
                 if (menu.open === group.id && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) menu.close()
               }}>
-              <Collapsible.Trigger className="portal-nav__trigger" data-current={group.id === 'topics' && (pathname.startsWith('/stories/') || pathname.startsWith('/breeding') || pathname.startsWith('/smart-racing')) || undefined}
+              <Collapsible.Trigger className="portal-nav__trigger" data-current={group.id === 'topics' && (pathname.startsWith('/stories/') || pathname.startsWith('/breeding') || pathname.startsWith('/smart-racing') || pathname.startsWith('/market')) || undefined}
                 onPointerOver={event => menu.preview(group.id, event)}
                 onPointerLeave={menu.cancelSwitch}>
                 {group.label}<span className="portal-nav__chevron" aria-hidden="true" />
