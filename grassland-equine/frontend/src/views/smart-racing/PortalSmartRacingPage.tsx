@@ -217,7 +217,7 @@ export default function PortalSmartRacingPage() {
             <h2 id="smart-scene-title" className="portal-smart__overview-title">赛事超现场</h2>
           </div>
           <p className="portal-smart__overview-lead">
-            十只竖屏都会循环播放：一只固定机位是赛道侧拍，另外九只是赛场与牧养场景。这些都不对应本页某一场、某一匹马的实拍记录。
+            马跑过的地方，草地记得，数据也记得，看见马的每一次奔跑。
           </p>
         </header>
 

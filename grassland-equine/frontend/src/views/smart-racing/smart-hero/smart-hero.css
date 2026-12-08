@@ -156,7 +156,6 @@
 
 .smart-hero__kicker,
 .smart-hero__lead,
-.smart-hero__note,
 .smart-hero__actions,
 .smart-hero__stats,
 .smart-hero__rail {
@@ -198,12 +197,6 @@
   color: rgb(246 245 233 / .82);
   font-size: clamp(1rem, 1.35vw, 1.15rem);
   line-height: 1.7;
-}
-
-.smart-hero__note {
-  margin-top: .45rem;
-  color: rgb(197 202 186 / .78);
-  font-size: .82rem;
 }
 
 .smart-hero__bar {
@@ -368,7 +361,6 @@
   .smart-hero__col,
   .smart-hero__kicker,
   .smart-hero__lead,
-  .smart-hero__note,
   .smart-hero__actions,
   .smart-hero__stats,
   .smart-hero__rail,
