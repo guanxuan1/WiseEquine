@@ -96,6 +96,20 @@
 
 .portal-notices__body { max-width: 42rem; line-height: 1.8; }
 
+.portal-notices__sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  margin-top: .85rem;
+  font-size: .87rem;
+}
+
+.portal-notices__sources a {
+  color: var(--forest);
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+
 @media (max-width: 47rem) {
   .portal-notices__journal { grid-template-columns: minmax(0, 1fr); gap: 1.15rem; }
   .portal-notices__cover img { object-position: 60% 50%; }
