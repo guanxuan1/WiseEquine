@@ -124,7 +124,6 @@
 }
 a.portal-nav__entry > span { text-wrap: balance; }
 .portal-header .portal-nav__entry:focus-visible { outline: 2px solid var(--olive); outline-offset: -2px; }
-.portal-nav__entry--pending small { font-size: .74rem; font-weight: 400; color: var(--olive); }
 .portal-nav__new-tab { @apply sr-only; }
 
 @keyframes portal-nav-reveal {

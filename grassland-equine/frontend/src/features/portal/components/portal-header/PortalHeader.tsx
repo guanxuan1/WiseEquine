@@ -14,7 +14,7 @@ interface EntryProps {
 }
 
 function NavigationEntry({ label, href, external, current = false, onSelect }: EntryProps) {
-  if (!href) return <span className="portal-nav__entry portal-nav__entry--pending">{label}<small>待接入</small></span>
+  if (!href) return <span className="portal-nav__entry portal-nav__entry--pending">{label}</span>
   if (external) return <a className="portal-nav__entry" href={href}
     target="_blank" rel="noopener noreferrer" onClick={onSelect}>
     {label}<span className="portal-nav__new-tab">（在新标签页打开）</span>
