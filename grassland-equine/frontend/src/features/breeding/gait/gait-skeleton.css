@@ -1,0 +1,93 @@
+/*
+ * 跑姿影片上的骨架叠加。
+ *
+ * 影片 1152 × 768、海报 1536 × 1024，都是 3:2。
+ * 骨架坐标按 1536 × 1024 标定，所以影片必须完整显示（contain），
+ * 不能裁切 —— 裁切会让骨架与画面错位。
+ */
+
+.gait-skeleton {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: #10150f;
+  border-radius: 2px;
+}
+
+.gait-skeleton__still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.gait-skeleton__film {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.gait-skeleton__film.is-mirrored,
+.gait-skeleton__still.is-mirrored {
+  transform: scaleX(-1);
+}
+
+.gait-skeleton__overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* 骨线 */
+.gait-skeleton__links line {
+  stroke: rgb(220 240 157 / .78);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+/* 关键点 */
+.gait-skeleton__dot {
+  fill: rgb(220 240 157 / .92);
+  stroke: rgb(16 21 15 / .55);
+  stroke-width: 1.5;
+}
+
+/* 髋、肩、头颈与四蹄的重点环 */
+.gait-skeleton__ring {
+  fill: none;
+  stroke: rgb(220 240 157 / .42);
+  stroke-width: 2;
+}
+
+/* 标注文字 */
+.gait-skeleton__labels text {
+  fill: rgb(246 245 233 / .92);
+  font-size: 26px;
+  font-family: var(--body);
+  paint-order: stroke;
+  stroke: rgb(16 21 15 / .78);
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+
+/* 关掉标注时只留骨架 */
+.gait-skeleton.is-plain .gait-skeleton__labels {
+  display: none;
+}
+
+/* 着地的肢体高亮 */
+.gait-skeleton__points g.is-grounded .gait-skeleton__dot {
+  fill: var(--citron);
+}
+
+.gait-skeleton__points g.is-grounded .gait-skeleton__ring {
+  stroke: var(--citron);
+}
+
+/* 减动效下影片不自动播放，停在首帧。
+   影片元素仍然保留，读者主动点「播放」时才动；没播之前显示的是封面图。 */

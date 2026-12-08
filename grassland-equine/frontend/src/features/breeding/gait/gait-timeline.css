@@ -1,0 +1,102 @@
+/*
+ * 蹄印时间轴。
+ *
+ * 四行，每行一只蹄。横条是着地时间，斜纹带是腾空期，竖线是播放头。
+ */
+
+.gait-timeline {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.gait-timeline__tracks {
+  position: relative;
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.55rem 0 1.15rem;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.gait-timeline__tracks:focus-visible {
+  outline: 2px solid var(--citron);
+  outline-offset: 4px;
+}
+
+.gait-timeline__row {
+  display: grid;
+  grid-template-columns: 3.2rem 1fr;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.gait-timeline__name {
+  font-size: 0.72rem;
+  color: rgb(246 245 233 / .6);
+  letter-spacing: 0.04em;
+}
+
+.gait-timeline__track {
+  position: relative;
+  height: 0.85rem;
+  background: rgb(246 245 233 / .05);
+  border-radius: 2px;
+}
+
+/* 着地条 */
+.gait-timeline__bar {
+  position: absolute;
+  top: 50%;
+  height: 0.42rem;
+  transform: translateY(-50%);
+  border-radius: 2px;
+  opacity: 0.55;
+  transition: opacity .18s ease;
+}
+
+.gait-timeline__bar.is-down {
+  opacity: 1;
+}
+
+/* 腾空带：斜纹表示四蹄全离 */
+.gait-timeline__suspend {
+  position: absolute;
+  bottom: 0;
+  height: 0.42rem;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgb(220 240 157 / .3) 0 3px,
+    transparent 3px 7px
+  );
+  border-left: 1px solid rgb(220 240 157 / .3);
+  border-right: 1px solid rgb(220 240 157 / .3);
+  pointer-events: none;
+}
+
+/* 播放头 */
+.gait-timeline__playhead {
+  position: absolute;
+  top: 0.35rem;
+  bottom: 0.85rem;
+  width: 1px;
+  background: var(--citron);
+  box-shadow: 0 0 8px rgb(220 240 157 / .55);
+  pointer-events: none;
+}
+
+.gait-timeline__readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0;
+  font-size: 0.78rem;
+  color: rgb(246 245 233 / .66);
+}
+
+.gait-timeline__phase {
+  color: var(--citron);
+}
+
+.gait-timeline__phase.is-air {
+  color: #e8b06a;
+}

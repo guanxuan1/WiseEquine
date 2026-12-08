@@ -1,0 +1,61 @@
+/*
+ * 跑姿影像：影片、骨架叠加、控件与蹄印时间轴。
+ */
+
+.gait-film {
+  display: grid;
+  gap: 0.85rem;
+}
+
+/* 控件条 */
+.gait-film__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+}
+
+.gait-film__group {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+
+.gait-film__button,
+.gait-film__chip {
+  font: inherit;
+  font-size: 0.76rem;
+  line-height: 1.2;
+  color: rgb(246 245 233 / .78);
+  background: transparent;
+  border: 1px solid rgb(246 245 233 / .2);
+  border-radius: 999px;
+  padding: 0.32rem 0.72rem;
+  cursor: pointer;
+  transition: color .16s ease, border-color .16s ease, background-color .16s ease;
+}
+
+.gait-film__button:hover,
+.gait-film__chip:hover {
+  color: var(--ivory);
+  border-color: rgb(220 240 157 / .55);
+}
+
+.gait-film__button:focus-visible,
+.gait-film__chip:focus-visible {
+  outline: 2px solid var(--citron);
+  outline-offset: 2px;
+}
+
+.gait-film__chip.is-on {
+  color: #10150f;
+  background: var(--citron);
+  border-color: var(--citron);
+}
+
+/* 性质说明 */
+.gait-film__note {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.6;
+  color: rgb(246 245 233 / .56);
+}
