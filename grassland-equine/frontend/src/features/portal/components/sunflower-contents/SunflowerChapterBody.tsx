@@ -16,14 +16,14 @@ export function SunflowerChapterBody({ chapter }: { chapter: ContentsChapter }) 
     <div className="sunflower-contents__body">
       {chapter.body.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
     </div>
-    {chapter.entries && <>
+    {chapter.entries && <div className="sunflower-contents__records-block">
       <p className="sunflower-contents__records-label">关键事实</p>
       <dl className="sunflower-contents__records">
         {chapter.entries.map(entry => <div key={entry.term}>
           <dt>{entry.term}</dt><dd>{entry.detail}</dd>
         </div>)}
       </dl>
-    </>}
+    </div>}
     {chapter.sources.length > 0 && <aside className="sunflower-contents__sources"
       aria-label={`${chapter.title}的资料出处`}>
       <span className="sunflower-contents__sources-label">资料出处</span>

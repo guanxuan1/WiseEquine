@@ -8,6 +8,9 @@
   --wall-dark: #161a16;
   --wall-panel: #1e1e1e;
   --wall-line: rgb(255 255 255 / .12);
+  /* 阅读列宽：章首、正文、关键事实表与资料出处共用同一条窄列，
+     居中排布，两侧留白对称。 */
+  --wall-col: 80ch;
   position: relative;
   isolation: isolate;
   color-scheme: light;
@@ -327,7 +330,10 @@
 /* 章首：分类、时间标注与全名标题。标题压成一组，左侧一道金色竖线做锚。 */
 .sunflower-contents__chapter {
   position: relative;
-  max-width: 56ch;
+  max-width: var(--wall-col);
+  /* 正文列居中：整列推到窗口中央，两侧留白对称，
+     不再出现“左挤右空”的偏心版面。 */
+  margin-inline: auto;
   padding-left: 1.1rem;
   border-left: 2px solid var(--wall-accent);
 }
@@ -364,8 +370,10 @@
 
 /* 正文段落：限制每行字数，保持中文可读的行距。 */
 .sunflower-contents__body {
-  max-width: 56ch;
-  margin-top: 1.5rem;
+  max-width: var(--wall-col);
+  /* 与章首、关键事实表、资料出处同在一条居中窄列里，
+     配图仍铺满窗口宽度，两者形成一条竖轴。 */
+  margin: 1.5rem auto 0;
 }
 
 /* “整篇”页签里的分章：各章之间留一道分隔，章内沿用同一套排版。 */
@@ -376,7 +384,7 @@
 }
 
 .sunflower-contents__section .sunflower-contents__chapter {
-  max-width: 56ch;
+  max-width: var(--wall-col);
 }
 
 .sunflower-contents__section .sunflower-contents__period {
@@ -399,8 +407,7 @@
   margin-top: 1.15rem;
 }
 
-.sunflower-contents__section .sunflower-contents__records,
-.sunflower-contents__section .sunflower-contents__records-label {
+.sunflower-contents__section .sunflower-contents__records-block {
   margin-top: 1.35rem;
 }
 
@@ -412,6 +419,10 @@
   margin: 0 0 1.05rem;
   font: 400 .98rem/1.9 var(--body);
   color: rgb(246 245 233 / .86);
+  /* 正文改为两端对齐：每行拉到版心右缘，行内间距自动补齐，
+     右缘不再参差。末行保持左对齐，符合中文排版习惯。 */
+  text-align: justify;
+  text-justify: inter-ideograph;
   overflow-wrap: anywhere;
 }
 
@@ -419,10 +430,17 @@
   margin-bottom: 0;
 }
 
-/* 关键事实：正文之后、资料出处之前的一张小表，把数字和条件对齐成可读的一栏。 */
+/* 关键事实：正文之后、资料出处之前的一张小表，把数字和条件对齐成可读的一栏。
+   标签与表收在同一个列盒里：标签的字号比正文小，
+   单独用 `ch` 算宽度会算到比表更窄的一条列，标签就与表错开；
+   收在一个盒子里，标签与表共用同一条列的左缘。 */
+.sunflower-contents__records-block {
+  max-width: var(--wall-col);
+  margin: 1.8rem auto 0;
+}
+
 .sunflower-contents__records-label {
-  margin: 1.8rem 0 0;
-  max-width: 56ch;
+  margin: 0;
   font: 900 .6rem/1.4 var(--body);
   letter-spacing: .16em;
   text-transform: uppercase;
@@ -430,7 +448,6 @@
 }
 
 .sunflower-contents__records {
-  max-width: 56ch;
   margin: .6rem 0 0;
   border-top: 1px solid var(--wall-line);
 }
@@ -457,8 +474,8 @@
 
 /* 资料出处：编号列出，链接指向原始依据。 */
 .sunflower-contents__sources {
-  max-width: 56ch;
-  margin-top: 1.8rem;
+  max-width: var(--wall-col);
+  margin: 1.8rem auto 0;
   padding-top: 1rem;
   border-top: 1px solid var(--wall-line);
   color: rgb(246 245 233 / .6);
@@ -509,8 +526,8 @@
 
 /* 窗口末尾的出口：正文仍在下方，这里保留一个回跳入口。 */
 .sunflower-contents__tail {
-  max-width: 56ch;
-  margin: 1.75rem 0 0;
+  max-width: var(--wall-col);
+  margin: 1.75rem auto 0;
 }
 
 .sunflower-contents__jump {
