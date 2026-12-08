@@ -8,7 +8,7 @@ x-logging: &logging
 
 services:
   api:
-    image: ${EQUINE_API_IMAGE:?Set EQUINE_API_IMAGE}
+    image: ${EQUINE_API_IMAGE:-grassland-equine-api:local}
     pull_policy: never
     restart: unless-stopped
     logging: *logging
@@ -20,7 +20,7 @@ services:
       start_period: 15s
 
   web:
-    image: ${EQUINE_WEB_IMAGE:?Set EQUINE_WEB_IMAGE}
+    image: ${EQUINE_WEB_IMAGE:-grassland-equine-web:local}
     pull_policy: never
     restart: unless-stopped
     depends_on:
