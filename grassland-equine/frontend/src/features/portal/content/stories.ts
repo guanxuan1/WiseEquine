@@ -423,6 +423,100 @@ export const stories: PortalStory[] = [
         ],
         sourceIds: ['sunflower-ancestry'],
       },
+      {
+        id: 'khan-registry',
+        title: '到可汗御马苑登记幼驹',
+        period: '2017.03',
+        body: [
+          '2017年3月，中国纯血马登记管理委员会到场登记。可汗御马苑完成25匹幼驹、1匹种母马的登记。',
+          '两家机构此次共登记54匹，其中可汗御马苑占26匹。登记把幼驹和种母马写进同一套公开名册，便于日后核对父母与出生年份。',
+        ],
+        entries: [
+          { term: '时间', detail: '2017年3月' },
+          { term: '可汗御马苑登记', detail: '25匹幼驹、1匹种母马' },
+          { term: '当场合计', detail: '两家机构共54匹，可汗御马苑占26匹' },
+        ],
+        sourceIds: ['khan-registry'],
+      },
+      {
+        id: 'khan-trade',
+        title: '与太阳花马场一同上场交易',
+        period: '2018.03–06',
+        body: [
+          '2018年3月至6月，可汗御马苑选出50余匹纯血马参与竞价。其与内蒙古草原纯血马培育有限责任公司合计成交127匹、1,130.55万元。',
+          '交易环节包括马匹展示、勘验、登记、竞价和交接。同一场转让里，可汗御马苑与后来常被称作太阳花马场的这家培育公司并列入市。',
+        ],
+        entries: [
+          { term: '可汗御马苑参与', detail: '选出50余匹纯血马' },
+          { term: '合计成交', detail: '127匹，1,130.55万元' },
+          { term: '同场单位', detail: '内蒙古草原纯血马培育有限责任公司' },
+          { term: '环节', detail: '展示、勘验、登记、竞价、交接' },
+        ],
+        sourceIds: ['khan-trade'],
+      },
+      {
+        id: 'khan-award',
+        title: '年度优秀育马者',
+        period: '2021.02',
+        body: [
+          '2021年2月，中国马会公布2020年度表彰名单，内蒙古可汗御马苑有限公司获评“2020中国优秀育马者”。',
+          '这份名单把繁育单位写进公开表彰，读者可据此对照其后几年的登记、交易与种公马记录。',
+        ],
+        entries: [
+          { term: '公布时间', detail: '2021年2月' },
+          { term: '表彰年度', detail: '2020' },
+          { term: '获奖单位', detail: '内蒙古可汗御马苑有限公司' },
+          { term: '奖项', detail: '2020中国优秀育马者' },
+        ],
+        sourceIds: [],
+      },
+      {
+        id: 'khan-breeds',
+        title: '论文里记下的样本来源',
+        period: '2022',
+        body: [
+          '《生物多样性》发表的研究列明，设特兰矮马和克莱斯戴尔马样本各5匹，均取自鄂尔多斯市可汗御马苑。',
+          '这些数字只反映研究样本量，不代表场内存栏规模。读表时要把采样地与样本量放在一起看。',
+        ],
+        entries: [
+          { term: '设特兰矮马', detail: '5匹，采样地为鄂尔多斯市可汗御马苑' },
+          { term: '克莱斯戴尔马', detail: '5匹，采样地为鄂尔多斯市可汗御马苑' },
+          { term: '说明', detail: '数字仅反映研究样本量' },
+        ],
+        sourceIds: ['khan-breeds'],
+      },
+      {
+        id: 'khan-farrier',
+        title: '钉蹄师现场考核',
+        period: '2023.04.22',
+        body: [
+          '据活动报道，2023年4月22日，中国马会钉蹄师专业委员会在伊金霍洛旗可汗御马苑举行现场考核，内容包括蹄部护理与修蹄，7人通过。',
+          '考核把修蹄操作写进公开认证流程，场址落在可汗御马苑，说明这里也承担行业技能核验。',
+        ],
+        entries: [
+          { term: '时间地点', detail: '2023年4月22日，伊金霍洛旗可汗御马苑' },
+          { term: '主办', detail: '中国马会钉蹄师专业委员会' },
+          { term: '考核内容', detail: '蹄部护理与修蹄' },
+          { term: '通过人数', detail: '7人' },
+        ],
+        sourceIds: ['khan-farrier'],
+      },
+      {
+        id: 'khan-progeny',
+        title: '种公马后代走上赛道',
+        period: '2026.09.12',
+        body: [
+          '2021年公布的认证种公马名单在可汗御马苑名下列有“旭日噶”（Whip Rule）。',
+          '其后代“东风快递”代表路优通马业出赛，在2026年玉龙常规赛第17赛日赢得1800米赛事。种公马名单、系谱与赛果要分开核对。',
+        ],
+        entries: [
+          { term: '种公马', detail: '旭日噶（Whip Rule），列在可汗御马苑名下' },
+          { term: '名单年份', detail: '2021年认证种公马名单' },
+          { term: '后代', detail: '东风快递，马主路优通马业' },
+          { term: '赛果', detail: '2026年玉龙常规赛第17赛日，1800米' },
+        ],
+        sourceIds: ['khan-sire-list'],
+      },
     ],
     sources: [
       { id: 'sunflower-name', label: '中国农业大学收录 · 白音锡勒牧场工作人员谈太阳花印记', url: 'https://news.cau.edu.cn/mtndnew/10dde3ab758a42dda6a9b1bb22d38e9a.htm' },
@@ -434,6 +528,11 @@ export const stories: PortalStory[] = [
       { id: 'sunflower-yard', label: '锡林郭勒盟行政公署 · 太阳花马科技小院揭牌成立', url: 'https://www.tpsq.gov.cn/eportal/ui?articleKey=b9fb4f7fb7bb4ac9b31e04aa8f186524&columnId=d6e85a3bf0d54c35b3d183d0c217a21e&pageId=6d4a786c2987477a9497764e53c05a6a' },
       { id: 'sunflower-partnership', label: '苏尼特左旗发布 · 图木奈额河马业与太阳花马场开展种公马合作', url: 'https://xlhtrd.xlglrd.gov.cn/xlgl/zt/zdgz/xczx/2026032311050828536/index.html' },
       { id: 'sunflower-ancestry', label: '中国农业大学学报 · 太阳花马祖源研究（2026）', url: 'https://opaj.napstic.cn/periodicalArticle/0120260702447883' },
+      { id: 'khan-registry', label: '新浪体育转载 · 中国纯血马登记管理委员会赴可汗御马苑登记', url: 'https://read01.com/ARdy35.html' },
+      { id: 'khan-trade', label: 'e交易资讯 · 可汗御马苑与草原纯血马培育公司良种马转让案例', url: 'https://www.ejy365.com/news/9454.html' },
+      { id: 'khan-breeds', label: '生物多样性 · 东亚家马遗传多样性评估（表1采样地）', url: 'https://www.biodiversity-science.net/CN/Y2022/V30/I5/21031' },
+      { id: 'khan-farrier', label: '都市快报橙柿互动 · 2023年钉蹄师注册及等级认证（7人通过）', url: 'https://view.inews.qq.com/a/20230928A0ASRW00' },
+      { id: 'khan-sire-list', label: '大陆赛马网 · 中国马主联盟认证种公马名单（可汗御马苑·Whip Rule）', url: 'http://www.daluma.com/static/zixun/c_22450.html' },
     ],
   },
 ]

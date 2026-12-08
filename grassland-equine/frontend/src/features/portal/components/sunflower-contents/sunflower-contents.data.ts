@@ -3,7 +3,7 @@ import { stories } from '../../content/stories'
 import { illustrations, type Photograph } from '../../content/story-illustrations'
 import type { StorySection, StorySource } from '../../content/stories'
 
-/** 太阳花马专题九个章节在“篇内目录”墙上的短名与分类。 */
+/** 太阳花马专题各章节在“篇内目录”墙上的短名与分类。 */
 export interface ContentsEntry {
   id: string
   /** 卡片上的一句分类。 */
@@ -72,7 +72,7 @@ export interface ContentsArticle {
   intro: string
   /** 封面照片。 */
   cover: { src: string; alt: string; caption: string; width: number; height: number }
-  /** 九章正文。 */
+  /** 各章正文。 */
   chapters: ContentsChapter[]
 }
 
@@ -133,6 +133,46 @@ const entryTable: ContentsEntry[] = [
     photo: media.bloodline, alt: '侧光中的栗色马眼、鬃毛与皮革笼头',
     focus: '52% 46%',
   },
+  {
+    id: 'khan-registry', kind: '登记', label: '幼驹登记',
+    lead: '可汗御马苑', accent: '登记26匹',
+    note: '25匹幼驹与1匹种母马',
+    photo: media.studYard, alt: '马场围栏旁，两名牧人陪一匹深色马走过',
+    focus: '54% 45%',
+  },
+  {
+    id: 'khan-trade', kind: '交易', label: '并列入市',
+    lead: '两家种马场合计', accent: '成交127匹',
+    note: '可汗御马苑与太阳花马场同场转让',
+    photo: media.pastureHandover, alt: '草场交接处，牵马人把马匹交给对方',
+    focus: '52% 48%',
+  },
+  {
+    id: 'khan-award', kind: '表彰', label: '优秀育马者',
+    lead: '2020年度', accent: '优秀育马者',
+    photo: media.fieldStudy, alt: '围栏旁，两名工作人员为栗色马测量体尺',
+    focus: '55% 48%',
+  },
+  {
+    id: 'khan-breeds', kind: '样本', label: '品种采样',
+    lead: '论文表里写下的', accent: '采样地',
+    note: '设特兰与克莱斯戴尔各5匹',
+    photo: media.bloodline, alt: '侧光中的栗色马眼、鬃毛与皮革笼头',
+    focus: '52% 46%',
+  },
+  {
+    id: 'khan-farrier', kind: '认证', label: '钉蹄考核',
+    lead: '现场考核，', accent: '7人通过',
+    photo: media.hoof, alt: '低机位拍摄的落地蹄部与草籽',
+    focus: '50% 50%',
+  },
+  {
+    id: 'khan-progeny', kind: '赛绩', label: '后代赛绩',
+    lead: '旭日噶的后代', accent: '赢下1800米',
+    note: 'Whip Rule · 东风快递',
+    photo: media.racing, alt: '草地上，两名骑手俯身前倾，马匹并行向右',
+    focus: '55% 45%',
+  },
 ]
 
 // 章节原文一律取自专题内容源，这里只做查找与出处解析，不复制正文文字。
@@ -168,7 +208,7 @@ function resolveSection(entry: ContentsEntry, section: StorySection | undefined)
   }
 }
 
-/** 九章的阅读材料，顺序与卡片墙一致。 */
+/** 各章的阅读材料，顺序与卡片墙一致。 */
 export const contentsChapters: ContentsChapter[] = entryTable.map(entry =>
   resolveSection(entry, sunflower?.sections.find(section => section.id === entry.id)))
 
