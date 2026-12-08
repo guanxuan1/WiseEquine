@@ -254,7 +254,7 @@
 
 .portal-smart__scene-head {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(1.2rem, 3vw, 3.4rem);
   align-items: end;
   max-width: 100rem;

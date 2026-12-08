@@ -51,7 +51,7 @@ interface OpenDossier {
 }
 
 export default function PortalSmartRacingPage() {
-  usePageMetadata('智慧赛事｜内蒙古马业', '先看这场比赛的概况，再顺着一匹马看跑姿，最后看超现场的生成影像。')
+  usePageMetadata('智慧赛事｜内蒙古马业', '先看这场比赛的概况，再顺着一匹马看跑姿，最后看超现场的赛场影像。')
 
   // 跑姿分析弹框：点开哪张成绩档案，就看哪匹马的跑姿。
   usePortalPageScroll()
@@ -212,12 +212,12 @@ export default function PortalSmartRacingPage() {
           <div>
             <p className="portal-smart__overview-kicker">
               <span aria-hidden="true">03</span>
-              <span lang="en">AIGC</span>
+              <span lang="en">Race Scenes</span>
             </p>
             <h2 id="smart-scene-title" className="portal-smart__overview-title">赛事超现场</h2>
           </div>
           <p className="portal-smart__overview-lead">
-            十只竖屏都会循环播放。带「AIGC」角标的两只是生成影像；固定机位是这页原有的赛道侧拍；另外七只是场景短片。这些都不对应本页某一场、某一匹马的实拍记录。
+            十只竖屏都会循环播放：一只固定机位是赛道侧拍，另外九只是赛场与牧养场景。这些都不对应本页某一场、某一匹马的实拍记录。
           </p>
         </header>
 

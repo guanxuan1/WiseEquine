@@ -7,13 +7,13 @@ import './race-scene-reel.css'
  * 赛事超现场：夜色底上的竖屏手机墙。
  *
  * 十只手机都有影像。进入视口且系统允许动效时循环播放，离开或减动效时停在封面。
- * 带「AIGC」角标的两只是生成影像。固定机位是页面原有的赛道侧拍。
- * 另外七只是接上的场景短片，不对应本页某一场或某一匹马的实拍记录。
+ * 固定机位是页面原有的赛道侧拍，另外七只是接上的场景短片，
+ * 不对应本页某一场或某一匹马的实拍记录。
  * 点开任何一只都放大：有影像的用原生控件播放，示意图只放大、没有播放控件。
  */
 
 interface Scene {
-  /** 静态图地址（AIGC 卡片用它做封面 / 兜底） */
+  /** 静态图地址，用作封面 / 兜底 */
   src: string
   /** 视频地址。有值就在手机屏里循环播放。 */
   video?: string | null
@@ -22,8 +22,6 @@ interface Scene {
   tag: string
   /** 一行说明 */
   note: string
-  /** 是否为 AIGC 生成影像 */
-  aigc?: boolean
 }
 
 /** 两行、每行五只，十只都播放。 */
@@ -32,9 +30,8 @@ const WALL_SCENES: Scene[] = [
     src: media.hero,
     video: media.heroLoop,
     alt: '云影下开阔的草场，风推着草浪起伏',
-    tag: 'AIGC 草场',
-    note: 'AIGC 生成：赛前两小时的草场，风从远处压过来。',
-    aigc: true,
+    tag: '草场',
+    note: '赛前两小时的草场，风从远处压过来。',
   },
   {
     src: media.trainingPoster,
@@ -47,9 +44,8 @@ const WALL_SCENES: Scene[] = [
     src: media.racingPoster,
     video: media.racingLoop,
     alt: '草地跑道上，两名骑手俯身策马向前',
-    tag: 'AIGC 冲线',
-    note: 'AIGC 生成：出闸后的第一个直道，两匹马贴着内栏并肩。',
-    aigc: true,
+    tag: '冲线',
+    note: '出闸后的第一个直道，两匹马贴着内栏并肩。',
   },
   {
     src: '/media/scene-gate.webp',
@@ -115,7 +111,7 @@ export function RaceSceneReel() {
       key={`${open.tag}-${open.video ?? open.src}`}
       open
       title={open.tag}
-      tag={open.aigc ? 'AIGC 动态影像' : '示意图'}
+      tag={open.video ? '动态影像' : '示意图'}
       note={open.note}
       video={open.video}
       poster={open.src}
@@ -192,7 +188,7 @@ function ScenePhone({ scene, quiet, onOpen }: { scene: Scene, quiet: boolean, on
       </div>
     </div>
     <span className="race-phone__caption" aria-hidden="true">
-      <span className={scene.aigc ? 'race-phone__tag race-phone__tag--aigc' : 'race-phone__tag'}>
+      <span className="race-phone__tag">
         {scene.tag}
       </span>
       <span className="race-phone__note">{scene.note}</span>

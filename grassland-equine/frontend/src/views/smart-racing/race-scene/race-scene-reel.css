@@ -118,12 +118,6 @@
   letter-spacing: .04em;
 }
 
-.race-phone__tag--aigc {
-  color: var(--night);
-  background: var(--citron);
-  box-shadow: none;
-}
-
 .race-phone__note {
   padding: 1.7rem .55rem .6rem;
   border-radius: 0 0 1.12rem 1.12rem;
