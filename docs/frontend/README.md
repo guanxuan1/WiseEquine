@@ -44,7 +44,7 @@ main.tsx → App.tsx → router → views（路由与页面组合）
 | `src/router/` | 路由表、加载、未找到、异常恢复和页面元信息 | `routes.ts` 维护路由、异步页面入口与错误边界。`RouteFeedback.tsx` 提供可读反馈。`usePageMetadata.ts` 在离开专题时恢复标题与摘要。 |
 | `src/views/{home,story}/` | 页面组合、阅读顺序与页面专属排版 | `PortalHomePage.tsx` 组织连续镜头。`PortalStoryPage.tsx` 绑定路由专题，再交给 `story-reader/` 展示。 |
 | `src/features/portal/components/` | 具有门户业务含义的展示与交互 | `pedigree-explorer`、`sunflower-archive`、`pasture-journal`、`race-results` 和 `field-cinema` 各自维护镜头。`viewport-film` 管理播放。`portal-footer` 承载导航。 |
-| `src/features/portal/hooks/` | 多章节共享的浏览器交互 | `useStoryScroll.ts` 管理开场与种源交接。`useScrollSequence.ts` 把一个章节的滚动距离换算为进度和当前镜头。`usePortalHomeScroll.ts` 让首页的页面滚动由共用层接管。 |
+| `src/features/portal/hooks/` | 多章节共享的浏览器交互 | `useStoryScroll.ts` 管理开场与种源交接。`useScrollSequence.ts` 把一个章节的滚动距离换算为进度和当前镜头。`usePortalHomeScroll.ts` 让首页的页面滚动由共用层接管。`rail-scroll.ts` 登记卡片墙与页面滚动层之间的滚轮归属。 |
 | `src/features/portal/stores/` | 在多个路由间共用的功能状态 | `portal-topics.ts` 管理公开专题的加载、订阅、会话内复用与取消。 |
 | `src/observability/` | 可选上报和日志脱敏 | `monitoring.ts` 仅在配置公开 DSN 时加载 SDK；`sentry.ts` 过滤事件。 |
 | `src/features/portal/content/` | 可发布的文本、来源与站点配置 | `home.ts` 定义媒体与首页通用文案，`stories.ts` 定义专题，`pedigree.ts` 维护已核实的个体谱系，`navigation.ts` 定义导航分组与服务入口。 |
