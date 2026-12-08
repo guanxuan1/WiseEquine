@@ -21,7 +21,8 @@ export const sampleNotices = [
 ]
 
 // Populate only institutional contact details cleared for publication.
-export const publicContact: { email: string | null; phone: string | null } = {
+export const publicContact: { email: string | null; phone: string | null; ranch: string | null } = {
   email: null,
   phone: null,
+  ranch: '可汗御马苑',
 }

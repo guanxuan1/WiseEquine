@@ -7,7 +7,7 @@ import './contact.css'
 
 export default function PortalContactPage() {
   usePageMetadata('联系我们｜内蒙古马业', '了解内蒙古马业门户，查阅内容合作与资料更正的联络方式。')
-  const { email, phone } = publicContact
+  const { email, phone, ranch } = publicContact
 
   return <>
     <a className="skip" href="#contact-channels">跳至联系方式</a>
@@ -25,6 +25,7 @@ export default function PortalContactPage() {
           <dl>
             <div><dt>公开邮箱</dt><dd>{email ? <a href={`mailto:${email}`}>{email}</a> : '待公布'}</dd></div>
             <div><dt>联系电话</dt><dd>{phone ? <a href={`tel:${phone}`}>{phone}</a> : '待公布'}</dd></div>
+            <div><dt>联系马场</dt><dd>{ranch ?? '待公布'}</dd></div>
           </dl>
         </section>
       </div>
