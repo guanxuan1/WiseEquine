@@ -92,7 +92,6 @@
 .gait-gate__word--b { grid-area: 1 / 2; }
 .gait-gate__col--b { grid-area: 2 / 2; }
 .gait-gate__go { grid-area: 3 / 1 / 4 / -1; justify-self: center; }
-.gait-gate__note { grid-area: 4 / 1 / 5 / -1; }
 
 .gait-gate__word {
   position: relative;
@@ -162,17 +161,6 @@
 .gait-gate__go:focus-visible {
   transform: translateY(-3px);
   opacity: 1;
-}
-
-.gait-gate__note {
-  max-width: 34rem;
-  justify-self: center;
-  margin-top: .2rem;
-  color: var(--smart-muted);
-  font-size: .78rem;
-  line-height: 1.65;
-  text-align: center;
-  opacity: var(--copy);
 }
 
 @media (max-width: 68rem) {

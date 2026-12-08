@@ -187,7 +187,7 @@ export function GaitGate() {
 
       <p className="gait-gate__word gait-gate__word--b" aria-hidden="true">分析</p>
       <p className="gait-gate__col gait-gate__col--b">
-        顺着这一场的名次，<br />看拍数和支撑。
+        沿着名次往下翻，<br />每匹马的步频与支撑都在里面。
       </p>
 
       <a className="gait-gate__go" href="#smart-gait">
@@ -196,10 +196,6 @@ export function GaitGate() {
         </svg>
         <span className="sr-only">进入下方的跑姿分析</span>
       </a>
-
-      <p className="gait-gate__note">
-        读数按落蹄节奏生成，不是实测传感记录。两侧是从场景影像里抠出的马，不对应某一匹参赛马。
-      </p>
     </div>
     </div>
   </section>
