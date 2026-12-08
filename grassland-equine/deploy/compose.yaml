@@ -1,0 +1,36 @@
+name: grassland-equine
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  api:
+    image: ${EQUINE_API_IMAGE:?Set EQUINE_API_IMAGE}
+    pull_policy: never
+    restart: unless-stopped
+    logging: *logging
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--max-time", "4", "http://127.0.0.1:8080/api/v1/portal/topics"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+
+  web:
+    image: ${EQUINE_WEB_IMAGE:?Set EQUINE_WEB_IMAGE}
+    pull_policy: never
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${EQUINE_HTTP_BIND:-127.0.0.1}:${EQUINE_HTTP_PORT:-8088}:80"
+    logging: *logging
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "4", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 5s
+      timeout: 5s
+      retries: 6
