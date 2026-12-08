@@ -15,7 +15,7 @@ export function PortalFooter() {
       <section className="portal-footer__group"><h2>产业服务</h2>
         <ul>{internalSites.map(site => <li key={site.label}>{site.href
           ? <a href={site.href} target="_blank" rel="noopener noreferrer">{site.label}<span className="sr-only">（在新标签页打开）</span></a>
-          : <span className="portal-footer__reserved">{site.label}<small>待接入</small></span>}</li>)}</ul>
+          : <Link to="/contact">{site.label}</Link>}</li>)}</ul>
       </section>
     </div>
     <div className="portal-footer__base">

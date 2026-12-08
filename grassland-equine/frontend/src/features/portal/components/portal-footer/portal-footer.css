@@ -32,16 +32,10 @@
   list-style: none;
 }
 
-.portal-footer__group li > a,
-.portal-footer__reserved {
+.portal-footer__group li > a {
   @apply inline-flex items-center gap-4;
   min-height: 44px;
   color: var(--smoke);
-}
-
-.portal-footer__reserved small {
-  font-size: .76rem;
-  color: #a8b0a1;
 }
 
 .portal-footer a:is(:hover, [aria-current]) {
@@ -91,9 +85,5 @@
   .portal-footer__about p {
     max-width: 25rem;
     margin-top: .7rem;
-  }
-
-  .portal-footer__reserved {
-    @apply gap-2;
   }
 }
